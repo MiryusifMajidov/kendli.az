@@ -1,0 +1,59 @@
+import type { ListingStatus } from "./StatusBadge";
+
+export interface MeDto {
+  id: string;
+  phoneDisplay: string;
+  name: string | null;
+  avatarUrl: string | null;
+  lang: "az" | "ru";
+  fontScale: number;
+  verifiedLevel: number;
+  createdAt: string;
+  counts: { activeListings: number; totalViews: number };
+}
+
+export interface MyListingDto {
+  id: string;
+  category: "land" | "machinery" | "market" | "service";
+  dealType: "sale" | "rent";
+  title: string;
+  status: ListingStatus;
+  priceTotalQ: number | null;
+  priceUnitQ: number | null;
+  unit: string | null;
+  quantity: string | null;
+  village: string | null;
+  viewsCount: number;
+  vipUntil: string | null;
+  createdAt: string;
+}
+
+export interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+export interface VerificationDto {
+  verifiedLevel: number;
+  latest: { id: string; status: "pending" | "approved" | "rejected"; reason: string | null; createdAt: string; decidedAt: string | null } | null;
+  eligibility: { phoneVerified: boolean; accountAgeOk: boolean; noUpheldReports: boolean };
+}
+
+/** Subset of GET /listings/:id/full used by the owner pages. */
+export interface ListingFullDto {
+  listing: {
+    id: string;
+    category: MyListingDto["category"];
+    dealType: "sale" | "rent";
+    title: string;
+    description: string;
+    status: ListingStatus;
+    priceTotalQ: number | null;
+    priceUnitQ: number | null;
+    unit: string | null;
+    quantity: string | null;
+    viewsCount: number;
+    isVip: boolean;
+  };
+  isOwner: boolean;
+}

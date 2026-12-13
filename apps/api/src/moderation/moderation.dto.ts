@@ -53,3 +53,6 @@ export const DecideVerification = z.object({
   reason: z.string().trim().max(300).optional(),
 });
 export type DecideVerificationInput = z.infer<typeof DecideVerification>;
+
+export const VerificationImageSide = z.enum(['front', 'selfie']);
+export type VerificationImageSideInput = z.infer<typeof VerificationImageSide>;

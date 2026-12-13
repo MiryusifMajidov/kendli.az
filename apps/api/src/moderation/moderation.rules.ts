@@ -154,3 +154,14 @@ export function decodeCursor(raw: string): Cursor | null {
     return null;
   }
 }
+
+export type VerificationImageSide = 'front' | 'selfie';
+
+/** Object key of one side of a verification request; only private/ keys are ever streamed. */
+export function verificationImageKey(
+  row: { frontKey: string; selfieKey: string },
+  side: VerificationImageSide,
+): string | null {
+  const key = side === 'front' ? row.frontKey : row.selfieKey;
+  return key.startsWith('private/') ? key : null;
+}

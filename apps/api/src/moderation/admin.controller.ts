@@ -1,18 +1,21 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query, StreamableFile, UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthGuard, CurrentUserId } from '../auth/auth.guard.js';
 import { Roles, RolesGuard } from '../common/roles.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import {
   CreateListingType, CursorQuery, DecideReport, DecideVerification, MoveOtherGroup, OtherGroupsQuery,
-  RejectListing, ReportsQuery, VerificationsQuery,
+  RejectListing, ReportsQuery, VerificationImageSide, VerificationsQuery,
   type CreateListingTypeInput, type CursorQueryInput, type DecideReportInput, type DecideVerificationInput,
   type MoveOtherGroupInput, type OtherGroupsQueryInput, type RejectListingInput, type ReportsQueryInput,
-  type VerificationsQueryInput,
+  type VerificationImageSideInput, type VerificationsQueryInput,
 } from './moderation.dto.js';
 import { AdminListingsService } from './admin-listings.service.js';
 import { AdminReportsService } from './admin-reports.service.js';
 import { VerificationsService } from './verifications.service.js';
+import { VerificationImagesService } from './verification-images.service.js';
 
 const uuid = new ParseUUIDPipe();
 
@@ -27,6 +30,7 @@ export class AdminController {
     private readonly listings: AdminListingsService,
     private readonly reports: AdminReportsService,
     private readonly verifications: VerificationsService,
+    private readonly verificationImages: VerificationImagesService,
   ) {}
 
   @Get('listings/pending')
@@ -105,5 +109,17 @@ export class AdminController {
     @Body(new ZodValidationPipe(DecideVerification)) body: DecideVerificationInput,
   ) {
     return this.verifications.decide(id, moderatorId, body);
+  }
+
+  /** Streams one private ID photo; the signed S3 URL in the list points at a host browsers cannot reach. */
+  @Get('verifications/:id/images/:which')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async verificationImage(
+    @Param('id', uuid) id: string,
+    @Param('which', new ZodValidationPipe(VerificationImageSide)) which: VerificationImageSideInput,
+  ) {
+    const { stream, length } = await this.verificationImages.open(id, which);
+    return new StreamableFile(stream, { type: 'image/webp', disposition: 'inline', length });
   }
 }

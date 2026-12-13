@@ -1,45 +1,251 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatAzn, UNIT_LABEL_AZ, type Unit } from "@kendli/shared";
-import { api, ApiError } from "@/lib/api";
+import { formatAzn } from "@kendli/shared";
+import { serverApi, ServerApiError } from "@/lib/server/api";
+import { getSession } from "@/lib/server/session";
+import { ListingCard } from "@/components/ListingCard";
+import { Map } from "@/components/map";
+import { Badge, VerifiedMark } from "@/components/ui/Badge";
+import { fmt } from "@/i18n/listing";
+import { listingStrings } from "@/components/listing/strings";
+import { CATEGORY_FALLBACK_PHOTO, countText, priceText, quantityText, unitPriceText, UUID_RE } from "@/components/listing/format";
+import { Gallery } from "@/components/listing/Gallery";
+import { Specs, specRows } from "@/components/listing/Specs";
+import { TranslatableText } from "@/components/listing/TranslatableText";
+import { Comments } from "@/components/listing/Comments";
+import { ContactActions, ViewTracker } from "@/components/listing/ContactActions";
+import { ReactionButtons } from "@/components/listing/Reactions";
+import { ReportDialog } from "@/components/listing/ReportDialog";
+import { CalendarIcon, EyeIcon, PinIcon, ShieldIcon } from "@/components/listing/Icons";
+import type { CommentPage, District, Engagement, ListingFull, SearchPage } from "@/components/listing/types";
 
-interface ListingDetailDto {
-  listing: {
-    id: string; title: string; description: string; priceTotalQ: number | null; priceUnitQ: number | null;
-    unit: string | null; quantity: string | null; village: string | null; viewsCount: number; dealType: "sale" | "rent";
+type Params = PageProps<"/elan/[id]">["params"];
+
+/** Public data only (no viewer token), so the metadata is the same for every visitor and crawler. */
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { id } = await params;
+  if (!UUID_RE.test(id)) return { title: "kəndli.az" };
+  const data = await serverApi<ListingFull>(`/listings/${id}/full`, { auth: false }).catch(() => null);
+  if (!data) return { title: "kəndli.az" };
+  const l = data.listing;
+  const price = l.priceTotalQ != null ? formatAzn(l.priceTotalQ) : "";
+  const description = [price, l.village, l.description.replace(/\s+/g, " ").slice(0, 150)].filter(Boolean).join(" · ");
+  const image = data.photos[0]?.urls[960];
+  return {
+    title: l.title,
+    description,
+    openGraph: { title: l.title, description, type: "website", ...(image ? { images: [{ url: image, width: 960 }] } : {}) },
+    twitter: { card: image ? "summary_large_image" : "summary", title: l.title, description, ...(image ? { images: [image] } : {}) },
   };
-  sellerName: string | null;
-  sellerVerified: number;
 }
 
-async function Detail({ params }: { params: PageProps<"/elan/[id]">["params"] }) {
+async function Detail({ params }: { params: Params }) {
   const { id } = await params;
-  const data = await api<ListingDetailDto>(`/listings/${id}`).catch((e) => {
-    if (e instanceof ApiError && (e.status === 404 || e.status === 400)) notFound();
-    throw e;
+  if (!UUID_RE.test(id)) notFound();
+  const [{ s, lang }, session] = await Promise.all([listingStrings(), getSession()]);
+
+  const data = await serverApi<ListingFull>(`/listings/${id}/full`).catch((e: unknown) => {
+    if (e instanceof ServerApiError && (e.status === 404 || e.status === 400)) notFound();
+    return null;
   });
+  if (!data) {
+    // API down or a 5xx: a calm message with a way back instead of a crashed page.
+    return (
+      <div role="alert" className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-3xl border border-line bg-white p-8 text-center">
+        <p className="text-lg text-ink-2">{s.loadError}</p>
+        <Link href={`/elan/${id}`} className="inline-flex h-12 items-center rounded-2xl bg-field px-5 font-bold text-white hover:bg-field-dark">{s.retry}</Link>
+        <Link href="/elanlar" className="inline-flex min-h-11 items-center font-bold text-field hover:underline">{s.allListings}</Link>
+      </div>
+    );
+  }
   const l = data.listing;
-  const unit = l.unit ? UNIT_LABEL_AZ[l.unit as Unit] ?? l.unit : null;
+  const isPublic = l.status === "active" || l.status === "sold";
+
+  const emptyComments: CommentPage = { items: [], nextCursor: null };
+  const [engagement, comments, districts, similar] = await Promise.all([
+    serverApi<Engagement>(`/listings/${id}/engagement`).catch(() => null),
+    isPublic ? serverApi<CommentPage>(`/listings/${id}/comments?limit=20`, { auth: false }).catch(() => emptyComments) : emptyComments,
+    l.districtId ? serverApi<District[]>(`/geo/districts?lang=${lang}`, { auth: false }).catch(() => [] as District[]) : ([] as District[]),
+    serverApi<SearchPage>(`/search/listings?category=${l.category}&limit=9`, { auth: false }).catch(() => null),
+  ]);
+
+  const district = districts.find((d) => d.id === l.districtId)?.name ?? null;
+  const place = [l.village, district].filter(Boolean).join(", ");
+  const perUnit = unitPriceText(s, l);
+  const qty = quantityText(s, l.quantity, l.unit, lang);
+  const posted = new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "az-AZ", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Baku" }).format(new Date(l.createdAt));
+  const memberYear = new Date(data.seller.memberSince).getUTCFullYear();
+  const verified = data.seller.verifiedLevel >= 2;
+  const sellerName = data.seller.name || s.seller;
+  const translateTarget: "az" | "ru" = l.lang === lang ? (lang === "az" ? "ru" : "az") : lang;
+  const similarItems = (similar?.items ?? []).filter((x) => x.id !== l.id).slice(0, 8);
+  const categoryLabel = { land: s.land, machinery: s.machinery, market: s.market, service: s.service }[l.category];
+  const statusLabel = { pending: s.statusPending, rejected: s.statusRejected, sold: s.statusSold, archived: s.statusArchived, active: null }[l.status];
+  const nf = (n: number) => countText(n, lang);
+
+  const chips = (
+    <>
+      {l.isVip && <Badge tone="vip">{s.vip}</Badge>}
+      <Badge tone={l.dealType === "rent" ? "rent" : "sale"}>{l.dealType === "rent" ? s.rent : s.sale}</Badge>
+      {statusLabel && <Badge tone={l.status === "sold" ? "muted" : l.status === "rejected" ? "rejected" : "pending"}>{statusLabel}</Badge>}
+    </>
+  );
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <article className="flex flex-col gap-4">
-        <img src="/images/orchard.webp" alt="" className="aspect-[16/10] w-full rounded-3xl object-cover" />
-        <h1 className="text-3xl font-extrabold tracking-tight">{l.title}</h1>
-        <p className="text-muted">{[l.village, `${l.viewsCount} baxış`].filter(Boolean).join(" · ")}</p>
-        {l.description && <p className="max-w-[72ch] whitespace-pre-line text-[17px] leading-relaxed">{l.description}</p>}
-      </article>
-      <aside className="h-fit rounded-3xl border border-line bg-white p-6 lg:sticky lg:top-[150px]">
-        <p className="text-4xl font-extrabold tracking-tight">{l.priceTotalQ != null ? formatAzn(l.priceTotalQ) : "Razılaşma ilə"}</p>
-        {l.priceUnitQ != null && unit && <p className="mt-1 font-bold text-field">{formatAzn(l.priceUnitQ)} / {unit}</p>}
-        <p className="mt-4 text-ink-2">{data.sellerName ?? "Satıcı"}{data.sellerVerified >= 2 ? " · təsdiqlənib" : ""}</p>
-      </aside>
+    <div className="flex flex-col gap-10">
+      {isPublic && !data.isOwner && <ViewTracker listingId={l.id} />}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:gap-8">
+        {/* Gallery and title */}
+        <div className="flex min-w-0 flex-col gap-5">
+          <nav aria-label={s.breadcrumb} className="text-[15px] text-muted">
+            <ol className="flex flex-wrap items-center gap-1.5">
+              <li><Link href="/elanlar" className="hover:text-field hover:underline">{s.allListings}</Link></li>
+              <li aria-hidden="true">›</li>
+              <li><Link href={`/elanlar?category=${l.category}`} className="hover:text-field hover:underline">{categoryLabel}</Link></li>
+            </ol>
+          </nav>
+          <Gallery key={l.id} photos={data.photos} fallback={CATEGORY_FALLBACK_PHOTO[l.category]} title={l.title} badges={chips} s={s} />
+          <header className="flex flex-col gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              <span className="inline-flex h-8 items-center rounded-full bg-field-soft px-3 text-sm font-bold text-field-dark">{categoryLabel}</span>
+              {data.type && <span className="inline-flex h-8 items-center rounded-full bg-[#ece9e1] px-3 text-sm font-semibold text-ink-2">{data.otherText || (lang === "ru" ? data.type.nameRu : data.type.nameAz)}</span>}
+              {qty && <span className="inline-flex h-8 items-center rounded-full bg-[#ece9e1] px-3 text-sm font-semibold text-ink-2">{qty}</span>}
+            </div>
+            <h1 className="break-words text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{l.title}</h1>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-base text-ink-2">
+              {place && <li className="inline-flex items-center gap-1.5"><PinIcon size={18} className="text-muted" />{place}</li>}
+              <li className="inline-flex items-center gap-1.5"><CalendarIcon size={18} className="text-muted" /><span>{s.posted}: <time dateTime={l.createdAt}>{posted}</time></span></li>
+              <li className="inline-flex items-center gap-1.5"><EyeIcon size={18} className="text-muted" />{fmt(s.publicViews, { n: nf(l.viewsCount) })}</li>
+            </ul>
+            {data.isOwner && !isPublic && <p className="rounded-2xl bg-[#fff1d6] p-4 font-semibold text-[#7a4e00]">{s.notVisibleNote}</p>}
+          </header>
+        </div>
+
+        {/* Sticky contact card */}
+        <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="flex flex-col gap-4 lg:sticky lg:top-[144px]">
+            <div className="flex flex-col gap-4 rounded-3xl border border-line bg-white p-5 sm:p-6">
+              <div>
+                <p className="text-4xl font-extrabold tracking-tight">{priceText(s, l.priceTotalQ)}</p>
+                {perUnit && <p className="mt-1 text-lg font-bold text-field">{perUnit}</p>}
+              </div>
+              {data.isOwner ? (
+                <div className="flex flex-col gap-3">
+                  <p className="font-semibold text-ink-2">{s.ownListing}</p>
+                  <Link href="/kabinet" className="inline-flex h-14 items-center justify-center rounded-2xl bg-field px-5 text-lg font-bold text-white hover:bg-field-dark">{s.manageListing}</Link>
+                </div>
+              ) : isPublic ? (
+                <>
+                  <ContactActions listingId={l.id} s={s} />
+                  <p className="text-[13px] text-muted">{s.contactHint}</p>
+                </>
+              ) : null}
+              {isPublic && (
+                <ReactionButtons
+                  listingId={l.id}
+                  likes={engagement?.likes ?? 0}
+                  liked={engagement?.likedByMe ?? false}
+                  saved={engagement?.savedByMe ?? false}
+                  signedIn={session !== null}
+                  s={s}
+                />
+              )}
+            </div>
+
+            <Link href={`/satici/${data.seller.id}`} className="group flex items-center gap-3 rounded-3xl border border-line bg-white p-4 hover:border-field">
+              <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-[#e9dec7] text-xl font-extrabold text-ink-2">
+                {data.seller.avatarUrl ? <img src={data.seller.avatarUrl} alt="" className="size-full object-cover" /> : sellerName.charAt(0).toUpperCase()}
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="flex items-center gap-1.5 text-lg font-bold">
+                  <span className="truncate">{sellerName}</span>
+                  {verified && <VerifiedMark label={s.verifiedSeller} />}
+                </span>
+                <span className="text-sm text-muted">{fmt(s.memberSince, { year: memberYear })}</span>
+                <span className="text-sm font-bold text-field group-hover:underline">{s.sellerProfile}</span>
+              </span>
+            </Link>
+
+            <div className="flex gap-3 rounded-3xl bg-field-soft p-4 text-field-dark">
+              <ShieldIcon size={24} className="shrink-0" />
+              <div>
+                <p className="font-bold">{s.safetyTitle}</p>
+                <p className="text-[15px] leading-relaxed">{s.safetyText}</p>
+              </div>
+            </div>
+
+            {isPublic && !data.isOwner && (
+              <div className="px-1">
+                <ReportDialog listingId={l.id} signedIn={session !== null} s={s} />
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* Facts, description, map, comments */}
+        <div className="flex min-w-0 flex-col gap-6 lg:col-start-1">
+          <Specs rows={specRows(data, s, lang, district)} title={s.details} />
+          <section aria-labelledby="desc-title" className="rounded-3xl border border-line bg-white p-5 sm:p-6">
+            <h2 id="desc-title" className="mb-4 text-2xl font-extrabold tracking-tight">{s.description}</h2>
+            <TranslatableText listingId={l.id} text={l.description} target={translateTarget} emptyText={s.noDescription} s={s} />
+          </section>
+          {data.location && (
+            <section aria-labelledby="map-title" className="rounded-3xl border border-line bg-white p-5 sm:p-6">
+              <h2 id="map-title" className="mb-4 text-2xl font-extrabold tracking-tight">{s.location}</h2>
+              {place && <p className="mb-3 text-ink-2">{place}</p>}
+              <div className="h-72 sm:h-96">
+                <Map center={data.location} zoom={13} markers={[{ id: l.id, lat: data.location.lat, lng: data.location.lng }]} ariaLabel={s.mapLabel} className="size-full" />
+              </div>
+            </section>
+          )}
+          {isPublic && (
+            <Comments
+              listingId={l.id}
+              initial={comments}
+              total={engagement?.comments ?? comments.items.length}
+              viewerId={session?.userId ?? null}
+              isOwner={data.isOwner}
+              canComment={l.status === "active"}
+              s={s}
+              lang={lang}
+            />
+          )}
+        </div>
+      </div>
+
+      {similarItems.length > 0 && (
+        <section aria-labelledby="similar-title">
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <h2 id="similar-title" className="text-2xl font-extrabold tracking-tight">{s.similar}</h2>
+            <Link href={`/elanlar?category=${l.category}`} className="inline-flex min-h-11 items-center font-bold text-field hover:underline">{categoryLabel} →</Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {similarItems.map((item) => <ListingCard key={item.id} item={item} viewsLabel={s.views} negotiable={s.negotiable} />)}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function DetailSkeleton() {
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true">
+      <div className="flex flex-col gap-4">
+        <div className="aspect-[16/10] animate-pulse rounded-3xl bg-line" />
+        <div className="h-10 w-3/4 animate-pulse rounded-xl bg-line" />
+        <div className="h-6 w-1/2 animate-pulse rounded-xl bg-line" />
+      </div>
+      <div className="h-96 animate-pulse rounded-3xl bg-line" />
     </div>
   );
 }
 
 export default function ListingPage({ params }: PageProps<"/elan/[id]">) {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-line" />}>
+    <Suspense fallback={<DetailSkeleton />}>
       <Detail params={params} />
     </Suspense>
   );

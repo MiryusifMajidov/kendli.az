@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FlagCodes } from './moderation.constants.js';
 import {
   bannedWordFlags, createBannedWordMatcher, decodeCursor, encodeCursor, foldText, groupOtherTexts,
-  landPricePerSotQ, normalizeOtherText, priceAnomalyFlags, upheldAction,
+  landPricePerSotQ, normalizeOtherText, priceAnomalyFlags, upheldAction, verificationImageKey,
 } from './moderation.rules.js';
 
 describe('normalizeOtherText', () => {
@@ -129,5 +129,16 @@ describe('cursor', () => {
   it('keeps the microseconds Postgres stores, so rows in the same millisecond are not skipped', () => {
     const c = { t: '2026-01-02T03:04:05.123456Z', id: '7d3c8f8e-1f0a-4b7e-9a51-0c6a3d6f2b11' };
     expect(decodeCursor(encodeCursor(c))?.t).toBe('2026-01-02T03:04:05.123456Z');
+  });
+});
+
+describe('verificationImageKey', () => {
+  const row = { frontKey: 'private/verification/u/r-front.webp', selfieKey: 'private/verification/u/r-selfie.webp' };
+  it('picks the requested side', () => {
+    expect(verificationImageKey(row, 'front')).toBe(row.frontKey);
+    expect(verificationImageKey(row, 'selfie')).toBe(row.selfieKey);
+  });
+  it('refuses keys outside private/', () => {
+    expect(verificationImageKey({ ...row, frontKey: 'listings/x.webp' }, 'front')).toBeNull();
   });
 });

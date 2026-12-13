@@ -8,6 +8,7 @@ import { AutoChecksListener } from './auto-checks.listener.js';
 import { ReportsController } from './reports.controller.js';
 import { ReportsService } from './reports.service.js';
 import { VerificationsService } from './verifications.service.js';
+import { VerificationImagesService } from './verification-images.service.js';
 
 @Module({
   imports: [MediaModule],
@@ -18,6 +19,7 @@ import { VerificationsService } from './verifications.service.js';
     AdminListingsService,
     AdminReportsService,
     VerificationsService,
+    VerificationImagesService,
     AutoChecksListener,
   ],
   exports: [ReportsService],
