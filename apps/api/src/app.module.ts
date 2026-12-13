@@ -8,6 +8,18 @@ import { RedisModule } from './redis/redis.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ListingsModule } from './listings/listings.module.js';
 import { HealthController } from './health/health.controller.js';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
+import { MediaModule } from './media/media.module.js';
+import { EngagementModule } from './engagement/engagement.module.js';
+import { UsersModule } from './users/users.module.js';
+import { ChatModule } from './chat/chat.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
+import { ModerationModule } from './moderation/moderation.module.js';
+import { PromotionsModule } from './promotions/promotions.module.js';
+import { SearchModule } from './search/search.module.js';
+import { TranslationModule } from './translation/translation.module.js';
+import { GeoModule } from './geo/geo.module.js';
 
 @Module({
   imports: [
@@ -17,6 +29,18 @@ import { HealthController } from './health/health.controller.js';
     RedisModule,
     AuthModule,
     ListingsModule,
+    EventEmitterModule.forRoot(),
+    ScheduleModule.forRoot(),
+    MediaModule,
+    EngagementModule,
+    UsersModule,
+    ChatModule,
+    NotificationsModule,
+    ModerationModule,
+    PromotionsModule,
+    SearchModule,
+    TranslationModule,
+    GeoModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
