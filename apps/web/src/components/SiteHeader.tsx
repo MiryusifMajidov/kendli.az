@@ -1,0 +1,78 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { Logo } from "@/components/Logo";
+import { buttonClass } from "@/components/ui/Button";
+import { getSession } from "@/lib/server/session";
+import { serverApi } from "@/lib/server/api";
+import { common } from "@/i18n/common";
+import { t } from "@/i18n";
+
+async function AccountArea() {
+  const s = await t(common);
+  const session = await getSession();
+  if (!session) {
+    return <Link href="/giris" className={buttonClass("secondary", "md", "rounded-full")}>{s.login}</Link>;
+  }
+  const counts = await serverApi<{ messages: number; notifications: number }>("/me/inbox-counts").catch(() => ({ messages: 0, notifications: 0 }));
+  const unread = counts.messages + counts.notifications;
+  return (
+    <>
+      <Link href="/gelenler" aria-label={`${s.inbox}${unread ? `: ${unread}` : ""}`} className="relative grid size-12 place-items-center rounded-full border border-line bg-white hover:bg-ground">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2zM7 11h10M7 15h6M7 7h8" /></svg>
+        {unread > 0 && <span className="absolute -right-1 -top-1 min-w-[22px] rounded-full border-2 border-white bg-danger px-1.5 text-center text-[11px] font-extrabold leading-[18px] text-white">{unread > 99 ? "99+" : unread}</span>}
+      </Link>
+      <Link href="/kabinet" aria-label={s.myAccount} className="grid size-12 place-items-center rounded-full bg-[#e9dec7] text-sm font-extrabold">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+      </Link>
+    </>
+  );
+}
+
+async function Nav() {
+  const s = await t(common);
+  const items = [
+    { href: "/kesf", label: s.home },
+    { href: "/elanlar?category=land", label: s.land },
+    { href: "/elanlar?category=machinery", label: s.machinery },
+    { href: "/elanlar?category=market", label: s.market },
+    { href: "/elanlar?category=service", label: s.services },
+  ];
+  return (
+    <nav aria-label="Bölmələr" className="mx-auto flex h-14 max-w-[1280px] items-center gap-1 overflow-x-auto px-3">
+      {items.map((n) => (
+        <Link key={n.href} href={n.href} className="shrink-0 rounded-xl px-3.5 py-2.5 text-base font-medium text-ink-2 hover:bg-field-soft">{n.label}</Link>
+      ))}
+    </nav>
+  );
+}
+
+async function SearchBox() {
+  const s = await t(common);
+  return (
+    <form action="/elanlar" className="ml-2 hidden h-12 max-w-[560px] flex-1 items-center gap-2 rounded-full border border-line bg-ground pl-5 pr-1.5 md:flex" role="search">
+      <input name="q" type="search" placeholder={s.searchPlaceholder} aria-label={s.search} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none" />
+      <button className="h-9 rounded-full bg-ink px-4 text-sm font-bold text-white">{s.search}</button>
+    </form>
+  );
+}
+
+async function PostButton() {
+  const s = await t(common);
+  return <Link href="/elan-yerlesdir" className={buttonClass("primary", "md", "rounded-full")}>{s.postListing}</Link>;
+}
+
+/** Platform header: logo, search, inbox and account (signed in) or login, plus the section tabs. */
+export function SiteHeader() {
+  return (
+    <header className="sticky top-0 z-30 border-b border-line bg-white">
+      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center gap-3 px-5">
+        <Logo href="/kesf" />
+        <Suspense fallback={<div className="hidden flex-1 md:block" />}><SearchBox /></Suspense>
+        <span className="flex-1 md:hidden" />
+        <Suspense fallback={<div className="h-12 w-28" />}><AccountArea /></Suspense>
+        <Suspense fallback={null}><PostButton /></Suspense>
+      </div>
+      <Suspense fallback={<div className="h-14" />}><Nav /></Suspense>
+    </header>
+  );
+}
