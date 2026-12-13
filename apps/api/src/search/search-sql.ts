@@ -21,6 +21,9 @@ const featureColumn = {
 export const searchDoc = sql`listing_search_doc(${listings.title}, ${listings.description}, ${listings.otherText})`;
 
 const docMatches = (pattern: string) => sql`${searchDoc} ~ ${pattern}`;
+/** The title alone: a word found in the title ranks above the same word found only in the description. */
+const titleDoc = sql`public.az_search(${listings.title})`;
+const titleMatches = (pattern: string) => sql`${titleDoc} ~ ${pattern}`;
 
 /**
  * A query word matches by its own stem, a synonym, or (for typos) pg_trgm word similarity. The <%
@@ -40,7 +43,8 @@ export function relevanceOf(terms: TextTerm[]): SQL {
     if (t.synonyms.length) branches.push(sql`when ${or(...t.synonyms.map(docMatches))} then 2`);
     const typo = [...(t.typoSynonyms ?? []).map(docMatches), ...(t.fuzzy ? [sql`${t.fuzzy} <% ${searchDoc}`] : [])];
     if (typo.length) branches.push(sql`when ${or(...typo)} then 1`);
-    return sql`(case ${sql.join(branches, sql` `)} else 0 end)`;
+    const inTitle = [titleMatches(t.exact), ...t.synonyms.map(titleMatches), ...(t.typoSynonyms ?? []).map(titleMatches), ...(t.fuzzy ? [sql`${t.fuzzy} <% ${titleDoc}`] : [])];
+    return sql`((case ${sql.join(branches, sql` `)} else 0 end) + (case when ${or(...inTitle)} then 2 else 0 end))`;
   });
   return perWord.length ? sql.join(perWord, sql` + `) : sql`0`;
 }
