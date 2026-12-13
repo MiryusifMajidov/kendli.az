@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
@@ -91,7 +92,8 @@ fun OsmMap(
         onDispose { lifecycle.removeObserver(obs); map.onDetach() }
     }
     LaunchedEffect(focus) { focus?.let { map.controller.animateTo(GeoPoint(it.lat, it.lng), focusZoom, 600L) } }
-    AndroidView(factory = { map }, modifier = modifier, update = { view ->
+    // clipToBounds: the map view must never paint over the header or buttons around it.
+    AndroidView(factory = { map }, modifier = modifier.clipToBounds(), update = { view ->
         view.overlays.removeAll { it is Marker || it is Polygon }
         if (polygon.size >= 2) {
             view.overlays.add(Polygon(view).apply {

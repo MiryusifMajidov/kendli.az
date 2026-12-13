@@ -39,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -60,6 +61,8 @@ import az.kendli.core.ui.SecondaryButton
 internal data class MapTarget(val center: LatLng, val zoom: Double)
 
 internal const val GPS_ZOOM = 16.0
+/** Wider than ~3 km on screen means too far out to tap a plot's corners. */
+private const val MAX_DRAW_SPAN_DEG = 0.03
 private const val PIN_ZOOM = 16.0
 
 /**
@@ -161,6 +164,13 @@ internal fun PlotMapEditor(
     LaunchedEffect(Unit) { if (target == null) vm.centerOnMe(quiet = true) }
 
     val corners = draft.boundary
+    // A plot of 20 sot is ~45 m wide: corners can only be placed sensibly when zoomed in to street level.
+    var spanDeg by remember { mutableStateOf(1.0) }
+    var drawFocus by remember { mutableStateOf<LatLng?>(null) }
+    val tooFar = drawing && spanDeg > MAX_DRAW_SPAN_DEG
+    LaunchedEffect(drawing) {
+        if (drawing && corners.isEmpty()) drawFocus = draft.point ?: target?.center
+    }
     val open = PlotGeometry.normalize(corners)
     LaunchedEffect(corners.isNotEmpty()) { if (corners.isNotEmpty() && showHint) hintSeen() }
 
@@ -206,11 +216,26 @@ internal fun PlotMapEditor(
                                 corners.mapIndexed { i, p -> MapPin("corner-$i", p.lat, p.lng, "${i + 1}") } +
                                     listOfNotNull(draft.point?.let { MapPin("pin", it.lat, it.lng, null) })
                             } else emptyList(),
-                            onPick = if (drawing) vm::addCorner else vm::pickPoint,
+                            onPick = if (drawing) { p -> if (!tooFar) vm.addCorner(p) } else vm::pickPoint,
+                            onBounds = { w, so, e, n -> spanDeg = maxOf(e - w, n - so) },
                             polygon = if (isLand) corners else emptyList(),
-                            focus = state.gpsFocus,
+                            focus = state.gpsFocus ?: drawFocus,
                             focusZoom = GPS_ZOOM,
                         )
+                        if (tooFar) {
+                            Surface(
+                                onClick = { drawFocus = null; drawFocus = target?.center ?: draft.point },
+                                shape = RoundedCornerShape(14.dp),
+                                color = KendliColors.Ink.copy(alpha = 0.88f),
+                                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+                            ) {
+                                Text(
+                                    stringResource(R.string.post_map_zoom_in_to_draw),
+                                    color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                )
+                            }
+                        }
                         // "Mənim yerim" on the map
                         Surface(
                             onClick = { onMyLocation(drawing) },
