@@ -27,6 +27,7 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polygon
+import org.osmdroid.views.overlay.CopyrightOverlay
 import androidx.compose.runtime.LaunchedEffect
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -67,6 +68,8 @@ fun OsmMap(
         MapView(context).apply {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
+            // OSM tile and data licence requires visible attribution on the map.
+            overlays.add(CopyrightOverlay(context).apply { setCopyrightNotice("© OpenStreetMap contributors") })
             controller.setZoom(zoom)
             controller.setCenter(center?.let { GeoPoint(it.lat, it.lng) } ?: picked?.let { GeoPoint(it.lat, it.lng) } ?: AZERBAIJAN)
             overlays.add(MapEventsOverlay(object : MapEventsReceiver {

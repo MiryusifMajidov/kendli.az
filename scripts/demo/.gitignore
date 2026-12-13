@@ -1,0 +1,5 @@
+# Cached refresh tokens of the demo accounts (seed.mjs). Never commit.
+.tokens.json
+# Server-specific output of a seed run.
+seeded.json
+demo-object-keys.txt

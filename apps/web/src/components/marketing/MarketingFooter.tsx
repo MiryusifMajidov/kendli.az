@@ -48,6 +48,9 @@ export async function MarketingFooter() {
         </div>
         <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[15px] text-muted">© 2026 kəndli.az</p>
+          <p className="text-[13px] text-muted">
+            Xəritə və kənd siyahısı: <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+          </p>
           <LanguageSwitch current={lang} label={s.switchLanguage} hint={s.switchLanguageHint} groupLabel={s.languageLabel} />
         </div>
         <p className="text-sm leading-relaxed text-muted">

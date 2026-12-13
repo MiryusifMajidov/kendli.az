@@ -50,6 +50,13 @@
       "when": 1797197641842,
       "tag": "0006_land_boundary_polygon",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797197766759,
+      "tag": "0007_seed_villages",
+      "breakpoints": true
     }
   ]
 }
