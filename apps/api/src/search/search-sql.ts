@@ -3,6 +3,7 @@ import { landDetails, listings, users } from '../database/schema/index.js';
 import type { Database } from '../database/database.module.js';
 import type { SearchSort } from './search.dto.js';
 import type { SearchFilterSpec } from './search.rules.js';
+import type { TextTerm } from './smart-search.rules.js';
 
 export const isVip = sql`coalesce(${listings.vipUntil} > now(), false)`;
 
@@ -13,13 +14,36 @@ const featureColumn = {
   hasPower: landDetails.hasPower,
 } as const;
 
-// Bare az_fold(column) so the expression indexes in search.sql apply; az_fold is STRICT, so a NULL
-// other_text simply does not match.
-const foldedText = [
-  sql`az_fold(${listings.title})`,
-  sql`az_fold(${listings.description})`,
-  sql`az_fold(${listings.otherText})`,
-];
+/**
+ * The normalised searchable text of a listing (title, description, Digər text): az_fold + Cyrillic
+ * transliteration. Written exactly like the expression index listings_search_doc_trgm so it applies.
+ */
+export const searchDoc = sql`listing_search_doc(${listings.title}, ${listings.description}, ${listings.otherText})`;
+
+const docMatches = (pattern: string) => sql`${searchDoc} ~ ${pattern}`;
+
+/**
+ * A query word matches by its own stem, a synonym, or (for typos) pg_trgm word similarity. The <%
+ * operator uses pg_trgm.word_similarity_threshold, which SearchService lowers for the transaction;
+ * elsewhere (saved-search alerts) the stricter default applies.
+ */
+export function termCondition(t: TextTerm): SQL {
+  const parts = [docMatches(t.exact), ...t.synonyms.map(docMatches), ...(t.typoSynonyms ?? []).map(docMatches)];
+  if (t.fuzzy) parts.push(sql`${t.fuzzy} <% ${searchDoc}`);
+  return or(...parts)!;
+}
+
+/** Relevance: per word 3 for its own stem, 2 for a synonym, 1 for a typo match. */
+export function relevanceOf(terms: TextTerm[]): SQL {
+  const perWord = terms.map((t) => {
+    const branches = [sql`when ${docMatches(t.exact)} then 3`];
+    if (t.synonyms.length) branches.push(sql`when ${or(...t.synonyms.map(docMatches))} then 2`);
+    const typo = [...(t.typoSynonyms ?? []).map(docMatches), ...(t.fuzzy ? [sql`${t.fuzzy} <% ${searchDoc}`] : [])];
+    if (typo.length) branches.push(sql`when ${or(...typo)} then 1`);
+    return sql`(case ${sql.join(branches, sql` `)} else 0 end)`;
+  });
+  return perWord.length ? sql.join(perWord, sql` + `) : sql`0`;
+}
 
 /** Listings of deleted or blocked accounts stay out of public results. */
 export function sellerVisible(db: Database): SQL {
@@ -64,10 +88,7 @@ export function whereForSpec(db: Database, spec: SearchFilterSpec): SQL[] {
     );
   }
 
-  for (const pattern of spec.textPatterns) {
-    // The pattern is folded by the same SQL function as the columns, so both sides always agree.
-    where.push(or(...foldedText.map((col) => sql`${col} ilike az_fold(${pattern})`))!);
-  }
+  for (const term of spec.textTerms) where.push(termCondition(term));
   return where;
 }
 

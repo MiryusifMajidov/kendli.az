@@ -68,6 +68,8 @@ export const SearchQuery = z
     sort: z.enum(SEARCH_SORTS).default('newest'),
     page: z.coerce.number().int().min(1).max(50).default(1),
     limit: z.coerce.number().int().min(1).max(40).default(20),
+    /** smart=1: read district, category, price cap and area out of q (explicit filters still win). */
+    smart: z.enum(['0', '1', 'true', 'false']).transform((v) => v === '1' || v === 'true').optional(),
   })
   .superRefine(checkRanges);
 export type SearchQueryInput = z.infer<typeof SearchQuery>;
@@ -83,3 +85,15 @@ export const CreateSavedSearch = z.object({
   query: SearchFilters,
 });
 export type CreateSavedSearchInput = z.infer<typeof CreateSavedSearch>;
+
+export const SuggestQuery = z.object({
+  q: z.string().max(200).default(''),
+  lang: z.enum(['az', 'ru']).default('az'),
+});
+export type SuggestQueryInput = z.infer<typeof SuggestQuery>;
+
+/** Apps report a submitted search; overly long or unsafe text is accepted but not stored. */
+export const LogSearch = z.object({
+  q: z.string().max(200),
+});
+export type LogSearchInput = z.infer<typeof LogSearch>;

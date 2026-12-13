@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { PUBLIC_BASE, fakeConfig, fakeDb } from '../testing/fake-db.js';
 import { SearchQuery } from './search.dto.js';
 import { SearchService } from './search.service.js';
+import { SearchTermsService } from './search-terms.service.js';
+
+/** Reference data is not needed by these tests; any call to it would fail loudly. */
+const terms = {} as SearchTermsService;
 
 const row = {
   id: 'l1', category: 'service', dealType: 'sale', typeId: null, title: 'Şum', lang: 'az',
@@ -14,7 +18,7 @@ const row = {
 describe('SearchService.search', () => {
   it('returns seller, lang and engagement counters with each card', async () => {
     const fake = fakeDb([[row, { ...row, id: 'l2', photoKey: null }], [{ total: 2 }]]);
-    const service = new SearchService(fake.db, fakeConfig);
+    const service = new SearchService(fake.db, fakeConfig, terms);
     const res = await service.search(SearchQuery.parse({}));
 
     expect(res.total).toBe(2);
@@ -31,7 +35,7 @@ describe('SearchService.search', () => {
 
   it('loads seller and counters in the page query itself (no per-row queries)', async () => {
     const fake = fakeDb([[row], [{ total: 1 }]]);
-    await new SearchService(fake.db, fakeConfig).search(SearchQuery.parse({ sort: 'price_asc' }));
+    await new SearchService(fake.db, fakeConfig, terms).search(SearchQuery.parse({ sort: 'price_asc' }));
     const fields = fake.arg(0, 'select') as Record<string, unknown>;
     expect(Object.keys(fields)).toEqual(expect.arrayContaining(['seller', 'lang', 'likesCount', 'commentsCount']));
     expect(Object.keys(fields.seller as object).sort()).toEqual(['avatarUrl', 'id', 'name', 'verifiedLevel']);

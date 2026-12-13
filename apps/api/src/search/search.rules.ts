@@ -1,20 +1,8 @@
 import type { LandFeature, SearchFiltersInput } from './search.dto.js';
+import { azFold } from './search.normalize.js';
+import { buildTextTerms, type TextTerm } from './smart-search.rules.js';
 
-/**
- * Pre-folds search text for word splitting and de-duplication. General accent stripping is left to the
- * SQL az_fold(), which is applied to both the column and the pattern: unaccent's rules differ from
- * Unicode mark removal (e.g. Cyrillic й must stay й to meet the folded column).
- */
-export function azFold(text: string): string {
-  const az: Record<string, string> = {
-    İ: 'i', I: 'i', ı: 'i', Ə: 'e', ə: 'e', Ö: 'o', ö: 'o', Ü: 'u', ü: 'u', Ğ: 'g', ğ: 'g', Ş: 's', ş: 's', Ç: 'c', ç: 'c',
-  };
-  return text
-    .normalize('NFC')
-    .replace(/[İIıƏəÖöÜüĞğŞşÇç]/g, (ch) => az[ch] ?? ch)
-    .toLowerCase()
-    .replace(/̇/g, '');
-}
+export { azFold };
 
 const MAX_WORDS = 6;
 const MIN_WORD_LENGTH = 2;
@@ -64,8 +52,8 @@ export interface SearchFilterSpec {
   /** Empty when there is no area filter; otherwise a listing matches if it falls in any range. */
   areaRanges: AreaRange[];
   features: LandFeature[];
-  /** ILIKE patterns over az_fold()-ed text, one per word. */
-  textPatterns: string[];
+  /** One entry per query word (stem, synonyms, typo stem); every word must match. */
+  textTerms: TextTerm[];
 }
 
 /** Turns validated user filters (manat, sot, free text) into database terms (qəpik, folded patterns). */
@@ -86,7 +74,7 @@ export function buildFilterSpec(f: SearchFiltersInput): SearchFilterSpec {
       : undefined,
     areaRanges,
     features,
-    textPatterns: splitWords(f.q).map(containsPattern),
+    textTerms: buildTextTerms(f.q),
   };
 }
 

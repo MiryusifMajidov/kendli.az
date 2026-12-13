@@ -80,7 +80,7 @@ describe('SearchQuery + buildFilterSpec', () => {
     expect(buildFilterSpec(q)).toEqual({
       category: undefined, dealType: undefined, typeId: undefined, districtId: undefined,
       priceTotalMinQ: undefined, priceTotalMaxQ: undefined, unitPrice: undefined,
-      areaRanges: [], features: [], textPatterns: [],
+      areaRanges: [], features: [], textTerms: [],
     });
   });
 
@@ -98,8 +98,11 @@ describe('SearchQuery + buildFilterSpec', () => {
     expect(spec.areaRanges).toContainEqual({ unit: 'ha', min: 2, max: undefined });
   });
 
-  it('builds one folded pattern per word', () => {
-    expect(buildFilterSpec(parse({ q: 'Şəki Torpaq' })).textPatterns).toEqual(['%seki%', '%torpaq%']);
+  it('builds one folded, stemmed word-start term per word', () => {
+    const terms = buildFilterSpec(parse({ q: 'Şəkidə Torpaqlar' })).textTerms;
+    expect(terms.map((t) => t.exact)).toEqual(['\\mseki', '\\mtorpaq']);
+    expect(terms[1]!.synonyms).toContain('\\mzeml');
+    expect(terms[1]!.fuzzy).toBe('torpaq');
   });
 
   it.each([
