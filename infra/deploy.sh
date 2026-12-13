@@ -11,8 +11,8 @@ REV="$(git -C "$ROOT" rev-parse --short HEAD)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-if [ -n "$(git -C "$ROOT" status --porcelain -- apps packages infra)" ]; then
-  echo "Uncommitted changes in apps/packages/infra — commit first (only HEAD is deployed)." >&2
+if [ -z "${KENDLI_ALLOW_DIRTY:-}" ] && [ -n "$(git -C "$ROOT" status --porcelain -- apps packages infra)" ]; then
+  echo "Uncommitted changes in apps/packages/infra — commit first (only HEAD is deployed; KENDLI_ALLOW_DIRTY=1 deploys HEAD anyway)." >&2
   exit 1
 fi
 

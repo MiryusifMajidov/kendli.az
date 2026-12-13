@@ -27,14 +27,16 @@ export class OtpService {
     await this.bump(`otp:rate:phone:${phone}`, PHONE_LIMIT_PER_HOUR);
     await this.bump(`otp:rate:ip:${ip}`, IP_LIMIT_PER_HOUR);
 
-    const code = String(randomInt(0, 10_000)).padStart(4, '0');
+    const fixed = this.config.get('OTP_FIXED_CODE', { infer: true });
+    const code = fixed ?? String(randomInt(0, 10_000)).padStart(4, '0');
     await this.redis
       .multi()
       .hset(`otp:${phone}`, { hash: this.hash(phone, code), attempts: 0 })
       .expire(`otp:${phone}`, CODE_TTL_S)
       .set(`otp:cooldown:${phone}`, '1', 'EX', RESEND_COOLDOWN_S)
       .exec();
-    await this.sender.send(channel, phone, code);
+    // With a fixed test code nothing is delivered: testers already know it.
+    if (!fixed) await this.sender.send(channel, phone, code);
     return { expiresIn: CODE_TTL_S, resendIn: RESEND_COOLDOWN_S };
   }
 

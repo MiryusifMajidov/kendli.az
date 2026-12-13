@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest';
+import { validateEnv } from './env.js';
+
+const base = {
+  DATABASE_URL: 'postgres://u:p@localhost:5432/db',
+  REDIS_URL: 'redis://localhost:6379',
+  JWT_SECRET: 'x'.repeat(40),
+  S3_ENDPOINT: 'http://localhost:8333',
+  S3_BUCKET: 'b',
+  S3_ACCESS_KEY: 'k',
+  S3_SECRET_KEY: 's',
+  PAYMENT_WEBHOOK_SECRET: 'w'.repeat(40),
+};
+
+describe('OTP_FIXED_CODE', () => {
+  it('is accepted on staging', () => {
+    expect(validateEnv({ ...base, APP_ENV: 'staging', OTP_FIXED_CODE: '1234' }).OTP_FIXED_CODE).toBe('1234');
+  });
+  it('is refused in production even with real providers', () => {
+    expect(() =>
+      validateEnv({ ...base, APP_ENV: 'production', OTP_SMS_PROVIDER: 'http', OTP_WHATSAPP_PROVIDER: 'meta', PAYMENT_PROVIDER: 'bank', OTP_FIXED_CODE: '1234' }),
+    ).toThrow(/OTP_FIXED_CODE/);
+  });
+  it('must be four digits', () => {
+    expect(() => validateEnv({ ...base, OTP_FIXED_CODE: '12a4' })).toThrow();
+  });
+});

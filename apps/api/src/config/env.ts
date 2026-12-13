@@ -12,6 +12,8 @@ const EnvSchema = z.object({
   /** Who delivers login codes. `console` only logs them and is refused in production. */
   OTP_SMS_PROVIDER: z.enum(['console', 'http']).default('console'),
   OTP_WHATSAPP_PROVIDER: z.enum(['console', 'meta']).default('console'),
+  /** Until an SMS/WhatsApp contract exists: every number gets this 4-digit code and nothing is sent. Refused in production. */
+  OTP_FIXED_CODE: z.string().regex(/^\d{4}$/).optional(),
   /** S3-compatible object storage (SeaweedFS). Public objects are served by Caddy under S3_PUBLIC_BASE. */
   S3_ENDPOINT: z.string().url().default('http://localhost:8333'),
   S3_BUCKET: z.string().default('kendli-media'),
@@ -37,6 +39,9 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   const env = parsed.data;
   if (env.APP_ENV === 'production' && (env.OTP_SMS_PROVIDER === 'console' || env.OTP_WHATSAPP_PROVIDER === 'console')) {
     throw new Error('Console OTP providers are not allowed in production');
+  }
+  if (env.APP_ENV === 'production' && env.OTP_FIXED_CODE) {
+    throw new Error('OTP_FIXED_CODE is not allowed in production');
   }
   if (env.APP_ENV !== 'development' && (env.PAYMENT_WEBHOOK_SECRET.length < 32 || env.PAYMENT_WEBHOOK_SECRET.startsWith('dev-'))) {
     throw new Error('PAYMENT_WEBHOOK_SECRET must be a real secret of at least 32 characters outside development');
