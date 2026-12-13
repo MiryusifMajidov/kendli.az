@@ -1,7 +1,11 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { and, desc, eq, lt, or, sql, type SQL } from 'drizzle-orm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Events, type ListingCreatedEvent } from '../common/events.js';
+import { Events, type ListingCreatedEvent, type ListingDecisionEvent } from '../common/events.js';
+import type { Env, ModerationMode } from '../config/env.js';
+import { boundaryGeometry } from './boundary.js';
+import { validateBoundary, type ValidBoundary } from './boundary-db.js';
 import { detectLang } from '../translation/translation.logic.js';
 import { priceColumns } from './listings.rules.js';
 import { DB, type Database } from '../database/database.module.js';
@@ -16,7 +20,15 @@ const decode = (s: string): Cursor => JSON.parse(Buffer.from(s, 'base64url').toS
 
 @Injectable()
 export class ListingsService {
-  constructor(@Inject(DB) private readonly db: Database, private readonly events: EventEmitter2) {}
+  private readonly moderationMode: ModerationMode;
+
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    private readonly events: EventEmitter2,
+    config: ConfigService<Env, true>,
+  ) {
+    this.moderationMode = config.get('MODERATION_MODE', { infer: true });
+  }
 
   /** Active listings, newest bump first, keyset-paginated so deep pages stay fast. */
   async list(q: ListQueryInput) {
@@ -74,6 +86,12 @@ export class ListingsService {
       if (type.isOther && !input.otherText) throw new BadRequestException({ code: 'other_text_required' });
     }
 
+    const boundary: ValidBoundary | null =
+      input.category === 'land' && input.boundary ? await validateBoundary(this.db, input.boundary) : null;
+    const location = input.location ?? (boundary ? boundary.centroid : undefined);
+    // Post-moderation: the listing is live at once and moderators remove bad ones afterwards.
+    const publishNow = this.moderationMode === 'post';
+
     const created = await this.db.transaction(async (tx) => {
       const [created] = await tx
         .insert(listings)
@@ -93,21 +111,34 @@ export class ListingsService {
           quantity: price.quantity,
           districtId: input.districtId,
           village: input.village,
-          location: input.location ? { x: input.location.lng, y: input.location.lat } : undefined,
+          location: location ? { x: location.lng, y: location.lat } : undefined,
+          status: publishNow ? 'active' : 'pending',
+          ...(publishNow ? { bumpedAt: new Date() } : {}),
         })
         .returning({ id: listings.id, status: listings.status });
 
       const listingId = created.id;
       switch (input.category) {
-        case 'land': await tx.insert(landDetails).values({ listingId, ...input.land }); break;
+        case 'land':
+          await tx.insert(landDetails).values({
+            listingId,
+            ...input.land,
+            ...(boundary ? { boundary: boundaryGeometry(boundary.ring) } : {}),
+          });
+          break;
         case 'machinery': await tx.insert(machineryDetails).values({ listingId, ...input.machinery }); break;
         case 'market': await tx.insert(marketDetails).values({ listingId, ...input.market }); break;
         case 'service': await tx.insert(serviceDetails).values({ listingId, priceBasis: input.unit, ...input.service }); break;
       }
       return created;
     });
-    // Moderation runs its automatic checks on this event; the listing stays 'pending' until approved.
+    // Moderation runs its automatic checks on this event (flags only in 'post' mode).
     this.events.emit(Events.ListingCreated, { listingId: created.id, userId } satisfies ListingCreatedEvent);
+    // Published straight away: same event as a moderator approval, so the owner hears 'Elanınız dərc olundu'
+    // and saved-search alerts pick the listing up.
+    if (created.status === 'active') {
+      this.events.emit(Events.ListingApproved, { listingId: created.id, userId } satisfies ListingDecisionEvent);
+    }
     return created;
   }
 

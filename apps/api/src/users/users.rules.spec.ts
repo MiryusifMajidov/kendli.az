@@ -60,48 +60,49 @@ describe('isOwnVerificationKey', () => {
   });
 });
 
-describe('planListingEdit', () => {
+describe('planListingEdit (pre-moderation)', () => {
+  const planPre = (c: EditableListing, i: Parameters<typeof planListingEdit>[1]) => planListingEdit(c, i, 'pre');
   const active: EditableListing = { status: 'active', title: 'Traktor satılır', description: 'Yaxşı vəziyyətdə', priceTotalQ: 1_000_000 };
 
   it('sends an active listing back to moderation when the title changes', () => {
-    const plan = planListingEdit(active, { title: 'MTZ traktor satılır' });
+    const plan = planPre(active, { title: 'MTZ traktor satılır' });
     expect(plan).toMatchObject({ ok: true, patch: { title: 'MTZ traktor satılır', status: 'pending' } });
   });
   it('sends a rejected listing back to moderation when the description changes', () => {
-    const plan = planListingEdit({ ...active, status: 'rejected' }, { description: 'Yeni təsvir' });
+    const plan = planPre({ ...active, status: 'rejected' }, { description: 'Yeni təsvir' });
     expect(plan).toMatchObject({ ok: true, patch: { status: 'pending' } });
   });
   it('does not re-moderate when the text is resent unchanged', () => {
-    const plan = planListingEdit(active, { title: active.title, description: active.description });
+    const plan = planPre(active, { title: active.title, description: active.description });
     expect(plan).toEqual({ ok: true, patch: {}, priceDrop: null });
   });
   it('does not re-moderate price, deal or location edits', () => {
-    const plan = planListingEdit(active, { dealType: 'rent', village: 'Qaraməmmədli', districtId: 4 });
+    const plan = planPre(active, { dealType: 'rent', village: 'Qaraməmmədli', districtId: 4 });
     expect(plan.ok && plan.patch.status).toBeUndefined();
   });
   it('freezes the text of a sold listing but still allows other edits', () => {
     const sold = { ...active, status: 'sold' as const };
-    expect(planListingEdit(sold, { title: 'Yeni ad' })).toEqual({ ok: false, code: 'listing_sold' });
-    expect(planListingEdit(sold, { title: sold.title, village: 'Xındırıstan' })).toMatchObject({ ok: true, patch: { village: 'Xındırıstan' } });
+    expect(planPre(sold, { title: 'Yeni ad' })).toEqual({ ok: false, code: 'listing_sold' });
+    expect(planPre(sold, { title: sold.title, village: 'Xındırıstan' })).toMatchObject({ ok: true, patch: { village: 'Xındırıstan' } });
   });
   it('keeps a pending listing pending after a text edit', () => {
-    const plan = planListingEdit({ ...active, status: 'pending' }, { title: 'Yeni ad' });
+    const plan = planPre({ ...active, status: 'pending' }, { title: 'Yeni ad' });
     expect(plan).toEqual({ ok: true, patch: { title: 'Yeni ad' }, priceDrop: null });
   });
   it('reports a price drop only for active listings', () => {
     const cheaper = { price: { mode: 'total' as const, amountQ: 500_000, quantity: 1 } };
     for (const status of ['pending', 'rejected', 'sold'] as const) {
-      expect(planListingEdit({ ...active, status }, cheaper)).toMatchObject({ ok: true, priceDrop: null });
+      expect(planPre({ ...active, status }, cheaper)).toMatchObject({ ok: true, priceDrop: null });
     }
   });
   it('rejects prices above the stored maximum', () => {
-    expect(planListingEdit(active, { price: { mode: 'unit', amountQ: MAX_PRICE_Q, quantity: 2 } })).toEqual({
+    expect(planPre(active, { price: { mode: 'unit', amountQ: MAX_PRICE_Q, quantity: 2 } })).toEqual({
       ok: false, code: 'invalid_price',
     });
-    expect(planListingEdit(active, { price: { mode: 'total', amountQ: MAX_PRICE_Q, quantity: 2 } })).toMatchObject({ ok: true });
+    expect(planPre(active, { price: { mode: 'total', amountQ: MAX_PRICE_Q, quantity: 2 } })).toMatchObject({ ok: true });
   });
   it('re-derives both prices and reports a drop', () => {
-    const plan = planListingEdit(active, { price: { mode: 'unit', amountQ: 4_000, quantity: 200 } });
+    const plan = planPre(active, { price: { mode: 'unit', amountQ: 4_000, quantity: 200 } });
     expect(plan).toEqual({
       ok: true,
       patch: { priceTotalQ: 800_000, priceUnitQ: 4_000, priceMode: 'unit', quantity: '200' },
@@ -109,26 +110,46 @@ describe('planListingEdit', () => {
     });
   });
   it('does not report a drop for a raise or a listing without a previous price', () => {
-    expect(planListingEdit(active, { price: { mode: 'total', amountQ: 2_000_000, quantity: 1 } })).toMatchObject({ priceDrop: null });
-    expect(planListingEdit({ ...active, priceTotalQ: null }, { price: { mode: 'total', amountQ: 5, quantity: 1 } }))
+    expect(planPre(active, { price: { mode: 'total', amountQ: 2_000_000, quantity: 1 } })).toMatchObject({ priceDrop: null });
+    expect(planPre({ ...active, priceTotalQ: null }, { price: { mode: 'total', amountQ: 5, quantity: 1 } }))
       .toMatchObject({ priceDrop: null });
   });
   it('rejects invalid prices and archived listings', () => {
-    expect(planListingEdit(active, { price: { mode: 'total', amountQ: 100, quantity: 0 } })).toEqual({ ok: false, code: 'invalid_price' });
-    expect(planListingEdit({ ...active, status: 'archived' }, { title: 'x' })).toEqual({ ok: false, code: 'listing_archived' });
+    expect(planPre(active, { price: { mode: 'total', amountQ: 100, quantity: 0 } })).toEqual({ ok: false, code: 'invalid_price' });
+    expect(planPre({ ...active, status: 'archived' }, { title: 'x' })).toEqual({ ok: false, code: 'listing_archived' });
   });
   it('makes a service price negotiable: both amounts null, no drop alert, no re-moderation', () => {
     const service: EditableListing = { ...active, category: 'service' };
-    expect(planListingEdit(service, { price: { mode: 'negotiable' } })).toEqual({
+    expect(planPre(service, { price: { mode: 'negotiable' } })).toEqual({
       ok: true,
       patch: { priceTotalQ: null, priceUnitQ: null, priceMode: 'negotiable' },
       priceDrop: null,
     });
-    expect(planListingEdit(service, { price: { mode: 'negotiable', quantity: 3 } })).toMatchObject({ patch: { quantity: '3' } });
+    expect(planPre(service, { price: { mode: 'negotiable', quantity: 3 } })).toMatchObject({ patch: { quantity: '3' } });
   });
   it('refuses a negotiable price outside services', () => {
-    expect(planListingEdit({ ...active, category: 'land' }, { price: { mode: 'negotiable' } })).toEqual({ ok: false, code: 'invalid_price' });
-    expect(planListingEdit(active, { price: { mode: 'negotiable' } })).toEqual({ ok: false, code: 'invalid_price' });
+    expect(planPre({ ...active, category: 'land' }, { price: { mode: 'negotiable' } })).toEqual({ ok: false, code: 'invalid_price' });
+    expect(planPre(active, { price: { mode: 'negotiable' } })).toEqual({ ok: false, code: 'invalid_price' });
+  });
+});
+
+describe('planListingEdit (post-moderation)', () => {
+  const active: EditableListing = { status: 'active', title: 'Traktor satılır', description: 'Yaxşı vəziyyətdə', priceTotalQ: 1_000_000 };
+  const planPost = (c: EditableListing, i: Parameters<typeof planListingEdit>[1]) => planListingEdit(c, i, 'post');
+
+  it('keeps an active listing live when the title or description changes', () => {
+    expect(planPost(active, { title: 'MTZ traktor satılır', description: 'Təzə' })).toEqual({
+      ok: true, patch: { title: 'MTZ traktor satılır', description: 'Təzə' }, priceDrop: null,
+    });
+  });
+  it('still sends a rejected listing back to pending so a removal is not undone by re-wording', () => {
+    expect(planPost({ ...active, status: 'rejected' }, { description: 'Yeni təsvir' })).toMatchObject({ ok: true, patch: { status: 'pending' } });
+  });
+  it('keeps the other rules: sold text frozen, price drop reported', () => {
+    expect(planPost({ ...active, status: 'sold' }, { title: 'Yeni ad' })).toEqual({ ok: false, code: 'listing_sold' });
+    expect(planPost(active, { price: { mode: 'total', amountQ: 500_000, quantity: 1 } })).toMatchObject({
+      ok: true, priceDrop: { oldTotalQ: 1_000_000, newTotalQ: 500_000 },
+    });
   });
 });
 

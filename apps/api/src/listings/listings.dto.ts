@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { UNITS } from '@kendli/shared';
+import { BoundaryInput } from './boundary.js';
 
 /** 100 million manat — anything above is a typo or abuse. */
 export const MAX_PRICE_Q = 10_000_000_000;
@@ -33,6 +34,8 @@ export const CreateListing = z.discriminatedUnion('category', [
       nearRoad: z.boolean().default(false),
       hasPower: z.boolean().default(false),
     }),
+    /** Plot outline drawn on the map: [lng, lat] points, 3–200, closed automatically. */
+    boundary: BoundaryInput.optional(),
   }),
   z.object({
     category: z.literal('machinery'),

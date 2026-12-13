@@ -74,6 +74,7 @@ async function AdminGate({ children }: { children: ReactNode }) {
 
   const nav = [
     { href: "/admin", label: s.navPending },
+    { href: "/admin/son", label: s.navRecent },
     { href: "/admin/sikayetler", label: s.navReports },
     { href: "/admin/diger", label: s.navOther },
     { href: "/admin/tesdiq", label: s.navVerifications },

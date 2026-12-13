@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { and, count, desc, eq, sql, type SQL } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
-import { listings, users } from '../database/schema/index.js';
+import { landDetails, listings, users } from '../database/schema/index.js';
 import { cardPhotoUrl, commentsCount, firstPhotoKey, likesCount } from '../common/listing-cards.js';
 import type { Env } from '../config/env.js';
 import type { MapQueryInput, SearchQueryInput } from './search.dto.js';
@@ -82,6 +82,8 @@ export class SearchService {
         priceUnitQ: listings.priceUnitQ,
         unit: listings.unit,
         location: listings.location,
+        // Land listings whose seller drew the plot; clients fetch the outline from /listings/:id/full.
+        hasBoundary: sql<boolean>`exists (select 1 from ${landDetails} where ${landDetails.listingId} = ${listings.id} and ${landDetails.boundary} is not null)`,
       })
       .from(listings)
       .where(and(...where))
@@ -89,7 +91,7 @@ export class SearchService {
       .limit(MAP_POINT_LIMIT);
 
     return rows.flatMap(({ location, ...point }) =>
-      location ? [{ ...point, lat: location.y, lng: location.x }] : [],
+      location ? [{ ...point, hasBoundary: point.hasBoundary === true, lat: location.y, lng: location.x }] : [],
     );
   }
 }

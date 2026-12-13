@@ -1,4 +1,5 @@
 import { derivePrice, type PriceMode } from '@kendli/shared';
+import type { ModerationMode } from '../config/env.js';
 
 /** Pure decisions for the users module, kept free of Nest and the database so they are unit-tested. */
 
@@ -106,12 +107,18 @@ export type ListingEditPlan =
   | { ok: true; patch: ListingEditPatch; priceDrop: { oldTotalQ: number; newTotalQ: number } | null };
 
 /**
- * Turns an owner's edit into a column patch. Text changes on a live (or rejected) listing send it back to
- * moderation because they are what moderators review; price and location edits do not. Sold listings stay
+ * Turns an owner's edit into a column patch. In 'pre' moderation mode, text changes on a live (or rejected)
+ * listing send it back to moderation because they are what moderators review. In 'post' mode a live listing
+ * stays live (moderators review after the fact), but a rejected one still goes back to 'pending' so a
+ * moderator's removal cannot be undone by re-wording it. Price and location edits never change the status. Sold listings stay
  * public (comments, chat), so their text is frozen rather than changed without review.
  * A price drop is only reported for active listings: nobody should be alerted about one they cannot buy.
  */
-export function planListingEdit(current: EditableListing, input: ListingEditInput): ListingEditPlan {
+export function planListingEdit(
+  current: EditableListing,
+  input: ListingEditInput,
+  moderationMode: ModerationMode,
+): ListingEditPlan {
   if (current.status === 'archived') return { ok: false, code: 'listing_archived' };
 
   const patch: ListingEditPatch = {};
@@ -144,7 +151,9 @@ export function planListingEdit(current: EditableListing, input: ListingEditInpu
     }
   }
 
-  if (textChanged && (current.status === 'active' || current.status === 'rejected')) patch.status = 'pending';
+  if (textChanged && (current.status === 'rejected' || (current.status === 'active' && moderationMode === 'pre'))) {
+    patch.status = 'pending';
+  }
 
   return { ok: true, patch, priceDrop };
 }

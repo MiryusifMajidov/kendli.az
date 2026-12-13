@@ -10,7 +10,7 @@ export interface RecordedCall {
   args: unknown[];
 }
 
-export function fakeDb(results: unknown[][]) {
+export function fakeDb(results: unknown[]) {
   const calls: RecordedCall[] = [];
   /** awaited[n] = chain id of the n-th awaited query. */
   const awaited: number[] = [];
@@ -49,6 +49,8 @@ export function fakeDb(results: unknown[][]) {
     insert: start('insert'),
     update: start('update'),
     delete: start('delete'),
+    /** Raw SQL; queue `{ rows: [...] }` for it, the node-postgres result shape. */
+    execute: start('execute'),
     transaction: (fn: (tx: unknown) => unknown) => Promise.resolve(fn(db)),
   };
 

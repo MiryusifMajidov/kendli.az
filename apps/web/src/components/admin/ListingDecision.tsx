@@ -6,7 +6,11 @@ import { approveListing, rejectListing } from "@/lib/actions/admin";
 import { adminErrorText, type AdminStrings } from "@/i18n/admin";
 import { ReasonPicker } from "./ReasonPicker";
 
-export function ListingDecision({ id, s }: { id: string; s: AdminStrings }) {
+/**
+ * Moderator decision on one listing. A hidden ("pending") listing gets Təsdiqlə / Rədd et; a live one gets
+ * OK (clears its flags, keeps it live) / Sil / Gizlət (hides it with a reason the seller is told).
+ */
+export function ListingDecision({ id, s, live = false }: { id: string; s: AdminStrings; live?: boolean }) {
   const [mode, setMode] = useState<"idle" | "reject">("idle");
   const [reason, setReason] = useState("");
   const [fieldError, setFieldError] = useState<string>();
@@ -37,8 +41,8 @@ export function ListingDecision({ id, s }: { id: string; s: AdminStrings }) {
     <div className="flex flex-col gap-4">
       {mode === "idle" ? (
         <div className="flex flex-wrap gap-3">
-          <Button onClick={approve} disabled={pending} className="min-w-40">{pending ? s.working : s.approve}</Button>
-          <Button variant="secondary" onClick={() => setMode("reject")} disabled={pending}>{s.reject}</Button>
+          <Button onClick={approve} disabled={pending} className="min-w-40">{pending ? s.working : live ? s.okAction : s.approve}</Button>
+          <Button variant="secondary" onClick={() => setMode("reject")} disabled={pending}>{live ? s.hideAction : s.reject}</Button>
         </div>
       ) : (
         <form
@@ -48,7 +52,7 @@ export function ListingDecision({ id, s }: { id: string; s: AdminStrings }) {
             reject();
           }}
         >
-          <h3 className="text-lg font-bold text-ink">{s.rejectTitle}</h3>
+          <h3 className="text-lg font-bold text-ink">{live ? s.hideTitle : s.rejectTitle}</h3>
           <ReasonPicker
             value={reason}
             onChange={(v) => {
@@ -62,7 +66,7 @@ export function ListingDecision({ id, s }: { id: string; s: AdminStrings }) {
             error={fieldError}
           />
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" variant="danger" disabled={pending}>{pending ? s.working : s.rejectConfirm}</Button>
+            <Button type="submit" variant="danger" disabled={pending}>{pending ? s.working : live ? s.hideConfirm : s.rejectConfirm}</Button>
             <Button type="button" variant="ghost" onClick={() => setMode("idle")} disabled={pending}>{s.cancelAction}</Button>
           </div>
         </form>

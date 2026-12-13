@@ -33,9 +33,16 @@ export class AdminController {
     private readonly verificationImages: VerificationImagesService,
   ) {}
 
+  /** Listings that need a look: report-hidden ('pending') and, in post-moderation, flagged live ones. */
   @Get('listings/pending')
   pendingListings(@Query(new ZodValidationPipe(CursorQuery)) q: CursorQueryInput) {
     return this.listings.pending(q.cursor);
+  }
+
+  /** Every published listing, newest first, for after-the-fact review. */
+  @Get('listings/recent')
+  recentListings(@Query(new ZodValidationPipe(CursorQuery)) q: CursorQueryInput) {
+    return this.listings.recent(q.cursor);
   }
 
   @Post('listings/:id/approve')

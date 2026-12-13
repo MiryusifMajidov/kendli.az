@@ -1,0 +1,1 @@
+ALTER TABLE "land_details" ALTER COLUMN "boundary" SET DATA TYPE geometry(Polygon,4326);

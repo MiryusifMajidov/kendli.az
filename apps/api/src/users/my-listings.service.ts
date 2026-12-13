@@ -2,11 +2,13 @@ import { BadRequestException, ConflictException, Inject, Injectable, NotFoundExc
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { and, desc, eq, isNull, ne, sql, type SQL } from 'drizzle-orm';
-import { Events, type ListingPriceDroppedEvent } from '../common/events.js';
+import { Events, type ListingCreatedEvent, type ListingPriceDroppedEvent } from '../common/events.js';
 import { DB, type Database } from '../database/database.module.js';
-import type { Env } from '../config/env.js';
+import type { Env, ModerationMode } from '../config/env.js';
+import { boundaryGeometry } from '../listings/boundary.js';
+import { validateBoundary } from '../listings/boundary-db.js';
 import { cardPhotoUrl, firstPhotoKey } from '../common/listing-cards.js';
-import { listings, users } from '../database/schema/index.js';
+import { landDetails, listings, users } from '../database/schema/index.js';
 import { loadActiveAccount } from './account-access.js';
 import type { EditListingInput, MyListingsQueryInput, PageQueryInput } from './users.dto.js';
 import { decodeCursor, encodeCursor, markSoldDecision, planListingEdit, type EditPrice } from './users.rules.js';
@@ -39,6 +41,7 @@ const createdAtMs = sql`date_trunc('milliseconds', ${listings.createdAt})`;
 @Injectable()
 export class MyListingsService {
   private readonly publicBase: string;
+  private readonly moderationMode: ModerationMode;
 
   constructor(
     @Inject(DB) private readonly db: Database,
@@ -46,6 +49,7 @@ export class MyListingsService {
     config: ConfigService<Env, true>,
   ) {
     this.publicBase = config.get('S3_PUBLIC_BASE', { infer: true });
+    this.moderationMode = config.get('MODERATION_MODE', { infer: true });
   }
 
   /** Replaces the raw photo object prefix with the 400 px card URL. */
@@ -80,7 +84,7 @@ export class MyListingsService {
 
   async edit(userId: string, listingId: string, input: EditListingInput) {
     await loadActiveAccount(this.db, userId);
-    const { priceMode, amountQ, quantity, ...rest } = input;
+    const { priceMode, amountQ, quantity, boundary, ...rest } = input;
     const price: EditPrice | undefined =
       priceMode === 'negotiable'
         ? { mode: 'negotiable', quantity }
@@ -88,7 +92,10 @@ export class MyListingsService {
           ? { mode: priceMode, amountQ, quantity }
           : undefined;
 
-    const priceDrop = await this.db.transaction(async (tx) => {
+    // Checked before the row lock: the PostGIS validity query does not need it.
+    const validBoundary = boundary ? await validateBoundary(this.db, boundary) : null;
+
+    const { priceDrop, recheck } = await this.db.transaction(async (tx) => {
       // Row lock so two concurrent edits cannot both read the old price and double-emit a drop.
       const [current] = await tx
         .select({
@@ -103,17 +110,40 @@ export class MyListingsService {
         .for('update');
       if (!current) throw new NotFoundException({ code: 'listing_not_found' });
 
-      const plan = planListingEdit(current, { ...rest, price });
+      if (boundary !== undefined && current.category !== 'land') {
+        throw new UnprocessableEntityException({ code: 'boundary_not_land' });
+      }
+
+      const plan = planListingEdit(current, { ...rest, price }, this.moderationMode);
       if (!plan.ok) {
         if (plan.code !== 'invalid_price') throw new ConflictException({ code: plan.code });
         throw new UnprocessableEntityException({ code: plan.code });
       }
       await tx
         .update(listings)
-        .set({ ...plan.patch, updatedAt: new Date() })
+        .set({
+          ...plan.patch,
+          // A plot drawn without a pin puts the pin at its centre; an existing pin is kept.
+          ...(validBoundary
+            ? { location: sql`coalesce(${listings.location}, ST_SetSRID(ST_MakePoint(${validBoundary.centroid.lng}, ${validBoundary.centroid.lat}), 4326))` }
+            : {}),
+          updatedAt: new Date(),
+        })
         .where(eq(listings.id, listingId));
-      return plan.priceDrop;
+      if (boundary !== undefined) {
+        await tx
+          .update(landDetails)
+          .set({ boundary: validBoundary ? boundaryGeometry(validBoundary.ring) : null })
+          .where(eq(landDetails.listingId, listingId));
+      }
+      // Post-moderation: a re-worded live listing stays live, so the automatic checks must see the new text.
+      const textChanged = plan.patch.title !== undefined || plan.patch.description !== undefined;
+      return { priceDrop: plan.priceDrop, recheck: textChanged && current.status === 'active' && plan.patch.status === undefined };
     });
+
+    if (recheck) {
+      this.events.emit(Events.ListingTextEdited, { listingId, userId } satisfies ListingCreatedEvent);
+    }
 
     if (priceDrop) {
       this.events.emit(Events.ListingPriceDropped, { listingId, ...priceDrop } satisfies ListingPriceDroppedEvent);

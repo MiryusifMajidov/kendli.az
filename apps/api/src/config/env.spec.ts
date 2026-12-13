@@ -12,6 +12,16 @@ const base = {
   PAYMENT_WEBHOOK_SECRET: 'w'.repeat(40),
 };
 
+describe('MODERATION_MODE', () => {
+  it('defaults to post-moderation (instant publish)', () => {
+    expect(validateEnv(base).MODERATION_MODE).toBe('post');
+  });
+  it('accepts pre and refuses anything else', () => {
+    expect(validateEnv({ ...base, MODERATION_MODE: 'pre' }).MODERATION_MODE).toBe('pre');
+    expect(() => validateEnv({ ...base, MODERATION_MODE: 'later' })).toThrow(/MODERATION_MODE/);
+  });
+});
+
 describe('OTP_FIXED_CODE', () => {
   it('is accepted on staging', () => {
     expect(validateEnv({ ...base, APP_ENV: 'staging', OTP_FIXED_CODE: '1234' }).OTP_FIXED_CODE).toBe('1234');

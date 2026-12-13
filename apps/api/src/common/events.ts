@@ -4,6 +4,8 @@
  */
 export const Events = {
   ListingCreated: 'listing.created',
+  /** Title or description of a live listing changed (post-moderation): the automatic checks run again. */
+  ListingTextEdited: 'listing.text_edited',
   ListingApproved: 'listing.approved',
   ListingRejected: 'listing.rejected',
   ListingMovedToType: 'listing.moved_to_type',

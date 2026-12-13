@@ -29,9 +29,15 @@ const EnvSchema = z.object({
   FCM_SERVICE_ACCOUNT_JSON: z.string().optional(),
   PAYMENT_PROVIDER: z.enum(['test', 'bank']).default('test'),
   PAYMENT_WEBHOOK_SECRET: z.string().default('dev-webhook-secret-change-me'),
+  /**
+   * 'post' (default): listings go live the moment they are posted, automatic checks only flag them and
+   * moderators remove bad ones afterwards. 'pre': new and re-worded listings wait in 'pending' for approval.
+   */
+  MODERATION_MODE: z.enum(['post', 'pre']).default('post'),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
+export type ModerationMode = Env['MODERATION_MODE'];
 
 /** Login code for every number until an SMS/WhatsApp provider is contracted. */
 export const DEFAULT_OTP_FIXED_CODE = '1234';

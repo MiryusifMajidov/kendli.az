@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MAX_PRICE_Q } from './users.rules.js';
+import { BoundaryInput } from '../listings/boundary.js';
 
 export const UpdateProfile = z
   .object({
@@ -47,6 +48,8 @@ export const EditListing = z
       .transform((v) => (v === '' ? null : v))
       .optional(),
     districtId: z.number().int().positive().max(32767).nullable().optional(),
+    /** Land only: the plot outline as [lng, lat] points (3–200, closed automatically); null removes it. */
+    boundary: BoundaryInput.nullable().optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, { message: 'nothing to update' })

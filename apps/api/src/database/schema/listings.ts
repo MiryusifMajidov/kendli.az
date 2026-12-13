@@ -1,5 +1,5 @@
 import {
-  pgTable, uuid, varchar, text, bigint, integer, numeric, boolean, timestamp, pgEnum, smallint, geometry, index,
+  pgTable, uuid, varchar, text, bigint, integer, numeric, boolean, timestamp, pgEnum, smallint, geometry, index, customType,
 } from 'drizzle-orm/pg-core';
 import { users } from './users.js';
 
@@ -68,6 +68,15 @@ export const listingPhotos = pgTable('listing_photos', {
   height: integer('height'),
 }, (t) => [index('listing_photos_listing_idx').on(t.listingId, t.position)]);
 
+/**
+ * PostGIS polygon in WGS 84. drizzle's geometry() builder only knows points (it emitted geometry(point) and
+ * its decoder throws on anything else), so the column is declared by hand. Values are written as SQL
+ * (ST_GeomFromGeoJSON) and read with ST_AsGeoJSON; the raw value is the hex EWKB string.
+ */
+const polygon4326 = customType<{ data: string; driverData: string }>({
+  dataType: () => 'geometry(Polygon,4326)',
+});
+
 export const landDetails = pgTable('land_details', {
   listingId: uuid('listing_id').primaryKey().references(() => listings.id, { onDelete: 'cascade' }),
   propertyType: varchar('property_type', { length: 32 }),
@@ -76,7 +85,7 @@ export const landDetails = pgTable('land_details', {
   hasDocument: boolean('has_document').notNull().default(false),
   nearRoad: boolean('near_road').notNull().default(false),
   hasPower: boolean('has_power').notNull().default(false),
-  boundary: geometry('boundary', { type: 'polygon', srid: 4326 }),
+  boundary: polygon4326('boundary'),
 });
 
 export const machineryDetails = pgTable('machinery_details', {

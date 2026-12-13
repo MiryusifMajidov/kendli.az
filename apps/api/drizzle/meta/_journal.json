@@ -43,6 +43,13 @@
       "when": 1797193301190,
       "tag": "0005_demo_flag_and_photo_index",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797197641842,
+      "tag": "0006_land_boundary_polygon",
+      "breakpoints": true
     }
   ]
 }

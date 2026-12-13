@@ -1,8 +1,10 @@
 import {
   BadRequestException, ConflictException, Inject, Injectable, NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { and, asc, eq, inArray, isNotNull, ne, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, inArray, isNotNull, ne, or, type SQL } from 'drizzle-orm';
+import type { Env, ModerationMode } from '../config/env.js';
 import { DB, type Database } from '../database/database.module.js';
 import { listingFlags, listingTypes, listings, users } from '../database/schema/index.js';
 import {
@@ -22,22 +24,48 @@ type Category = 'land' | 'machinery' | 'market' | 'service';
 
 @Injectable()
 export class AdminListingsService {
+  private readonly moderationMode: ModerationMode;
+
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly events: EventEmitter2,
-  ) {}
+    config: ConfigService<Env, true>,
+  ) {
+    this.moderationMode = config.get('MODERATION_MODE', { infer: true });
+  }
 
-  /** Oldest pending listings first, with the reasons they were flagged and who posted them. */
-  async pending(rawCursor?: string) {
-    const where: SQL[] = [eq(listings.status, 'pending')];
+  /**
+   * Listings a moderator has to look at, oldest first, with their flags and who posted them.
+   * 'pre' mode: everything still 'pending'. 'post' mode: listings hidden by reports ('pending') plus live
+   * listings the automatic checks flagged.
+   */
+  pending(rawCursor?: string) {
+    const flagged = exists(
+      this.db.select({ one: listingFlags.listingId }).from(listingFlags).where(eq(listingFlags.listingId, listings.id)),
+    );
+    const needsLook = this.moderationMode === 'post'
+      ? or(eq(listings.status, 'pending'), and(eq(listings.status, 'active'), flagged))!
+      : eq(listings.status, 'pending');
+    return this.queue(needsLook, 'asc', rawCursor);
+  }
+
+  /** Newest live listings first, so moderators can skim everything that was published. */
+  recent(rawCursor?: string) {
+    return this.queue(eq(listings.status, 'active'), 'desc', rawCursor);
+  }
+
+  private async queue(filter: SQL, direction: 'asc' | 'desc', rawCursor?: string) {
+    const where: SQL[] = [filter];
     if (rawCursor) {
       const c = decodeCursor(rawCursor);
       if (!c) throw new BadRequestException({ code: 'cursor_invalid' });
-      where.push(pastCursor(listings.createdAt, listings.id, c, 'asc'));
+      where.push(pastCursor(listings.createdAt, listings.id, c, direction));
     }
+    const order = direction === 'asc' ? asc : desc;
     const rows = await this.db
       .select({
         id: listings.id,
+        status: listings.status,
         category: listings.category,
         typeId: listings.typeId,
         otherText: listings.otherText,
@@ -63,7 +91,7 @@ export class AdminListingsService {
       .from(listings)
       .innerJoin(users, eq(users.id, listings.userId))
       .where(and(...where))
-      .orderBy(asc(listings.createdAt), asc(listings.id))
+      .orderBy(order(listings.createdAt), order(listings.id))
       .limit(PAGE_SIZE + 1);
 
     const items = rows.slice(0, PAGE_SIZE);
@@ -83,22 +111,39 @@ export class AdminListingsService {
     };
   }
 
+  /**
+   * "OK" from a moderator: a pending listing goes live, a live one simply stays. Either way its flags are
+   * cleared, which takes it out of the queue. Only a pending -> active change tells the owner and saved
+   * searches, since a live listing was already announced when it was published.
+   */
   async approve(listingId: string) {
-    const [row] = await this.db.transaction(async (tx) => {
-      const updated = await tx
-        .update(listings)
-        .set({ status: 'active', rejectionReason: null, updatedAt: new Date() })
-        .where(and(eq(listings.id, listingId), eq(listings.status, 'pending')))
-        .returning({ id: listings.id, userId: listings.userId });
+    const published = await this.db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ status: listings.status, userId: listings.userId })
+        .from(listings)
+        .where(eq(listings.id, listingId))
+        .for('update');
+      if (!current) throw new NotFoundException({ code: 'listing_not_found' });
+      if (current.status !== 'pending' && current.status !== 'active') {
+        throw new ConflictException({ code: 'listing_not_pending' });
+      }
+      if (current.status === 'pending') {
+        await tx
+          .update(listings)
+          .set({ status: 'active', rejectionReason: null, updatedAt: new Date() })
+          .where(eq(listings.id, listingId));
+      }
       // Flags have been reviewed; clearing them keeps a later re-flag from mixing with old reasons.
-      if (updated.length) await tx.delete(listingFlags).where(eq(listingFlags.listingId, listingId));
-      return updated;
+      await tx.delete(listingFlags).where(eq(listingFlags.listingId, listingId));
+      return current.status === 'pending' ? current.userId : null;
     });
-    if (!row) throw await this.notPending(listingId);
-    this.events.emit(Events.ListingApproved, { listingId, userId: row.userId } satisfies ListingDecisionEvent);
+    if (published) {
+      this.events.emit(Events.ListingApproved, { listingId, userId: published } satisfies ListingDecisionEvent);
+    }
     return { id: listingId, status: 'active' as const };
   }
 
+  /** "Sil / Gizlət": hides a pending or live listing with the reason and tells the owner. */
   async reject(listingId: string, input: RejectListingInput) {
     const [row] = await this.db
       .update(listings)
