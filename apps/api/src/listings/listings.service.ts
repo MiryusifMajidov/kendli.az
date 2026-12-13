@@ -1,0 +1,111 @@
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { and, desc, eq, lt, or, sql, type SQL } from 'drizzle-orm';
+import { derivePrice } from '@kendli/shared';
+import { DB, type Database } from '../database/database.module.js';
+import {
+  landDetails, listingTypes, listings, machineryDetails, marketDetails, serviceDetails, users,
+} from '../database/schema/index.js';
+import type { CreateListingInput, ListQueryInput } from './listings.dto.js';
+
+type Cursor = { b: string; id: string };
+const encode = (c: Cursor) => Buffer.from(JSON.stringify(c)).toString('base64url');
+const decode = (s: string): Cursor => JSON.parse(Buffer.from(s, 'base64url').toString());
+
+@Injectable()
+export class ListingsService {
+  constructor(@Inject(DB) private readonly db: Database) {}
+
+  /** Active listings, newest bump first, keyset-paginated so deep pages stay fast. */
+  async list(q: ListQueryInput) {
+    const where: SQL[] = [eq(listings.status, 'active')];
+    if (q.category) where.push(eq(listings.category, q.category));
+    if (q.dealType) where.push(eq(listings.dealType, q.dealType));
+    if (q.districtId) where.push(eq(listings.districtId, q.districtId));
+    if (q.cursor) {
+      const c = decode(q.cursor);
+      const at = new Date(c.b);
+      where.push(or(lt(listings.bumpedAt, at), and(eq(listings.bumpedAt, at), lt(listings.id, c.id)))!);
+    }
+    const rows = await this.db
+      .select({
+        id: listings.id,
+        category: listings.category,
+        dealType: listings.dealType,
+        title: listings.title,
+        priceTotalQ: listings.priceTotalQ,
+        priceUnitQ: listings.priceUnitQ,
+        unit: listings.unit,
+        quantity: listings.quantity,
+        village: listings.village,
+        viewsCount: listings.viewsCount,
+        isVip: sql<boolean>`coalesce(${listings.vipUntil} > now(), false)`,
+        bumpedAt: listings.bumpedAt,
+      })
+      .from(listings)
+      .where(and(...where))
+      .orderBy(desc(listings.bumpedAt), desc(listings.id))
+      .limit(q.limit + 1);
+    const hasMore = rows.length > q.limit;
+    const items = rows.slice(0, q.limit);
+    const last = items.at(-1);
+    return { items, nextCursor: hasMore && last ? encode({ b: last.bumpedAt.toISOString(), id: last.id }) : null };
+  }
+
+  async get(id: string) {
+    const [row] = await this.db
+      .select({ listing: listings, sellerName: users.name, sellerVerified: users.verifiedLevel })
+      .from(listings)
+      .innerJoin(users, eq(users.id, listings.userId))
+      .where(and(eq(listings.id, id), eq(listings.status, 'active')));
+    if (!row) throw new NotFoundException({ code: 'listing_not_found' });
+    return row;
+  }
+
+  async create(userId: string, input: CreateListingInput) {
+    const price = derivePrice({ mode: input.priceMode, amountQ: input.amountQ, quantity: input.quantity });
+    if (!price) throw new BadRequestException({ code: 'price_invalid' });
+
+    if (input.typeId) {
+      const [type] = await this.db.select().from(listingTypes).where(eq(listingTypes.id, input.typeId));
+      if (!type || type.category !== input.category || !type.isActive) throw new BadRequestException({ code: 'type_invalid' });
+      if (type.isOther && !input.otherText) throw new BadRequestException({ code: 'other_text_required' });
+    }
+
+    return this.db.transaction(async (tx) => {
+      const [created] = await tx
+        .insert(listings)
+        .values({
+          userId,
+          category: input.category,
+          typeId: input.typeId,
+          otherText: input.otherText,
+          dealType: input.dealType,
+          title: input.title,
+          description: input.description,
+          priceTotalQ: price.totalQ,
+          priceUnitQ: price.unitQ,
+          unit: input.unit,
+          quantity: String(input.quantity),
+          districtId: input.districtId,
+          village: input.village,
+          location: input.location ? { x: input.location.lng, y: input.location.lat } : undefined,
+        })
+        .returning({ id: listings.id, status: listings.status });
+
+      const listingId = created.id;
+      switch (input.category) {
+        case 'land': await tx.insert(landDetails).values({ listingId, ...input.land }); break;
+        case 'machinery': await tx.insert(machineryDetails).values({ listingId, ...input.machinery }); break;
+        case 'market': await tx.insert(marketDetails).values({ listingId, ...input.market }); break;
+        case 'service': await tx.insert(serviceDetails).values({ listingId, priceBasis: input.unit, ...input.service }); break;
+      }
+      return created;
+    });
+  }
+
+  listTypes(category?: 'land' | 'machinery' | 'market' | 'service') {
+    const where = [eq(listingTypes.isActive, true)];
+    if (category) where.push(eq(listingTypes.category, category));
+    return this.db.select().from(listingTypes).where(and(...where)).orderBy(listingTypes.sort, listingTypes.nameAz);
+  }
+}

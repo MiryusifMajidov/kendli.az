@@ -1,0 +1,10 @@
+{
+  "identities": [
+    {
+      "name": "kendli-api",
+      "credentials": [{ "accessKey": "kendli_dev", "secretKey": "kendli_dev_secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    { "name": "anonymous", "actions": ["Read:kendli-media"] }
+  ]
+}

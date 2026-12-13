@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Design tokens from the kəndli.az canvas (component library board). */
+@theme {
+  --color-field: #146b3a;
+  --color-field-dark: #0f5a30;
+  --color-field-soft: #e4f0e7;
+  --color-wheat: #f0b23b;
+  --color-verify: #2e7cf6;
+  --color-ink: #161a16;
+  --color-ink-2: #3e443c;
+  --color-muted: #5a6158;
+  --color-ground: #f7f5f0;
+  --color-line: #e6e2d8;
+  --color-line-strong: #d9d4c8;
+  --color-danger: #b42318;
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --radius-card: 18px;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); }
+::selection { background: var(--color-field-soft); }
+:focus-visible { outline: 3px solid var(--color-field); outline-offset: 2px; border-radius: 6px; }

@@ -1,0 +1,29 @@
+# Local development: database, cache and object storage.
+name: kendli-dev
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: kendli
+      POSTGRES_USER: kendli
+      POSTGRES_PASSWORD: kendli_dev
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kendli -d kendli"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+  # S3-compatible object storage for photos and voice messages (the minio/minio image could not be pulled from Docker Hub).
+  storage:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=1024
+    ports: ["127.0.0.1:8333:8333"]
+    volumes:
+      - storage_data:/data
+      - ./seaweedfs-s3.dev.json:/etc/seaweedfs/s3.json:ro
+volumes:
+  pg_data:
+  storage_data:

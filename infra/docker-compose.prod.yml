@@ -1,0 +1,55 @@
+# Production on the VPS. Only Caddy publishes ports (80/443); everything else
+# stays on the internal network, because Docker-published ports bypass ufw.
+name: kendli
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api, web]
+  api:
+    image: ${REGISTRY:-ghcr.io/kendli}/api:${TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+  web:
+    image: ${REGISTRY:-ghcr.io/kendli}/web:${TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    depends_on: [api]
+  postgres:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis_data:/data]
+  storage:
+    image: chrislusf/seaweedfs:latest
+    restart: unless-stopped
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=1024
+    volumes:
+      - storage_data:/data
+      - ./seaweedfs-s3.json:/etc/seaweedfs/s3.json:ro
+volumes:
+  pg_data:
+  redis_data:
+  storage_data:
+  caddy_data:
+  caddy_config:
