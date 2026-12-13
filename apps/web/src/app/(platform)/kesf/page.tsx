@@ -112,7 +112,7 @@ function DiscoverSkeleton() {
   return (
     <div className="grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_280px]" aria-busy="true">
       <div className="h-12 animate-pulse rounded-2xl bg-line lg:h-64" />
-      <div className="mx-auto aspect-[4/5] w-full max-w-[480px] animate-pulse rounded-[28px] bg-line" />
+      <div className="mx-auto h-[max(520px,calc(100dvh_-_249px))] w-full max-w-[480px] animate-pulse rounded-[28px] bg-line sm:h-[clamp(480px,calc(100dvh_-_249px),920px)] lg:h-[clamp(480px,calc(100dvh_-_177px),920px)]" />
       <div className="hidden h-80 animate-pulse rounded-3xl bg-line xl:block" />
     </div>
   );

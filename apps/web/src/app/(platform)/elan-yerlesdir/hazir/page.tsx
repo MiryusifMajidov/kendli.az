@@ -49,27 +49,31 @@ async function Done({ searchParams }: { searchParams: SearchParams }) {
     photoUrl: full.photos[0]?.urls["400"] ?? null,
   };
 
+  // Listings are published at once (post-moderation). A listing the automatic checks held back
+  // is still "pending": it gets the calmer wording and no promote button (the API refuses it).
+  const live = l.status === "active";
+  const boundaryFailed = sp.boundary === "failed";
+
   return (
     <div className="mx-auto grid max-w-[960px] gap-8 py-2 md:grid-cols-[minmax(0,1fr)_300px] md:items-start">
       <section className="flex flex-col gap-5">
         <span className="grid size-16 place-items-center rounded-full bg-field-soft text-field" aria-hidden="true">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
         </span>
-        <h1 className="text-[28px] font-extrabold leading-tight tracking-tight sm:text-[34px]">{s.doneTitle}</h1>
-        <p className="max-w-[56ch] text-[17px] leading-relaxed text-ink-2">{s.doneText}</p>
+        <h1 className="text-[28px] font-extrabold leading-tight tracking-tight sm:text-[34px]">{live ? s.doneTitle : s.donePendingTitle}</h1>
+        <p className="max-w-[56ch] text-[17px] leading-relaxed text-ink-2">{live ? s.doneText : s.donePendingText}</p>
         {photosFailed && <p role="status" className="rounded-2xl bg-[#fff1d6] p-4 text-[15px] font-semibold text-[#7a4e00]">{s.donePhotosFailed}</p>}
+        {boundaryFailed && <p role="status" className="rounded-2xl bg-[#fff1d6] p-4 text-[15px] font-semibold text-[#7a4e00]">{s.boundaryFailedNote}</p>}
 
-        {l.status === "active" ? (
-          <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-white p-5">
-            <p className="text-lg font-extrabold">{s.promoteTitle}</p>
-            <p className="text-base text-ink-2">{s.promoteText}</p>
+        {live ? (
+          <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href={`/elan/${l.id}`} size="lg">{s.viewListing}</ButtonLink>
               <ButtonLink href={`/kabinet/elan/${l.id}/one-cixar`} variant="wheat" size="lg">{s.promote}</ButtonLink>
-              <ButtonLink href="/kabinet" variant="secondary" size="lg">{s.myListings}</ButtonLink>
             </div>
+            <p className="text-base text-ink-2">{s.promoteText}</p>
           </div>
         ) : (
-          // A listing under review cannot be promoted yet (the API refuses it), so no promote link here.
           <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5">
             <ButtonLink href="/kabinet" size="lg" className="self-start">{s.myListings}</ButtonLink>
             <p role="note" className="flex items-start gap-2 rounded-2xl bg-field-soft p-4 text-base text-ink-2">
@@ -78,11 +82,14 @@ async function Done({ searchParams }: { searchParams: SearchParams }) {
             </p>
           </div>
         )}
-        <ButtonLink href="/elan-yerlesdir" variant="ghost" className="self-start">{s.postAnother}</ButtonLink>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/elan-yerlesdir" variant="secondary">{s.postAnother}</ButtonLink>
+          {live && <ButtonLink href="/kabinet" variant="ghost">{s.myListings}</ButtonLink>}
+        </div>
       </section>
 
       <aside className="flex flex-col gap-3">
-        <Badge tone="pending">{s.statusPending}</Badge>
+        <Badge tone={live ? "active" : "pending"}>{live ? s.statusActive : s.statusPending}</Badge>
         <div inert>
           <ListingCard item={card} negotiable="—" />
         </div>

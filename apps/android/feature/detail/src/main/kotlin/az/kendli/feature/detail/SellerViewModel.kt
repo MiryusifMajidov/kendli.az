@@ -26,6 +26,10 @@ data class SellerUiState(
     val nextCursor: String? = null,
     val loadingMore: Boolean = false,
     val moreFailed: Boolean = false,
+    /** Pull to refresh is running. */
+    val refreshing: Boolean = false,
+    /** When the profile and listings were last loaded (epoch millis; 0 = never), for the 2-minute rule. */
+    val loadedAt: Long = 0L,
 )
 
 class SellerViewModel(savedStateHandle: SavedStateHandle, private val api: DetailApi) : ViewModel() {
@@ -50,13 +54,48 @@ class SellerViewModel(savedStateHandle: SavedStateHandle, private val api: Detai
                     profile.await() to page.await()
                 }
                 _state.update {
-                    SellerUiState(loading = false, profile = profile, listings = page.items, nextCursor = page.nextCursor)
+                    SellerUiState(
+                        loading = false, profile = profile, listings = page.items, nextCursor = page.nextCursor,
+                        loadedAt = System.currentTimeMillis(),
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 val error = detailErrorOf(e).let { if (it == DetailError.ListingNotFound) DetailError.UserNotFound else it }
                 _state.update { it.copy(loading = false, error = error) }
+            }
+        }
+    }
+
+    /** Pull to refresh ([quiet] = false) or a background reload: what is on screen stays until the new data arrives. */
+    fun refresh(quiet: Boolean = false) {
+        val s = _state.value
+        if (s.refreshing || s.loading) return
+        if (s.profile == null) {
+            if (!quiet) load()
+            return
+        }
+        loadJob?.cancel()
+        if (!quiet) _state.update { it.copy(refreshing = true) }
+        loadJob = viewModelScope.launch {
+            try {
+                val (profile, page) = coroutineScope {
+                    val profile = async { api.profile(userId) }
+                    val page = async { api.userListings(userId) }
+                    profile.await() to page.await()
+                }
+                _state.update {
+                    SellerUiState(
+                        loading = false, profile = profile, listings = page.items, nextCursor = page.nextCursor,
+                        loadedAt = System.currentTimeMillis(),
+                    )
+                }
+            } catch (e: CancellationException) {
+                _state.update { it.copy(refreshing = false) }
+                throw e
+            } catch (e: Throwable) {
+                _state.update { it.copy(refreshing = false) }
             }
         }
     }

@@ -217,4 +217,6 @@
     <string name="detail_report_dup_body">Əvvəlki şikayətiniz moderatorlara çatıb. Yenisini göndərməyə ehtiyac yoxdur.</string>
     <string name="detail_report_sign_in">Şikayət etmək üçün daxil olun. Bu, saxta şikayətlərin qarşısını alır.</string>
     <string name="detail_report_target_gone">Şikayət etdiyiniz şey artıq silinib.</string>
+    <string name="detail_plot_area_sot">Xəritədə çəkilmiş sahə ≈ %1$s sot</string>
+    <string name="detail_plot_area_ha">Xəritədə çəkilmiş sahə ≈ %1$s hektar</string>
 </resources>

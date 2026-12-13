@@ -233,4 +233,6 @@
     <string name="detail_report_dup_body">Ваша прошлая жалоба уже у модераторов. Новую отправлять не нужно.</string>
     <string name="detail_report_sign_in">Войдите, чтобы пожаловаться. Это защищает от ложных жалоб.</string>
     <string name="detail_report_target_gone">То, на что вы жалуетесь, уже удалено.</string>
+    <string name="detail_plot_area_sot">Участок на карте ≈ %1$s сот.</string>
+    <string name="detail_plot_area_ha">Участок на карте ≈ %1$s га</string>
 </resources>

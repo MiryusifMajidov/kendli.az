@@ -23,11 +23,42 @@ enum class PostError(@StringRes val message: Int) {
     ListingGone(R.string.post_error_listing_gone),
     Server(R.string.post_error_server),
     Unknown(R.string.post_error_unknown),
+    // The plot outline drawn on the map (400 invalid_boundary); the wizard goes back to step 4 to fix it.
+    BoundaryTooFew(R.string.post_error_boundary_too_few),
+    BoundaryTooMany(R.string.post_error_boundary_too_many),
+    BoundaryOutside(R.string.post_error_boundary_outside),
+    BoundaryZeroArea(R.string.post_error_boundary_zero_area),
+    BoundarySelfIntersecting(R.string.post_error_boundary_self_intersecting),
+    ;
+
+    val isBoundary: Boolean
+        get() = this == BoundaryTooFew || this == BoundaryTooMany || this == BoundaryOutside ||
+            this == BoundaryZeroArea || this == BoundarySelfIntersecting
+}
+
+fun BoundaryProblem.toPostError(): PostError = when (this) {
+    BoundaryProblem.TooFewPoints -> PostError.BoundaryTooFew
+    BoundaryProblem.TooManyPoints -> PostError.BoundaryTooMany
+    BoundaryProblem.OutsideAzerbaijan -> PostError.BoundaryOutside
+    BoundaryProblem.ZeroArea -> PostError.BoundaryZeroArea
+    BoundaryProblem.SelfIntersecting -> PostError.BoundarySelfIntersecting
+}
+
+/** The `reason` of 400 invalid_boundary (apps/api/src/listings/boundary.ts). */
+internal fun boundaryErrorOf(reason: String): PostError = when (reason) {
+    "too_few_points" -> PostError.BoundaryTooFew
+    "too_many_points" -> PostError.BoundaryTooMany
+    "outside_azerbaijan" -> PostError.BoundaryOutside
+    "zero_area" -> PostError.BoundaryZeroArea
+    // self_intersecting, and anything newer the app does not know yet: the lines most likely cross.
+    else -> PostError.BoundarySelfIntersecting
 }
 
 /** Maps API error codes (apps/api/src/listings, media, auth guard) and network failures to [PostError]. */
 fun postErrorOf(error: Throwable): PostError = when (error) {
+    is BoundaryRejected -> boundaryErrorOf(error.reason)
     is ApiException -> when (error.code) {
+        "invalid_boundary" -> PostError.BoundarySelfIntersecting
         "auth_required", "token_invalid", "account_deleted" -> PostError.SignedOut
         "account_blocked" -> PostError.Blocked
         "validation_failed" -> PostError.Validation

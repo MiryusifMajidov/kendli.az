@@ -81,6 +81,10 @@ data class ChatUiState(
     val otherTyping: Boolean = false,
     /** Socket connected; when false the screen polls every 15 s. */
     val live: Boolean = false,
+    /** Pull to refresh is running. */
+    val refreshing: Boolean = false,
+    /** When the newest messages were last fetched (epoch millis; 0 = never), for the 2-minute rule. */
+    val loadedAt: Long = 0L,
 )
 
 enum class ChatNotice { VoiceTooShort, Blocked, Unblocked }
@@ -137,6 +141,7 @@ class ChatViewModel(
                         header = conversation.toHeader(),
                         messages = mergeMessages(it.messages, first.items.map { m -> m.toUi() }),
                         nextCursor = first.nextCursor,
+                        loadedAt = System.currentTimeMillis(),
                     )
                 }
                 markReadIfNeeded()
@@ -148,6 +153,36 @@ class ChatViewModel(
                 _state.update { it.copy(loading = false, error = inboxErrorOf(e)) }
             }
         }
+    }
+
+    /** Pull to refresh: the conversation (listing, names) and the newest messages again. */
+    fun refresh() {
+        val s = _state.value
+        if (s.loading || s.refreshing) return
+        if (s.error != null || s.header == null) {
+            load()
+            return
+        }
+        _state.update { it.copy(refreshing = true) }
+        viewModelScope.launch {
+            try {
+                val conversation = api.conversation(conversationId)
+                _state.update { it.copy(header = conversation.toHeader()) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Keep the old header; the messages below are still worth fetching.
+            }
+            pollLatest()
+            _state.update { it.copy(refreshing = false) }
+        }
+    }
+
+    /** Back in the app after a while: the newest messages, without a spinner. */
+    fun refreshQuietly() {
+        val s = _state.value
+        if (s.loading || s.refreshing || s.header == null) return
+        viewModelScope.launch { pollLatest() }
     }
 
     /** The screen reports when it is on top, so messages are only marked read when the user can see them. */
@@ -407,6 +442,7 @@ class ChatViewModel(
                 it.copy(
                     messages = mergeMessages(it.messages, page.items.map { m -> m.toUi() }),
                     nextCursor = if (it.messages.isEmpty()) page.nextCursor else it.nextCursor,
+                    loadedAt = System.currentTimeMillis(),
                 )
             }
             markReadIfNeeded()

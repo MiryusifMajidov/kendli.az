@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -111,31 +114,48 @@ fun FeedScreen(nav: NavController, vm: FeedViewModel = koinViewModel()) {
         }
     }
 
+    // Back from the post wizard: start over so the new listing can show; asked by another screen
+    // (a like or save on the listing page): update the counters on screen.
+    RefreshRequests(nav, onRequest = vm::refreshVisible, onPosted = vm::refresh)
+    RefreshWhenStale(state.loadedAt, vm::refreshQuietly)
+
+    val indicatorTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 60.dp
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        when {
-            state.status == LoadStatus.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
-            state.status == LoadStatus.Error -> FeedMessageView(
-                icon = Icons.Outlined.CloudOff,
-                title = stringResource(R.string.feed_error_title),
-                body = stringResource((state.error ?: FeedMessage.Network).textRes()),
-                actionText = stringResource(R.string.feed_retry),
-                onAction = vm::retry,
-            )
-            state.items.isEmpty() -> FeedMessageView(
-                icon = Icons.Outlined.Agriculture,
-                title = stringResource(R.string.feed_empty_title),
-                body = stringResource(R.string.feed_empty_body),
-                actionText = if (state.category != null) stringResource(R.string.feed_show_all) else null,
-                onAction = { vm.selectCategory(null) },
-            )
-            else -> key(state.category) {
-                FeedPager(
-                    state = state,
-                    vm = vm,
-                    onOpen = { nav.navigate(ListingRoute(it)) },
-                    onSeller = { nav.navigate(SellerRoute(it)) },
-                    target = target,
-                )
+        if (state.status == LoadStatus.Loading) {
+            CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
+        } else {
+            KendliPullToRefresh(
+                isRefreshing = state.refreshing,
+                onRefresh = vm::refresh,
+                modifier = Modifier.fillMaxSize(),
+                indicatorPadding = PaddingValues(top = indicatorTop),
+            ) {
+                when {
+                    state.status == LoadStatus.Error -> FeedMessageView(
+                        icon = Icons.Outlined.CloudOff,
+                        title = stringResource(R.string.feed_error_title),
+                        body = stringResource((state.error ?: FeedMessage.Network).textRes()),
+                        actionText = stringResource(R.string.feed_retry),
+                        onAction = vm::retry,
+                    )
+                    state.items.isEmpty() -> FeedMessageView(
+                        icon = Icons.Outlined.Agriculture,
+                        title = stringResource(R.string.feed_empty_title),
+                        body = stringResource(R.string.feed_empty_body),
+                        actionText = if (state.category != null) stringResource(R.string.feed_show_all) else null,
+                        onAction = { vm.selectCategory(null) },
+                    )
+                    // A new generation (pull to refresh) builds the pager again, on the first card.
+                    else -> key(state.category, state.generation) {
+                        FeedPager(
+                            state = state,
+                            vm = vm,
+                            onOpen = { nav.navigate(ListingRoute(it)) },
+                            onSeller = { nav.navigate(SellerRoute(it)) },
+                            target = target,
+                        )
+                    }
+                }
             }
         }
 
@@ -260,8 +280,9 @@ private fun FeedTopBar(selected: Category?, onSelect: (Category?) -> Unit, onSea
 /** Empty and error states, white on black. */
 @Composable
 private fun FeedMessageView(icon: ImageVector, title: String, body: String, actionText: String?, onAction: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = 32.dp),
+    // Scrollable, so the message can be pulled down to try again.
+    PullableColumn(
+        Modifier.padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

@@ -24,11 +24,31 @@ interface Props {
   /** Called with the marker id when a listing pin is clicked (before following its href, if any). */
   onMarkerClick?: (id: string) => void;
   onBoundsChange?: (bbox: [number, number, number, number]) => void;
+  /** Land plot outline (open ring), drawn green with an outline. */
+  polygon?: LatLng[] | null;
+  /** In "draw" mode a map click adds a corner and corners can be dragged; each change is reported here. */
+  onPolygonChange?: (points: LatLng[]) => void;
+  /** "pin" (default): clicks go to onPick. "draw": clicks add plot corners. */
+  mode?: "pin" | "draw";
+  /** Zoom the map to the polygon when it first appears (listing page). */
+  fitPolygon?: boolean;
   className?: string;
   ariaLabel: string;
 }
 
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
 const AZ_CENTER = { lat: 40.4, lng: 47.8 };
+const FIELD = "#146b3a";
+
+const vertexIcon = L.divIcon({
+  className: "",
+  html: `<span style="display:block;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid ${FIELD};transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>`,
+  iconSize: [0, 0],
+});
 
 function pinIcon(label?: string) {
   return L.divIcon({
@@ -41,17 +61,37 @@ function pinIcon(label?: string) {
 }
 
 /** OpenStreetMap via Leaflet. Shows listing pins, or lets a seller pick the plot's position. */
-export default function MapView({ center, zoom = 8, markers = [], picked, onPick, onMarkerClick, onBoundsChange, className = "", ariaLabel }: Props) {
+export default function MapView({
+  center,
+  zoom = 8,
+  markers = [],
+  picked,
+  onPick,
+  onMarkerClick,
+  onBoundsChange,
+  polygon,
+  onPolygonChange,
+  mode = "pin",
+  fitPolygon = false,
+  className = "",
+  ariaLabel,
+}: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
   const pickMarker = useRef<L.Marker | null>(null);
-  const cb = useRef({ onPick, onMarkerClick, onBoundsChange });
+  const shapeLayer = useRef<L.LayerGroup | null>(null);
+  const fitted = useRef(false);
+  const cb = useRef({ onPick, onMarkerClick, onBoundsChange, onPolygonChange });
   const pickedRef = useRef(picked);
-  // Latest callbacks and accepted point, read by Leaflet's event handlers.
+  const polygonRef = useRef(polygon);
+  const modeRef = useRef(mode);
+  // Latest callbacks, accepted point, outline and mode, read by Leaflet's event handlers.
   useEffect(() => {
-    cb.current = { onPick, onMarkerClick, onBoundsChange };
+    cb.current = { onPick, onMarkerClick, onBoundsChange, onPolygonChange };
     pickedRef.current = picked;
+    polygonRef.current = polygon;
+    modeRef.current = mode;
   });
 
   useEffect(() => {
@@ -62,7 +102,12 @@ export default function MapView({ center, zoom = 8, markers = [], picked, onPick
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
-    m.on("click", (e) => cb.current.onPick?.({ lat: e.latlng.lat, lng: e.latlng.lng }));
+    shapeLayer.current = L.layerGroup().addTo(m);
+    m.on("click", (e) => {
+      const p = { lat: e.latlng.lat, lng: e.latlng.lng };
+      if (modeRef.current === "draw") cb.current.onPolygonChange?.([...(polygonRef.current ?? []), p]);
+      else cb.current.onPick?.(p);
+    });
     const report = () => {
       const b = m.getBounds();
       cb.current.onBoundsChange?.([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
@@ -70,7 +115,11 @@ export default function MapView({ center, zoom = 8, markers = [], picked, onPick
     m.on("moveend", report);
     map.current = m;
     report();
+    // The container changes size (full-screen mode, phone rotation): let Leaflet re-measure it.
+    const ro = new ResizeObserver(() => m.invalidateSize());
+    ro.observe(el.current);
     return () => {
+      ro.disconnect();
       m.remove();
       map.current = null;
     };
@@ -116,6 +165,42 @@ export default function MapView({ center, zoom = 8, markers = [], picked, onPick
       pickMarker.current = null;
     }
   }, [picked]);
+
+  // Quick taps while drawing must add corners, not zoom in.
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    if (mode === "draw") m.doubleClickZoom.disable();
+    else m.doubleClickZoom.enable();
+  }, [mode]);
+
+  useEffect(() => {
+    const m = map.current;
+    const g = shapeLayer.current;
+    if (!m || !g) return;
+    g.clearLayers();
+    const pts = polygon ?? [];
+    if (pts.length === 0) return;
+    const latlngs = pts.map((p) => L.latLng(p.lat, p.lng));
+    const style = { color: FIELD, weight: 3, fillColor: FIELD, fillOpacity: 0.28, interactive: false };
+    if (pts.length >= 3) L.polygon(latlngs, style).addTo(g);
+    else if (pts.length === 2) L.polyline(latlngs, style).addTo(g);
+    if (mode === "draw") {
+      pts.forEach((p, i) => {
+        const v = L.marker([p.lat, p.lng], { icon: vertexIcon, draggable: true, keyboard: false }).addTo(g);
+        v.on("dragend", () => {
+          const ll = v.getLatLng();
+          const next = [...(polygonRef.current ?? [])];
+          next[i] = { lat: ll.lat, lng: ll.lng };
+          cb.current.onPolygonChange?.(next);
+        });
+      });
+    }
+    if (fitPolygon && !fitted.current && pts.length >= 3) {
+      fitted.current = true;
+      m.fitBounds(L.latLngBounds(latlngs), { padding: [32, 32], maxZoom: 18 });
+    }
+  }, [polygon, mode, fitPolygon]);
 
   return <div ref={el} role="application" aria-label={ariaLabel} className={`z-0 overflow-hidden rounded-[var(--radius-card)] border border-line ${className}`} />;
 }

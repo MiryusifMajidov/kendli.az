@@ -66,6 +66,10 @@ data class ListingUiState(
     /** A short message for the snackbar. */
     val message: DetailError? = null,
     val effect: ListingEffect? = null,
+    /** Pull to refresh is running. */
+    val refreshing: Boolean = false,
+    /** When the page was last loaded (epoch millis; 0 = never), for the 2-minute rule. */
+    val loadedAt: Long = 0L,
 ) {
     val isOwner: Boolean get() = full?.isOwner == true
     val status: String get() = full?.listing?.status ?: "active"
@@ -103,7 +107,29 @@ class ListingViewModel(
 
     fun retry() = load()
 
-    private fun load() {
+    /** Pull to refresh: the listing, its counters, comments and similar listings again. */
+    fun refresh() {
+        val s = _state.value
+        if (s.full == null) {
+            load()
+            return
+        }
+        if (s.refreshing) return
+        _state.update { it.copy(refreshing = true) }
+        load()
+    }
+
+    /**
+     * In the background (back in the app after a while, or back from editing this listing): the page
+     * stays as it is until the new data arrives, and a failure shows nothing.
+     */
+    fun refreshQuietly() {
+        val s = _state.value
+        if (s.full == null || s.refreshing || loadJob?.isActive == true) return
+        load(quiet = true)
+    }
+
+    private fun load(quiet: Boolean = false) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             if (_state.value.full == null) _state.update { it.copy(loading = true, error = null) }
@@ -121,6 +147,8 @@ class ListingViewModel(
                         loading = false, error = null, full = listing,
                         engagement = engagement ?: it.engagement.copy(viewsCount = listing.listing.viewsCount),
                         myId = myId,
+                        refreshing = false,
+                        loadedAt = System.currentTimeMillis(),
                     )
                 }
                 recordViewOnce()
@@ -134,8 +162,11 @@ class ListingViewModel(
                 _state.update {
                     // Keep showing a page we already have; only an empty page turns into an error screen.
                     // "Not found" always wins: e.g. the owner signed out of a listing that is still under review.
-                    if (it.full != null && error != DetailError.ListingNotFound) it.copy(loading = false, message = error)
-                    else it.copy(loading = false, error = error, full = null)
+                    if (it.full != null && error != DetailError.ListingNotFound) {
+                        it.copy(loading = false, refreshing = false, message = if (quiet) it.message else error)
+                    } else {
+                        it.copy(loading = false, refreshing = false, error = error, full = null)
+                    }
                 }
             }
         }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useMemo, useState, useTransition } from "react";
 import { derivePrice, formatAzn } from "@kendli/shared";
 import { editListing, type EditListingInput } from "@/lib/actions/account";
+import { listingChanged } from "@/components/post/actions";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Segmented } from "@/components/ui/Choice";
@@ -65,7 +66,6 @@ export function EditListingForm({
 
   const qty = unit ? toNumber(quantity) : 1;
   const derived = useMemo(() => derivePrice({ mode: unit ? mode : "total", amountQ: toQ(amount), quantity: qty }), [unit, mode, amount, qty]);
-  const textChanged = title.trim() !== listing.title || description.trim() !== listing.description;
   const priceChanged =
     derived !== null &&
     (derived.totalQ !== listing.priceTotalQ || (unit !== null && (derived.unitQ !== listing.priceUnitQ || qty !== originalQty)));
@@ -101,6 +101,8 @@ export function EditListingForm({
     }
     start(async () => {
       const r = await editListing(listing.id, input);
+      // Edits are live at once: drop cached copies of the listing, the feed and the dashboard.
+      if (r.ok) await listingChanged(listing.id).catch(() => undefined);
       if (r.ok) setMsg({ ok: true, text: r.status === "pending" && listing.status !== "pending" ? s.savedPending : s.savedOk });
       else setMsg({ ok: false, text: errorText(errors, r.code) });
     });
@@ -115,18 +117,7 @@ export function EditListingForm({
         submit();
       }}
     >
-      {textLocked ? (
-        <p className="rounded-2xl bg-[#ece9e1] p-4 text-base font-semibold text-ink-2">{s.soldLocked}</p>
-      ) : (
-        (listing.status === "active" || listing.status === "rejected") && (
-          <p role={textChanged ? "status" : undefined} className={`flex items-start gap-3 rounded-2xl p-4 text-base font-semibold leading-snug ${textChanged ? "bg-[#fff1d6] text-[#7a4e00]" : "bg-ground text-ink-2"}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-0.5 shrink-0">
-              <path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01" />
-            </svg>
-            {s.reviewWarning}
-          </p>
-        )
-      )}
+      {textLocked && <p className="rounded-2xl bg-[#ece9e1] p-4 text-base font-semibold text-ink-2">{s.soldLocked}</p>}
 
       <Field label={s.fieldTitle} htmlFor={`${ids}-title`} hint={`${s.fieldTitleHint} · ${title.trim().length}/60`} error={fieldErrors.title}>
         <Input id={`${ids}-title`} value={title} maxLength={60} disabled={textLocked} invalid={!!fieldErrors.title} onChange={(e) => setTitle(e.target.value)} />

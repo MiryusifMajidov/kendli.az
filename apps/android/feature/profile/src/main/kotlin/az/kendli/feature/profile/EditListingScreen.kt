@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -51,7 +50,13 @@ fun EditListingScreen(nav: NavController) {
     val vm: EditListingViewModel = koinViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(state.saved) { if (state.saved) nav.popBackStack() }
+    LaunchedEffect(state.saved) {
+        if (state.saved) {
+            // The profile list or the listing page below shows the new title and price at once.
+            nav.requestRefreshOfPrevious()
+            nav.popBackStack()
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(KendliColors.Ground)) {
         KendliTopBar(title = stringResource(R.string.profile_edit_title), onBack = { nav.popBackStack() })
@@ -89,15 +94,9 @@ private fun EditFormContent(state: EditListingUiState, form: EditForm, original:
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        // Edits go live at once (the listing is not sent back to review), so there is nothing to warn about.
         if (locked) {
             NoteBox(stringResource(R.string.profile_edit_sold_locked), Icons.Outlined.Lock, KendliColors.Line.copy(alpha = 0.6f), KendliColors.Ink2)
-        } else if (ListingStatus.of(original.status).let { it == ListingStatus.Active || it == ListingStatus.Rejected }) {
-            NoteBox(
-                stringResource(R.string.profile_edit_review_warning),
-                Icons.Outlined.Info,
-                background = if (state.needsReview) KendliColors.Wheat.copy(alpha = 0.25f) else KendliColors.FieldSoft,
-                tint = if (state.needsReview) KendliColors.Ink else KendliColors.FieldDark,
-            )
         }
 
         // Title

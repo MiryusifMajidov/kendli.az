@@ -49,6 +49,10 @@ data class ListingDetails(
     val hasDocument: Boolean? = null,
     val nearRoad: Boolean? = null,
     val hasPower: Boolean? = null,
+    /** The plot drawn on the map: [lng, lat] corners, open ring (the first corner is not repeated). */
+    val boundary: List<List<Double>>? = null,
+    /** Area of [boundary] in sot (100 m²), rounded to 0.1. */
+    val boundaryAreaSot: Double? = null,
     // machinery
     val brand: String? = null,
     val model: String? = null,

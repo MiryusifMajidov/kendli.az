@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { VerifiedMark } from "@/components/ui/Badge";
 import { errorText, fmt, type ListingStrings } from "@/i18n/listing";
 import { loadFeedExtras, loadFeedPage, recordView, revealContact, translateListing, type FeedExtras } from "./actions";
@@ -105,14 +105,36 @@ export function Feed({
   const x = extras[current.id];
   const navBtn = "grid size-[52px] place-items-center rounded-full border border-line bg-white text-ink shadow-sm hover:bg-ground disabled:opacity-40 disabled:hover:bg-white";
 
+  // The feed exactly fills the screen below the sticky header (129px) and the page padding (2 × 24px):
+  // 177px in all. Below lg the category chips (48px + 24px gap) sit above the feed as well.
+  // A floor keeps tiny screens usable (the page scrolls a little there); a ceiling keeps the card
+  // from turning into a thin strip on very tall monitors.
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start sm:justify-center">
+    <div className="flex h-[max(520px,calc(100dvh_-_249px))] flex-col items-center gap-3 sm:h-[clamp(480px,calc(100dvh_-_249px),920px)] sm:flex-row sm:items-stretch sm:justify-center sm:gap-4 lg:h-[clamp(480px,calc(100dvh_-_177px),920px)]">
       <p className="sr-only" aria-live="polite">{fmt(s.feedPosition, { n: index + 1, total: Math.max(total, items.length) })}: {current.title}</p>
-      <FeedCard key={current.id} item={current} extras={x} s={s} lang={lang} />
+      <FeedCard
+        key={current.id}
+        item={current}
+        extras={x}
+        s={s}
+        lang={lang}
+        endNote={atEnd ? s.feedEnd : null}
+        // On phones the prev/next buttons float over the photo so the card, the rail and the arrows all fit.
+        phoneNav={
+          <div className="absolute bottom-3 right-3 flex flex-col gap-2 sm:hidden">
+            <button type="button" onClick={() => move(-1)} disabled={index === 0} aria-label={s.previous} className={navBtn}>
+              <ChevronUp size={RAIL_ICON} />
+            </button>
+            <button type="button" onClick={() => move(1)} disabled={index >= items.length - 1} aria-label={s.next} className={navBtn}>
+              <ChevronDown size={RAIL_ICON} />
+            </button>
+          </div>
+        }
+      />
 
-      {/* Action rail: horizontal under the card on phones, vertical beside it on wider screens */}
-      <div className="flex w-full max-w-[480px] flex-col items-stretch gap-3 sm:sticky sm:top-[160px] sm:w-auto sm:items-center">
-        <div className="relative flex w-full flex-row flex-wrap justify-between gap-2 sm:w-auto sm:flex-col sm:justify-start sm:gap-3">
+      {/* Action rail: one row under the card on phones, a column beside it (arrows at the bottom) on wider screens */}
+      <div className="flex w-full max-w-[480px] shrink-0 flex-col items-stretch sm:w-auto sm:items-center">
+        <div className="relative flex w-full flex-row justify-between gap-2 sm:w-auto sm:flex-col sm:justify-start sm:gap-3 sm:[@media(max-height:820px)]:gap-2">
           {x?.engagement ? (
             <ReactionButtons
               key={`${current.id}-r`}
@@ -140,7 +162,8 @@ export function Feed({
           <ShareButton listingId={current.id} title={current.title} s={s} look="rail" />
           <CallButton key={`${current.id}-c`} listingId={current.id} s={s} />
         </div>
-        <div className="flex flex-row justify-center gap-3 sm:mt-4 sm:flex-col">
+        <div className="mt-auto hidden flex-col items-center gap-2 pt-3 sm:flex">
+          <p className="hidden max-w-[7rem] text-center text-[13px] text-muted [@media(min-height:900px)]:block">{s.feedKeyboardHint}</p>
           <button type="button" onClick={() => move(-1)} disabled={index === 0} aria-label={s.previous} className={navBtn}>
             <ChevronUp size={RAIL_ICON} />
           </button>
@@ -148,14 +171,26 @@ export function Feed({
             <ChevronDown size={RAIL_ICON} />
           </button>
         </div>
-        <p className="hidden max-w-[7rem] text-center text-[13px] text-muted sm:block">{s.feedKeyboardHint}</p>
-        {atEnd && <p className="w-full text-center text-[15px] text-muted sm:max-w-[7rem]">{s.feedEnd}</p>}
       </div>
     </div>
   );
 }
 
-function FeedCard({ item, extras, s, lang }: { item: SearchItem; extras?: FeedExtras; s: ListingStrings; lang: "az" | "ru" }) {
+function FeedCard({
+  item,
+  extras,
+  s,
+  lang,
+  endNote,
+  phoneNav,
+}: {
+  item: SearchItem;
+  extras?: FeedExtras;
+  s: ListingStrings;
+  lang: "az" | "ru";
+  endNote: string | null;
+  phoneNav: ReactNode;
+}) {
   const [translated, setTranslated] = useState<string | null>(null);
   const [showing, setShowing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -183,8 +218,9 @@ function FeedCard({ item, extras, s, lang }: { item: SearchItem; extras?: FeedEx
   }
 
   return (
-    <article aria-label={item.title} className="w-full max-w-[480px] overflow-hidden rounded-[28px] border border-line bg-white shadow-sm">
-      <div className="relative isolate aspect-[4/5] max-h-[62vh] w-full overflow-hidden bg-ink sm:max-h-[58vh]">
+    // Fills the height the feed gives it: the photo takes what the info block leaves, the info block never shrinks.
+    <article aria-label={item.title} className="flex min-h-0 w-full max-w-[480px] flex-1 flex-col overflow-hidden rounded-[28px] border border-line bg-white shadow-sm">
+      <div className="relative isolate min-h-[120px] w-full flex-1 overflow-hidden bg-ink">
         {/* The whole photo, centred over a blurred, darkened, enlarged copy of itself: nothing cropped, no bars. */}
         <img src={photo} alt="" aria-hidden="true" className="absolute inset-0 -z-10 size-full scale-125 object-cover" style={{ filter: "blur(24px) brightness(.55)", WebkitFilter: "blur(24px) brightness(.55)" }} />
         <img src={photo} alt="" className="relative size-full object-contain" />
@@ -194,8 +230,10 @@ function FeedCard({ item, extras, s, lang }: { item: SearchItem; extras?: FeedEx
           {typeName && <span className="inline-flex h-7 items-center rounded-lg bg-white/95 px-2.5 text-[13px] font-semibold text-ink-2">{typeName}</span>}
           {item.dealType === "rent" && <span className="inline-flex h-7 items-center rounded-lg bg-field px-2.5 text-[13px] font-bold text-white">{s.rent}</span>}
         </div>
+        {endNote && <p className="absolute bottom-3 left-3 max-w-[60%] rounded-xl bg-white/95 px-3 py-1.5 text-[14px] font-semibold text-ink-2">{endNote}</p>}
+        {phoneNav}
       </div>
-      <div className="flex flex-col gap-3 p-5">
+      <div className="flex shrink-0 flex-col gap-2 p-4 sm:gap-2.5 sm:p-5">
         <div className="flex min-h-7 items-center gap-2">
           {seller ? (
             <Link href={`/satici/${seller.id}`} className="inline-flex min-h-11 items-center gap-2 font-bold hover:underline">
@@ -209,9 +247,9 @@ function FeedCard({ item, extras, s, lang }: { item: SearchItem; extras?: FeedEx
             <span className="h-7 w-40 animate-pulse rounded-lg bg-line" />
           )}
         </div>
-        <h2 className="line-clamp-2 min-h-[2.6em] break-words text-xl font-extrabold leading-tight">{showing && translated ? translated : item.title}</h2>
+        <h2 className="line-clamp-2 min-h-[2.5em] break-words text-lg font-extrabold leading-tight sm:text-xl">{showing && translated ? translated : item.title}</h2>
         <div>
-          <p className="text-3xl font-extrabold tracking-tight">{priceText(s, item.priceTotalQ)}</p>
+          <p className="text-2xl font-extrabold tracking-tight sm:text-3xl">{priceText(s, item.priceTotalQ)}</p>
           {perUnit && <p className="text-base font-bold text-field">{perUnit}</p>}
         </div>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted">
@@ -219,11 +257,11 @@ function FeedCard({ item, extras, s, lang }: { item: SearchItem; extras?: FeedEx
           {area && <span>{area}</span>}
           <span className="inline-flex items-center gap-1"><EyeIcon size={16} />{countText(item.viewsCount, lang)} {s.views}</span>
         </p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Link href={`/elan/${item.id}`} className="inline-flex h-12 flex-1 items-center justify-center rounded-2xl bg-field px-5 font-bold text-white hover:bg-field-dark">
+        <div className="flex gap-2">
+          <Link href={`/elan/${item.id}`} className="inline-flex h-12 min-w-0 flex-1 items-center justify-center rounded-2xl bg-field px-4 text-center font-bold leading-tight text-white hover:bg-field-dark">
             {s.moreDetails}
           </Link>
-          <button type="button" onClick={translate} disabled={pending || !extras} aria-pressed={showing} className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-[1.5px] border-line-strong bg-white px-4 font-bold hover:bg-ground disabled:opacity-60">
+          <button type="button" onClick={translate} disabled={pending || !extras} aria-pressed={showing} className="inline-flex h-12 min-w-0 shrink items-center justify-center gap-2 rounded-2xl border-[1.5px] border-line-strong bg-white px-3 text-center font-bold leading-tight hover:bg-ground disabled:opacity-60 sm:px-4">
             <LanguagesIcon size={20} />
             {pending ? s.translating : showing ? s.showOriginal : s.translate}
           </button>

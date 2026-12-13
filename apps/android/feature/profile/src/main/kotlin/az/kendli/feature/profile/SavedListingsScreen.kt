@@ -58,52 +58,59 @@ fun SavedListingsScreen(nav: NavController, kind: String) {
         if (noticeText != null) { snackbar.showSnackbar(noticeText); vm.noticeShown() }
     }
 
+    // Back from a listing (maybe unliked or unsaved there), or from the background: reload quietly.
+    RefreshOnReturn { vm.refresh(quiet = true) }
+
     Box(Modifier.fillMaxSize().background(KendliColors.Ground)) {
         Column(Modifier.fillMaxSize()) {
             KendliTopBar(
                 title = stringResource(if (likes) R.string.profile_menu_liked else R.string.profile_menu_saved),
                 onBack = { nav.popBackStack() },
             )
-            when {
-                state.loading && state.items.isEmpty() -> LoadingState()
-                state.error != null && state.items.isEmpty() -> ErrorState(onRetry = vm::load)
-                state.items.isEmpty() -> MessageState(
-                    title = stringResource(if (likes) R.string.profile_liked_empty else R.string.profile_saved_empty),
-                    body = stringResource(if (likes) R.string.profile_liked_empty_body else R.string.profile_saved_empty_body),
-                    actionText = stringResource(R.string.profile_browse),
-                    onAction = { nav.navigate(FeedRoute) { launchSingleTop = true } },
-                    icon = if (likes) Icons.Outlined.FavoriteBorder else Icons.Outlined.BookmarkBorder,
-                )
-                else -> LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    items(state.items, key = { it.id }) { card ->
-                        Box {
-                            ListingCardView(card, onClick = { nav.navigate(ListingRoute(card.id)) })
-                            IconButton(
-                                onClick = { vm.remove(card.id) },
-                                enabled = state.removingId == null,
-                                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(48.dp),
-                            ) {
-                                Box(Modifier.size(36.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        if (likes) Icons.Filled.Favorite else Icons.Filled.Bookmark,
-                                        contentDescription = stringResource(if (likes) R.string.profile_unlike else R.string.profile_unsave),
-                                        tint = if (likes) KendliColors.Danger else KendliColors.Field,
-                                    )
+            KendliPullToRefresh(isRefreshing = state.refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
+                when {
+                    state.loading && state.items.isEmpty() -> LoadingState()
+                    state.error != null && state.items.isEmpty() -> PullableColumn { ErrorState(onRetry = vm::load) }
+                    state.items.isEmpty() -> PullableColumn {
+                        MessageState(
+                            title = stringResource(if (likes) R.string.profile_liked_empty else R.string.profile_saved_empty),
+                            body = stringResource(if (likes) R.string.profile_liked_empty_body else R.string.profile_saved_empty_body),
+                            actionText = stringResource(R.string.profile_browse),
+                            onAction = { nav.navigate(FeedRoute) { launchSingleTop = true } },
+                            icon = if (likes) Icons.Outlined.FavoriteBorder else Icons.Outlined.BookmarkBorder,
+                        )
+                    }
+                    else -> LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        contentPadding = PaddingValues(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        items(state.items, key = { it.id }) { card ->
+                            Box {
+                                ListingCardView(card, onClick = { nav.navigate(ListingRoute(card.id)) })
+                                IconButton(
+                                    onClick = { vm.remove(card.id) },
+                                    enabled = state.removingId == null,
+                                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(48.dp),
+                                ) {
+                                    Box(Modifier.size(36.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            if (likes) Icons.Filled.Favorite else Icons.Filled.Bookmark,
+                                            contentDescription = stringResource(if (likes) R.string.profile_unlike else R.string.profile_unsave),
+                                            tint = if (likes) KendliColors.Danger else KendliColors.Field,
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
-                    if (state.nextCursor != null) {
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
-                                if (state.loadingMore) CircularProgressIndicator(color = KendliColors.Field)
-                                else SecondaryButton(stringResource(R.string.profile_load_more), onClick = vm::loadMore, modifier = Modifier.fillMaxWidth())
+                        if (state.nextCursor != null) {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
+                                    if (state.loadingMore) CircularProgressIndicator(color = KendliColors.Field)
+                                    else SecondaryButton(stringResource(R.string.profile_load_more), onClick = vm::loadMore, modifier = Modifier.fillMaxWidth())
+                                }
                             }
                         }
                     }

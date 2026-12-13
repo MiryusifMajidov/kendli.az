@@ -11,6 +11,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -162,6 +165,10 @@ fun ListingScreen(nav: NavController, vm: ListingViewModel = koinViewModel()) {
         }
     }
 
+    // Back in the app after a while, or back from editing this listing: reload without a spinner.
+    RefreshWhenStale(state.loadedAt, vm::refreshQuietly)
+    RefreshRequests(nav, onRequest = vm::refreshQuietly)
+
     val full = state.full
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -188,18 +195,28 @@ fun ListingScreen(nav: NavController, vm: ListingViewModel = koinViewModel()) {
                             icon = Icons.Outlined.Info,
                         )
                     } else {
-                        ErrorState(onRetry = vm::retry)
+                        KendliPullToRefresh(isRefreshing = false, onRefresh = vm::retry, modifier = Modifier.fillMaxSize()) {
+                            PullableColumn { ErrorState(onRetry = vm::retry) }
+                        }
                     }
                 }
             }
         } else {
-            ListingContent(
-                state = state,
-                full = full,
-                bottomPadding = inner.calculateBottomPadding(),
-                nav = nav,
-                vm = vm,
-            )
+            // Pull down on the photos to reload the listing, its counters and comments.
+            KendliPullToRefresh(
+                isRefreshing = state.refreshing,
+                onRefresh = vm::refresh,
+                modifier = Modifier.fillMaxSize(),
+                indicatorPadding = WindowInsets.statusBars.asPaddingValues(),
+            ) {
+                ListingContent(
+                    state = state,
+                    full = full,
+                    bottomPadding = inner.calculateBottomPadding(),
+                    nav = nav,
+                    vm = vm,
+                )
+            }
         }
     }
 }
@@ -233,6 +250,10 @@ private fun ListingContent(
     val lang = remember { appLanguage() }
     val specs = remember(full, lang) { specRows(full, lang) }
     val largeUrls = remember(full) { full.photos.mapNotNull { it.large } }
+    val plot = remember(full) { boundaryPoints(full.details?.boundary) }
+    // A like or save here also changes the list the user came from (feed counters, saved listings).
+    val toggleLike = { vm.toggleLike(); nav.requestRefreshOfPrevious() }
+    val toggleSave = { vm.toggleSave(); nav.requestRefreshOfPrevious() }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomPadding + 24.dp)) {
         item(key = "photos") {
@@ -241,13 +262,13 @@ private fun ListingContent(
                 saved = state.engagement.savedByMe,
                 onBack = { nav.popBackStack() },
                 onShare = vm::share,
-                onSave = vm::toggleSave,
+                onSave = toggleSave,
                 onReport = { nav.navigate(ReportRoute("listing", listing.id)) },
                 onOpen = { index -> if (largeUrls.isNotEmpty()) viewerIndex = index },
             )
         }
         if (listing.status != "active") item(key = "status") { StatusBanner(listing.status) }
-        item(key = "head") { HeadBlock(state, full) { vm.toggleLike() } }
+        item(key = "head") { HeadBlock(state, full, onLike = toggleLike) }
         if (specs.isNotEmpty()) item(key = "specs") {
             Section(stringResource(R.string.detail_details)) {
                 specs.forEachIndexed { index, row ->
@@ -261,15 +282,22 @@ private fun ListingContent(
             }
         }
         item(key = "description") { DescriptionBlock(state, full, onTranslate = vm::toggleTranslation) }
-        full.location?.let { point ->
-            item(key = "map") {
-                Section(stringResource(R.string.detail_location)) {
-                    OsmMap(
-                        modifier = Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(14.dp)),
-                        center = LatLng(point.lat, point.lng),
-                        zoom = 13.0,
-                        pins = listOf(MapPin(id = listing.id, lat = point.lat, lng = point.lng)),
-                    )
+        val point = full.location
+        if (point != null || plot.isNotEmpty()) item(key = "map") {
+            Section(stringResource(R.string.detail_location)) {
+                ListingMap(
+                    listingId = listing.id,
+                    point = point?.let { LatLng(it.lat, it.lng) },
+                    plot = plot,
+                )
+                if (plot.isNotEmpty()) {
+                    plotArea(full.details?.boundaryAreaSot)?.let { area ->
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            stringResource(if (area.hectares) R.string.detail_plot_area_ha else R.string.detail_plot_area_sot, area.amount),
+                            color = KendliColors.FieldDark, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
             }
         }
@@ -334,6 +362,30 @@ private fun ListingContent(
                     Text(stringResource(R.string.detail_close), fontSize = 16.sp)
                 }
             },
+        )
+    }
+}
+
+/**
+ * The listing's place on the map. A land plot drawn by the seller is shown as a green outline with the
+ * map fitted to it; otherwise a pin at the listing's point.
+ */
+@Composable
+private fun ListingMap(listingId: String, point: LatLng?, plot: List<LatLng>) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp))) {
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val view = remember(plot, width, height) { plotView(plot, width, height) }
+        val center = view?.center ?: point ?: return@BoxWithConstraints
+        OsmMap(
+            modifier = Modifier.fillMaxSize(),
+            center = center,
+            zoom = view?.zoom ?: 13.0,
+            pins = if (view == null && point != null) listOf(MapPin(id = listingId, lat = point.lat, lng = point.lng)) else emptyList(),
+            polygon = plot,
+            // Flies to the plot again if a refresh brings a changed outline.
+            focus = view?.center,
+            focusZoom = view?.zoom ?: 13.0,
         )
     }
 }

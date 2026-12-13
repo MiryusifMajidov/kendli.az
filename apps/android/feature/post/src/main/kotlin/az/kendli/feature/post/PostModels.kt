@@ -110,7 +110,21 @@ data class PostDraft(
     val district: District? = null,
     val village: String = "",
     @Serializable(with = LatLngSerializer::class) val point: LatLng? = null,
+    /** Land only: the plot outline the seller drew, corner by corner (open ring, at most 200 corners). */
+    val boundary: List<@Serializable(with = LatLngSerializer::class) LatLng> = emptyList(),
 ) {
+    /** The outline that will be sent: land only, and only when it is a complete, valid shape. */
+    val sendableBoundary: List<LatLng>?
+        get() = if (category == PostCategory.Land && boundary.isNotEmpty() && PlotGeometry.problem(boundary) == null) PlotGeometry.normalize(boundary) else null
+
+    /** A land plot outline was started but cannot be sent as it is (too few corners, crossing lines, …). */
+    val boundaryProblem: BoundaryProblem?
+        get() = if (category == PostCategory.Land && boundary.isNotEmpty()) PlotGeometry.problem(boundary) else null
+
+    /** Something the step-4 map can open on: a plot (land), a pin or a district. */
+    val hasPlace: Boolean
+        get() = point != null || district != null || (category == PostCategory.Land && boundary.isNotEmpty())
+
     /** Only services may be priced "Razılaşma ilə". */
     val isNegotiable: Boolean get() = category == PostCategory.Service && negotiable
 
@@ -153,6 +167,7 @@ data class PostDraft(
             district = district,
             village = village,
             point = point,
+            boundary = boundary,
         )
 
     companion object {

@@ -53,6 +53,10 @@ data class SearchUiState(
     val loadingMore: Boolean = false,
     val loadMoreFailed: Boolean = false,
     val districts: List<District> = emptyList(),
+    /** Pull to refresh on the results is running. */
+    val refreshing: Boolean = false,
+    /** When the results were last loaded (epoch millis; 0 = never), for the 2-minute rule. */
+    val loadedAt: Long = 0L,
 ) {
     val isEmpty: Boolean get() = mode == SearchMode.Results && status == LoadStatus.Ready && list.items.isEmpty()
 }
@@ -71,6 +75,7 @@ class SearchViewModel(
 
     private var suggestJob: Job? = null
     private var loadJob: Job? = null
+    private var refreshJob: Job? = null
     private var districtsJob: Job? = null
     /** Set after the suggest endpoint answered 404 (not deployed yet): stop asking for this screen. */
     private var suggestMissing = false
@@ -174,9 +179,51 @@ class SearchViewModel(
 
     fun retry() = rerun()
 
+    /** Pull to refresh on the results: page 1 of the same words again, the old cards stay meanwhile. */
+    fun refresh() = refreshResults(quiet = false)
+
+    /** In the background when the results are older than 2 minutes; failures are ignored. */
+    fun refreshQuietly() = refreshResults(quiet = true)
+
+    private fun refreshResults(quiet: Boolean) {
+        val s = _state.value
+        if (s.mode != SearchMode.Results || s.submitted.isEmpty() || s.status == LoadStatus.Loading || s.refreshing) return
+        if (refreshJob?.isActive == true) return
+        if (s.status == LoadStatus.Error || s.list.items.isEmpty()) {
+            if (!quiet) rerun()
+            return
+        }
+        // Pull to refresh starts over from page 1 (the user is at the top). A quiet refresh fetches the
+        // pages already shown again, so the grid does not shrink under the user; not when this deep.
+        val pages = if (quiet) s.list.page.coerceAtLeast(1) else 1
+        if (pages > QUIET_MAX_PAGES) return
+        val q = s.searched
+        loadJob?.cancel()
+        _state.update { it.copy(refreshing = !quiet, loadingMore = false) }
+        val job = viewModelScope.launch {
+            var list = PagedList()
+            for (page in 1..pages) {
+                val result = attempt { fetch(q, page) }.getOrNull()
+                if (result == null) {
+                    _state.update { it.copy(refreshing = false) }
+                    return@launch
+                }
+                list = list.append(result)
+                if (list.endReached) break
+            }
+            _state.update {
+                if (it.searched != q || it.status != LoadStatus.Ready) it.copy(refreshing = false)
+                else it.copy(list = list, refreshing = false, loadMoreFailed = false, loadedAt = System.currentTimeMillis())
+            }
+        }
+        refreshJob = job
+        loadJob = job
+    }
+
     fun loadMore() {
         val s = _state.value
         if (s.mode != SearchMode.Results || s.status != LoadStatus.Ready || s.loadingMore || s.list.endReached) return
+        if (refreshJob?.isActive == true) return
         val page = s.list.nextPage
         val q = s.searched
         _state.update { it.copy(loadingMore = true, loadMoreFailed = false) }
@@ -198,6 +245,7 @@ class SearchViewModel(
         loadJob?.cancel()
         _state.update {
             it.copy(
+                refreshing = false,
                 searched = q, forcedOriginal = forcedOriginal, status = LoadStatus.Loading, list = PagedList(), error = null,
                 didYouMean = DidYouMeanLine.None, loadingMore = false, loadMoreFailed = false,
             )
@@ -222,7 +270,10 @@ class SearchViewModel(
                         }
                     }
                     _state.update {
-                        it.copy(list = PagedList().append(shown), searched = searched, didYouMean = line, status = LoadStatus.Ready)
+                        it.copy(
+                            list = PagedList().append(shown), searched = searched, didYouMean = line, status = LoadStatus.Ready,
+                            loadedAt = System.currentTimeMillis(),
+                        )
                     }
                 }
                 .onFailure { e ->
@@ -235,7 +286,8 @@ class SearchViewModel(
     private suspend fun fetch(q: String, page: Int): SearchPage<ListingCard> {
         val s = _state.value
         val params = s.filters?.copy(q = q)?.searchParams() ?: mapOf("q" to q, "sort" to BrowseSort.Newest.api)
-        return search.search(s.category, page, PAGE_SIZE, params)
+        // smart=1: the server understands "Şəkidə 10 sot torpaq 20 minə qədər" and fixes typos.
+        return search.search(s.category, page, PAGE_SIZE, params + ("smart" to "1"))
     }
 
     /** Server suggestions, or (endpoint missing / any error) listing titles from the normal search. */

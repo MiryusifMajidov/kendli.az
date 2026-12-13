@@ -223,9 +223,39 @@
     <string name="post_error_unknown">Nəsə alınmadı. Yenidən yoxlayın.</string>
     <string name="post_error_interrupted">Göndərmə yarımçıq qaldı. Elan yaradılıb, şəkilləri yenidən göndərin.</string>
 
+    <string name="post_error_boundary_too_few">Sahənin ən azı 3 küncünü qeyd edin.</string>
+    <string name="post_error_boundary_too_many">Sahədə ən çox 200 künc ola bilər. Bir neçəsini silin.</string>
+    <string name="post_error_boundary_outside">Sahə Azərbaycandan kənara çıxır. Onu yenidən çəkin.</string>
+    <string name="post_error_boundary_zero_area">Sahə çox kiçik alınıb. Künclərə yenidən toxunun.</string>
+    <string name="post_error_boundary_self_intersecting">Sahənin xətləri bir-birini kəsir. Künclərə sıra ilə, kənar boyunca toxunun.</string>
+
+    <!-- Map and land plot -->
+    <string name="post_place_map_hint_land">Xəritəyə toxunun, nişan ora qoyulacaq. Torpağın sərhədini də çəkə bilərsiniz.</string>
+    <string name="post_map_enlarge">Xəritəni böyüt</string>
+    <string name="post_map_title">Xəritə</string>
+    <string name="post_map_close">Bağla</string>
+    <string name="post_map_mode_pin">Nişan qoy</string>
+    <string name="post_map_draw_plot">Sahəni çək</string>
+    <string name="post_map_undo">Geri al</string>
+    <string name="post_map_clear">Təmizlə</string>
+    <string name="post_map_done">Hazırdır</string>
+    <string name="post_map_hint_corners">Sahənin künclərinə bir-bir toxunun</string>
+    <string name="post_map_hint_ok">Aydındır</string>
+    <string name="post_map_corners">Künc: %1$d</string>
+    <string name="post_map_need_three">Ən azı 3 künc lazımdır</string>
+    <string name="post_map_plot_full">Ən çox 200 künc olar</string>
+    <string name="post_area_sot">%1$s sot</string>
+    <string name="post_area_ha">%1$s hektar</string>
+    <string name="post_area_approx">≈ %1$s</string>
+    <string name="post_area_mismatch">Yazdığınız sahə: %1$s. Xəritədə çəkilən: %2$s — yoxlayın.</string>
+    <string name="post_plot_drawn">Sahə xəritədə çəkildi: ≈ %1$s</string>
+    <string name="post_plot_incomplete">Sahə tamamlanmayıb: ən azı 3 künc lazımdır.</string>
+    <string name="post_plot_edit">Sahəni dəyiş</string>
+
     <!-- Done -->
-    <string name="post_done_title">Elanınız yoxlamaya göndərildi</string>
-    <string name="post_done_body">Adətən 1 saat ərzində dərc olunur</string>
-    <string name="post_done_promote_later">Elan dərc olunandan sonra onu irəli çəkə bilərsiniz</string>
-    <string name="post_done_my_listings">Elanlarıma bax</string>
+    <string name="post_done_title">Elanınız dərc olundu!</string>
+    <string name="post_done_body">Alıcılar artıq elanınızı görür.</string>
+    <string name="post_done_view">Elanıma bax</string>
+    <string name="post_done_promote">Elanı irəli çək</string>
+    <string name="post_done_new">Yeni elan</string>
 </resources>

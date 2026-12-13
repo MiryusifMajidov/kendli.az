@@ -1,8 +1,11 @@
 package az.kendli.feature.post
 
+import az.kendli.core.network.ApiException
 import az.kendli.core.network.KendliHttp
+import az.kendli.core.network.KendliJson
 import az.kendli.core.network.apiCall
 import io.ktor.client.call.body
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
@@ -10,6 +13,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
@@ -18,6 +22,9 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 // ---- Request bodies: POST /listings (apps/api/src/listings/listings.dto.ts, CreateListing) ----
 
@@ -79,11 +86,17 @@ import kotlinx.serialization.Serializable
     val machinery: MachineryBody? = null,
     val market: MarketBody? = null,
     val service: ServiceBody? = null,
+    /** Land only: the plot outline as [lng, lat] pairs (GeoJSON order), open ring; the server closes it. */
+    val boundary: List<List<Double>>? = null,
 )
 
 // ---- Responses ----
 
-@Serializable data class CreatedListing(val id: String, val status: String = "pending")
+/** Listings are published at once (MODERATION_MODE=post): status is "active". */
+@Serializable data class CreatedListing(val id: String, val status: String = "active")
+
+/** 400 invalid_boundary from POST /listings; [reason] is too_few_points, outside_azerbaijan, self_intersecting, … */
+class BoundaryRejected(val reason: String) : Exception("invalid_boundary $reason")
 
 @Serializable private data class ListingTypeDto(
     val id: Int,
@@ -133,12 +146,22 @@ class PostApi(private val http: KendliHttp) {
         }.body<ReverseDto>().district?.toDistrict()
     }
 
-    /** POST /listings — the new listing waits for moderation ("pending"). */
-    suspend fun create(body: CreateListingBody): CreatedListing = io {
-        http.client.post("listings") {
-            contentType(ContentType.Application.Json)
-            setBody(body)
-        }.body()
+    /**
+     * POST /listings — the listing goes live at once. A rejected plot outline comes back as [BoundaryRejected]
+     * (its `reason` is not part of [ApiException], so the error body is read here).
+     */
+    suspend fun create(body: CreateListingBody): CreatedListing = withContext(Dispatchers.IO) {
+        try {
+            http.client.post("listings") {
+                contentType(ContentType.Application.Json)
+                setBody(body)
+            }.body<CreatedListing>()
+        } catch (e: ResponseException) {
+            val json = runCatching { KendliJson.parseToJsonElement(e.response.bodyAsText()).jsonObject }.getOrNull()
+            val code = json?.get("code")?.jsonPrimitive?.contentOrNull
+            if (code == "invalid_boundary") throw BoundaryRejected(json?.get("reason")?.jsonPrimitive?.contentOrNull.orEmpty())
+            throw ApiException(e.response.status.value, code ?: "unknown")
+        }
     }
 
     /** POST /media/listings/:id/photos — multipart field "photos"; one JPEG per call so progress can be shown. */

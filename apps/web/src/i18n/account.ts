@@ -111,7 +111,6 @@ export const account = {
 
     // Edit
     editTitle: "Elanı redaktə et",
-    reviewWarning: "Başlığı və ya təsviri dəyişsəniz, elan yenidən yoxlamaya gedəcək. Yoxlanana qədər saytda görünməyəcək.",
     soldLocked: "Satılmış elanın başlığını və təsvirini dəyişmək olmaz.",
     archivedLocked: "Arxivdəki elanı dəyişmək olmaz.",
     fieldTitle: "Başlıq",
@@ -141,7 +140,7 @@ export const account = {
     // Promote
     promoteTitle: "Elanı irəli çək",
     promoteLead: "Elanınızı daha çox adam görsün.",
-    promoteNotActive: "Yalnız aktiv elanı irəli çəkmək olar. Elan yoxlamadan keçəndən sonra yenidən yoxlayın.",
+    promoteNotActive: "Yalnız saytda görünən (aktiv) elanı irəli çəkmək olar.",
     promo_bump: "İrəli çək",
     promo_bump_desc: "Elan bir dəfə siyahının ən başına qalxır.",
     promo_vip7: "VIP — 7 gün",
@@ -340,7 +339,6 @@ export const account = {
     openListing: "Открыть объявление",
 
     editTitle: "Изменить объявление",
-    reviewWarning: "Если изменить заголовок или описание, объявление снова отправится на проверку и до её окончания не будет видно на сайте.",
     soldLocked: "У проданного объявления нельзя менять заголовок и описание.",
     archivedLocked: "Объявление в архиве изменить нельзя.",
     fieldTitle: "Заголовок",
@@ -369,7 +367,7 @@ export const account = {
 
     promoteTitle: "Поднять объявление",
     promoteLead: "Пусть ваше объявление увидит больше людей.",
-    promoteNotActive: "Поднять можно только активное объявление. Попробуйте после проверки.",
+    promoteNotActive: "Поднять можно только объявление, которое видно на сайте (активное).",
     promo_bump: "Поднять",
     promo_bump_desc: "Объявление один раз поднимется в начало списка.",
     promo_vip7: "VIP — 7 дней",

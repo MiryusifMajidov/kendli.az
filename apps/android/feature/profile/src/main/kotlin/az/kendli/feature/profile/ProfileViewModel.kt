@@ -48,6 +48,8 @@ data class ProfileUiState(
     val savingName: Boolean = false,
     val uploadingAvatar: Boolean = false,
     val notice: ProfileNotice? = null,
+    /** Pull to refresh is running. */
+    val refreshing: Boolean = false,
 ) {
     val isVerified: Boolean get() = (me?.verifiedLevel ?: 0) >= 2
 }
@@ -75,16 +77,40 @@ class ProfileViewModel(
 
     fun retry() = load()
 
-    /** Called when the screen comes back (e.g. after editing or promoting): reloads quietly. */
+    /**
+     * Called each time the screen comes back (after posting, editing, promoting, marking sold, or the app
+     * returning to the foreground): reloads stats and my listings quietly, keeping the old ones on screen.
+     */
     fun refreshQuietly() {
         val s = _state.value
         if (s.signedIn != true || s.loading || s.me == null) return
-        viewModelScope.launch {
-            runCatching { api.me() }.onSuccess { me -> _state.update { it.copy(me = me) } }
-            runCatching { api.verification() }.onSuccess { v -> _state.update { it.copy(verification = v) } }
-            loadListings(reset = true, quiet = true)
-            loadTotals()
+        viewModelScope.launch { reloadKeepingScreen() }
+    }
+
+    /** Pull to refresh: the same reload, with the green indicator until my listings are back. */
+    fun refresh() {
+        val s = _state.value
+        if (s.signedIn != true || s.loading || s.refreshing) return
+        if (s.me == null) {
+            load()
+            return
         }
+        _state.update { it.copy(refreshing = true) }
+        viewModelScope.launch {
+            try {
+                reloadKeepingScreen()
+            } finally {
+                _state.update { it.copy(refreshing = false) }
+            }
+        }
+    }
+
+    private suspend fun reloadKeepingScreen() {
+        runCatching { api.me() }.onSuccess { me -> _state.update { it.copy(me = me) } }
+        runCatching { api.verification() }.onSuccess { v -> _state.update { it.copy(verification = v) } }
+        loadListings(reset = true, quiet = true)
+        loadTotals()
+        listJob?.join()
     }
 
     private fun load() {

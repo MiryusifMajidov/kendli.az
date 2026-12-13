@@ -75,7 +75,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -188,6 +187,10 @@ private fun BrowseScreen(state: BrowseUiState, vm: BrowseViewModel, nav: NavCont
 
     val showScrollTop by remember { derivedStateOf { gridState.firstVisibleItemIndex >= headerCount + 6 } }
 
+    // Fresh after a while away, after posting, and when another screen changed a listing.
+    RefreshWhenStale(state.loadedAt, vm::refreshQuietly)
+    RefreshRequests(nav, onRequest = vm::refreshQuietly)
+
     Box(Modifier.fillMaxSize().background(KendliColors.Ground)) {
         Column(Modifier.fillMaxSize()) {
             KendliTopBar(title = stringResource(titleFor(state.tab))) {
@@ -226,7 +229,7 @@ private fun BrowseScreen(state: BrowseUiState, vm: BrowseViewModel, nav: NavCont
                 )
             }
 
-            PullToRefreshBox(
+            KendliPullToRefresh(
                 isRefreshing = state.status == LoadStatus.Refreshing,
                 onRefresh = vm::refresh,
                 modifier = Modifier.weight(1f).fillMaxWidth(),

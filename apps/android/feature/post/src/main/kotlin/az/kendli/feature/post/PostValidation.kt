@@ -255,6 +255,8 @@ object PostValidation {
                 )
             } else null,
             service = if (category == PostCategory.Service) ServiceBody(ownEquipment = draft.ownEquipment) else null,
+            // Without a pin the server puts the listing at the plot's centroid.
+            boundary = draft.sendableBoundary?.let(PlotGeometry::toLngLat),
         )
     }
 }

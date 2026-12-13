@@ -1,5 +1,6 @@
 import { derivePrice, UNITS } from "@kendli/shared";
 import type { PostStrings } from "@/i18n/post";
+import { approxAreaSqM, checkOutline, cleanOutline, sotFromSqM, type BoundaryReason } from "@/components/map/geometry";
 
 export type Category = "land" | "machinery" | "market" | "service";
 export type Lang = "az" | "ru";
@@ -118,6 +119,8 @@ export interface Draft {
   districtId: number | null;
   village: string;
   location: LatLng | null;
+  /** Land only: plot corners drawn on the map, in order (open ring). Empty when not drawn. */
+  boundary: LatLng[];
 }
 
 export const EMPTY_DRAFT: Draft = {
@@ -158,6 +161,7 @@ export const EMPTY_DRAFT: Draft = {
   districtId: null,
   village: "",
   location: null,
+  boundary: [],
 };
 
 export const MAX_PHOTOS = 10;
@@ -294,6 +298,10 @@ export function validateStep(step: number, d: Draft, s: PostStrings, types: List
     if (!d.districtId) e.districtId = s.errDistrict;
     if (d.village.trim().length > 80) e.village = s.errVillage;
     if (d.location && !inAz(d.location)) e.location = s.locationOutside;
+    if (d.category === "land" && d.boundary.length > 0) {
+      const reason = checkOutline(d.boundary);
+      if (reason) e.boundary = boundaryText(reason, s);
+    }
   }
   return e;
 }
@@ -369,4 +377,29 @@ export function unitPriceLabel(unit: string, s: PostStrings): string {
 
 export function typeName(t: ListingType, lang: Lang): string {
   return lang === "ru" ? t.nameRu : t.nameAz;
+}
+
+/** Friendly text for an invalid_boundary reason (client check or API answer). */
+export function boundaryText(reason: string | undefined, s: PostStrings): string {
+  const key = `boundary_${reason as BoundaryReason}` as keyof PostStrings;
+  return (s[key] as string | undefined) ?? s.boundary_unknown;
+}
+
+/** Drawn plot area in sot, or null until there are 3 usable corners. */
+export function drawnSot(points: LatLng[]): number | null {
+  const pts = cleanOutline(points);
+  return pts.length >= 3 ? sotFromSqM(approxAreaSqM(pts)) : null;
+}
+
+/** The area the seller typed in step 3, in sot (1 ha = 100 sot); null if not a valid number. */
+export function typedSot(d: Draft): number | null {
+  const q = parseNum(d.area);
+  if (!(q > 0)) return null;
+  return d.landUnit === "ha" ? q * 100 : q;
+}
+
+/** True when the drawn and typed areas differ by more than 25% (of the typed area). */
+export function areaMismatch(drawn: number | null, typed: number | null): boolean {
+  if (drawn == null || typed == null || drawn <= 0) return false;
+  return Math.abs(drawn - typed) / typed > 0.25;
 }

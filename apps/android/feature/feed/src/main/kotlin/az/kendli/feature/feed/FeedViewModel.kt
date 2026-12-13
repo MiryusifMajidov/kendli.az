@@ -66,6 +66,12 @@ data class FeedUiState(
     val calling: String? = null,
     val comments: CommentsUi? = null,
     val signedIn: Boolean = false,
+    /** Pull to refresh is running (the old cards stay on screen meanwhile). */
+    val refreshing: Boolean = false,
+    /** When the first page was last loaded (epoch millis; 0 = never), for the 2-minute rule. */
+    val loadedAt: Long = 0L,
+    /** Goes up when a refresh starts the feed again from the first card. */
+    val generation: Int = 0,
 )
 
 /** One-off things the screen does: open a screen or an app, or show a short message. */
@@ -89,6 +95,7 @@ class FeedViewModel(
     val effects: Flow<FeedEffect> = _effects.receiveAsFlow()
 
     private var pageJob: Job? = null
+    private var refreshJob: Job? = null
     private var commentsJob: Job? = null
     private val detailsInFlight = mutableSetOf<String>()
     private val reactionLock = Mutex()
@@ -125,10 +132,11 @@ class FeedViewModel(
     fun loadMore() = loadPage(reset = false)
 
     private fun loadPage(reset: Boolean) {
-        if (!reset && (pageJob?.isActive == true || !_state.value.hasMore)) return
+        if (!reset && (pageJob?.isActive == true || refreshJob?.isActive == true || !_state.value.hasMore)) return
         pageJob?.cancel()
+        if (reset) refreshJob?.cancel()
         _state.update {
-            if (reset) it.copy(status = LoadStatus.Loading, error = null, loadMoreFailed = false, loadingMore = false)
+            if (reset) it.copy(status = LoadStatus.Loading, error = null, loadMoreFailed = false, loadingMore = false, refreshing = false)
             else it.copy(loadingMore = true, loadMoreFailed = false)
         }
         val category = _state.value.category
@@ -144,6 +152,7 @@ class FeedViewModel(
                             hasMore = result.hasMore && next < MAX_SEARCH_PAGE,
                             status = LoadStatus.Ready,
                             loadingMore = false,
+                            loadedAt = if (reset) System.currentTimeMillis() else s.loadedAt,
                         )
                     }
                     // A page of only repeats adds nothing new; keep going so the user is not stuck at the end.
@@ -157,6 +166,79 @@ class FeedViewModel(
                     _state.update { s ->
                         if (reset) s.copy(status = LoadStatus.Error, error = messageOf(e))
                         else s.copy(loadingMore = false, loadMoreFailed = true)
+                    }
+                }
+        }
+    }
+
+    /** Pull to refresh, or back from posting: page 1 again, starting over from the first card. */
+    fun refresh() = reloadFirstPage(quiet = false)
+
+    /**
+     * In the background when the feed is older than 2 minutes. The cards are replaced only while the
+     * user is still on the first one; further down only the counters of the visible cards are updated.
+     */
+    fun refreshQuietly() {
+        if (_state.value.status != LoadStatus.Ready) return
+        if (currentIndex == 0) reloadFirstPage(quiet = true) else refreshVisible()
+    }
+
+    /** Likes, saves and comment counts of the card on screen and the next one, fetched again. */
+    fun refreshVisible() {
+        val items = _state.value.items
+        listOfNotNull(items.getOrNull(currentIndex), items.getOrNull(currentIndex + 1)).forEach { item ->
+            viewModelScope.launch {
+                attempt { api.engagement(item.id) }.onSuccess { e ->
+                    _state.update { it.copy(reactions = it.reactions + (item.id to e.toReactions())) }
+                }
+            }
+        }
+    }
+
+    private fun reloadFirstPage(quiet: Boolean) {
+        if (refreshJob?.isActive == true || _state.value.status == LoadStatus.Loading) return
+        pageJob?.cancel()
+        _state.update { it.copy(refreshing = !quiet, loadingMore = false) }
+        val category = _state.value.category
+        refreshJob = viewModelScope.launch {
+            attempt { api.page(category, 1) }
+                .onSuccess { result ->
+                    if (quiet && currentIndex != 0) {
+                        // The user moved on while this was loading: leave the cards where they are.
+                        _state.update { it.copy(loadedAt = System.currentTimeMillis()) }
+                        refreshVisible()
+                        return@onSuccess
+                    }
+                    currentIndex = 0
+                    _state.update { s ->
+                        s.copy(
+                            items = appendUnique(emptyList(), result.items),
+                            page = 1,
+                            hasMore = result.hasMore && 1 < MAX_SEARCH_PAGE,
+                            status = LoadStatus.Ready,
+                            error = null,
+                            loadingMore = false,
+                            loadMoreFailed = false,
+                            refreshing = false,
+                            // Quietly: the old counters stay until the fresh ones below arrive (no flicker).
+                            reactions = if (quiet) s.reactions else emptyMap(),
+                            details = if (quiet) s.details else emptyMap(),
+                            loadedAt = System.currentTimeMillis(),
+                            generation = if (quiet) s.generation else s.generation + 1,
+                        )
+                    }
+                    val items = _state.value.items
+                    listOfNotNull(items.getOrNull(0), items.getOrNull(1)).forEach { loadDetails(it.id) }
+                    if (quiet) refreshVisible()
+                }
+                .onFailure { e ->
+                    _state.update { it.copy(refreshing = false) }
+                    if (!quiet) {
+                        if (_state.value.items.isEmpty()) {
+                            _state.update { it.copy(status = LoadStatus.Error, error = messageOf(e)) }
+                        } else {
+                            fail(e)
+                        }
                     }
                 }
         }

@@ -70,6 +70,14 @@ data class PostUiState(
     val mapVersion: Int = 0,
     /** True right after a district was picked by hand: the map shows that district, not the old pin. */
     val mapOnDistrict: Boolean = false,
+    /** Where the phone is, found only to centre the map (the pin stays where it was). */
+    val gpsFocus: LatLng? = null,
+    /** A quiet GPS lookup for an empty map is running (no spinner on screen). */
+    val gpsLookup: Boolean = false,
+    /** The plot outline cannot be sent (found before sending, or the server's 400 invalid_boundary). */
+    val boundaryError: PostError? = null,
+    /** The seller tapped once more after the 200th corner. */
+    val plotFull: Boolean = false,
     val submit: SubmitState = SubmitState.Idle,
     val currentYear: Int = Calendar.getInstance().get(Calendar.YEAR),
 ) {
@@ -331,7 +339,7 @@ class PostViewModel(
         draft { it.copy(district = district, village = if (changed) "" else it.village) }
         _state.update {
             if (centerMap && district.center != null) {
-                it.copy(villageSuggestions = emptyList(), mapOnDistrict = true, mapVersion = it.mapVersion + 1)
+                it.copy(villageSuggestions = emptyList(), mapOnDistrict = true, mapVersion = it.mapVersion + 1, gpsFocus = null)
             } else {
                 it.copy(villageSuggestions = emptyList())
             }
@@ -368,7 +376,7 @@ class PostViewModel(
             return
         }
         draft { it.copy(point = point) }
-        _state.update { it.copy(locationProblem = null, mapOnDistrict = false) }
+        _state.update { it.copy(locationProblem = null, mapOnDistrict = false, gpsFocus = null) }
     }
 
     fun hasLocationPermission(): Boolean = location.hasPermission()
@@ -385,7 +393,7 @@ class PostViewModel(
                 !PostValidation.insideAzerbaijan(here.lat, here.lng) -> _state.update { it.copy(locating = false, locationProblem = LocationProblem.OutsideCountry) }
                 else -> {
                     draft { it.copy(point = here) }
-                    _state.update { it.copy(mapVersion = it.mapVersion + 1, mapOnDistrict = false) }
+                    _state.update { it.copy(mapVersion = it.mapVersion + 1, mapOnDistrict = false, gpsFocus = null) }
                     val district = runCatching { api.reverse(here.lat, here.lng, _state.value.lang) }.getOrElse { e -> if (e is CancellationException) throw e else null }
                     _state.update { it.copy(locating = false) }
                     if (district != null) selectDistrict(district, centerMap = false)
@@ -396,6 +404,67 @@ class PostViewModel(
 
     fun dismissLocationProblem() = _state.update { it.copy(locationProblem = null) }
 
+    /**
+     * Centres the map on the phone's position without moving the pin (used while drawing the plot).
+     * [quiet]: a map opened with nothing to show (no plot, pin or district) looks for the phone by itself:
+     * no spinner, no error, and nothing happens if the seller set a place in the meantime.
+     */
+    fun centerOnMe(quiet: Boolean = false) {
+        if (_state.value.locating || (quiet && _state.value.gpsLookup)) return
+        if (quiet && (!location.hasPermission() || !location.isEnabled())) return
+        if (!location.isEnabled()) { _state.update { it.copy(locationProblem = LocationProblem.Disabled) }; return }
+        _state.update { if (quiet) it.copy(gpsLookup = true) else it.copy(locating = true, locationProblem = null) }
+        viewModelScope.launch {
+            val here = runCatching { location.current() }.getOrElse { e -> if (e is CancellationException) throw e else null }
+            _state.update {
+                when {
+                    quiet -> if (here != null && !it.draft.hasPlace && PostValidation.insideAzerbaijan(here.lat, here.lng)) {
+                        it.copy(gpsLookup = false, gpsFocus = here)
+                    } else it.copy(gpsLookup = false)
+                    here == null -> it.copy(locating = false, locationProblem = LocationProblem.NotFound)
+                    !PostValidation.insideAzerbaijan(here.lat, here.lng) -> it.copy(locating = false, locationProblem = LocationProblem.OutsideCountry)
+                    else -> it.copy(locating = false, gpsFocus = here, mapOnDistrict = false)
+                }
+            }
+        }
+    }
+
+    /**
+     * The full-screen map was closed: the small map jumps to what was set there. The phone's position stays
+     * the focus only while nothing else (plot, pin, district) is set.
+     */
+    fun mapEdited() = _state.update {
+        it.copy(mapVersion = it.mapVersion + 1, mapOnDistrict = false, gpsFocus = if (it.draft.hasPlace) null else it.gpsFocus)
+    }
+
+    // ---- Step 4: land plot outline ----
+
+    /** One more corner of the plot. Repeated taps on the same spot are ignored; at most 200 corners. */
+    fun addCorner(point: LatLng) {
+        if (!PlotGeometry.inside(point)) {
+            _state.update { it.copy(locationProblem = LocationProblem.OutsideCountry) }
+            return
+        }
+        val corners = _state.value.draft.boundary
+        if (corners.lastOrNull() == point) return
+        if (corners.size >= PlotGeometry.MAX_POINTS) {
+            _state.update { it.copy(plotFull = true) }
+            return
+        }
+        draft { it.copy(boundary = it.boundary + point) }
+        _state.update { it.copy(locationProblem = null, boundaryError = null, mapOnDistrict = false, gpsFocus = null) }
+    }
+
+    fun undoCorner() {
+        draft { it.copy(boundary = it.boundary.dropLast(1)) }
+        _state.update { it.copy(boundaryError = null, plotFull = false) }
+    }
+
+    fun clearCorners() {
+        draft { it.copy(boundary = emptyList()) }
+        _state.update { it.copy(boundaryError = null, plotFull = false) }
+    }
+
     // ---- Submit ----
 
     /** Creates the listing, then uploads the photos one by one. After a failure it resumes where it stopped. */
@@ -403,6 +472,12 @@ class PostViewModel(
         val s = _state.value
         if (s.busy || s.submit is SubmitState.Done) return
         val existingId = (s.submit as? SubmitState.Failed)?.listingId
+        // A started but unusable plot outline is fixed on the map first instead of being dropped silently.
+        val plotProblem = s.draft.boundaryProblem
+        if (existingId == null && plotProblem != null) {
+            backToPlot(plotProblem.toPostError())
+            return
+        }
         viewModelScope.launch {
             val id = existingId ?: run {
                 val body = PostValidation.buildRequest(s.draft, s.typesForForm, s.currentYear)
@@ -413,7 +488,9 @@ class PostViewModel(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    _state.update { it.copy(submit = SubmitState.Failed(postErrorOf(e), null)) }
+                    val error = postErrorOf(e)
+                    if (error.isBoundary) backToPlot(error)
+                    else _state.update { it.copy(submit = SubmitState.Failed(error, null)) }
                     return@launch
                 }
             }
@@ -421,6 +498,11 @@ class PostViewModel(
             listingId = id
             uploadFrom(id)
         }
+    }
+
+    /** Step 4 with the plot error shown next to the map (no dialog: "retry" would fail the same way). */
+    private fun backToPlot(error: PostError) = _state.update {
+        it.copy(step = 4, submit = SubmitState.Idle, boundaryError = error, mapVersion = it.mapVersion + 1, mapOnDistrict = false)
     }
 
     private suspend fun uploadFrom(id: String) {

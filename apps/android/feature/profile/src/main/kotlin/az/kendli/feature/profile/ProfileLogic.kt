@@ -105,13 +105,6 @@ fun initialForm(l: FullListing): EditForm = EditForm(
     dealType = l.dealType,
 )
 
-/** True when the edit changes text that moderators review, so a live listing goes back to "Yoxlanılır". */
-fun editNeedsReview(original: FullListing, form: EditForm): Boolean {
-    val status = ListingStatus.of(original.status)
-    if (status != ListingStatus.Active && status != ListingStatus.Rejected) return false
-    return form.title.trim() != original.title || form.description.trim() != original.description
-}
-
 sealed interface EditPlan {
     data object NothingChanged : EditPlan
     data class Invalid(val title: TitleIssue?, val descriptionTooLong: Boolean, val priceInvalid: Boolean) : EditPlan

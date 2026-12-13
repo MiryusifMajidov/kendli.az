@@ -7,6 +7,7 @@ import { serverApi, ServerApiError } from "@/lib/server/api";
 import { getSession } from "@/lib/server/session";
 import { ListingCard } from "@/components/ListingCard";
 import { Map } from "@/components/map";
+import { centroidOf, fromLngLat, plotAreaText } from "@/components/map/geometry";
 import { Badge, VerifiedMark } from "@/components/ui/Badge";
 import { fmt } from "@/i18n/listing";
 import { listingStrings } from "@/components/listing/strings";
@@ -84,6 +85,10 @@ async function Detail({ params }: { params: Params }) {
   const categoryLabel = { land: s.land, machinery: s.machinery, market: s.market, service: s.service }[l.category];
   const statusLabel = { pending: s.statusPending, rejected: s.statusRejected, sold: s.statusSold, archived: s.statusArchived, active: null }[l.status];
   const nf = (n: number) => countText(n, lang);
+  // Land plots the seller outlined on the map: [lng, lat] open ring plus its true area from PostGIS.
+  const plot = l.category === "land" ? fromLngLat(data.details?.boundary) : null;
+  const plotSot = typeof data.details?.boundaryAreaSot === "number" ? data.details.boundaryAreaSot : null;
+  const mapCenter = data.location ?? (plot ? centroidOf(plot) : null);
 
   const chips = (
     <>
@@ -191,12 +196,26 @@ async function Detail({ params }: { params: Params }) {
             <h2 id="desc-title" className="mb-4 text-2xl font-extrabold tracking-tight">{s.description}</h2>
             <TranslatableText listingId={l.id} text={l.description} target={translateTarget} emptyText={s.noDescription} s={s} />
           </section>
-          {data.location && (
+          {mapCenter && (
             <section aria-labelledby="map-title" className="rounded-3xl border border-line bg-white p-5 sm:p-6">
               <h2 id="map-title" className="mb-4 text-2xl font-extrabold tracking-tight">{s.location}</h2>
               {place && <p className="mb-3 text-ink-2">{place}</p>}
+              {plot && plotSot != null && plotSot > 0 && (
+                <p className="mb-3 inline-flex items-center gap-2 rounded-2xl bg-field-soft px-4 py-2 text-base font-bold text-field-dark">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true"><path d="M4 7l7-4 9 5-3 12-11-2z" /></svg>
+                  {fmt(s.plotDrawnArea, { area: plotAreaText(plotSot, lang, { sot: s.unit_sot, ha: s.unit_ha }) })}
+                </p>
+              )}
               <div className="h-72 sm:h-96">
-                <Map center={data.location} zoom={13} markers={[{ id: l.id, lat: data.location.lat, lng: data.location.lng }]} ariaLabel={s.mapLabel} className="size-full" />
+                <Map
+                  center={mapCenter}
+                  zoom={plot ? 16 : 13}
+                  markers={data.location ? [{ id: l.id, lat: data.location.lat, lng: data.location.lng }] : []}
+                  polygon={plot}
+                  fitPolygon
+                  ariaLabel={plot ? s.plotMapLabel : s.mapLabel}
+                  className="size-full"
+                />
               </div>
             </section>
           )}

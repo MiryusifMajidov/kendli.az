@@ -196,7 +196,9 @@ private fun SignedInProfile(nav: NavController, state: ProfileUiState, vm: Profi
         if (state.error != null) {
             Column(Modifier.fillMaxSize().background(KendliColors.Ground)) {
                 KendliTopBar(title = stringResource(R.string.profile_title))
-                ErrorState(onRetry = vm::retry)
+                KendliPullToRefresh(isRefreshing = false, onRefresh = vm::retry, modifier = Modifier.fillMaxSize()) {
+                    PullableColumn { ErrorState(onRetry = vm::retry) }
+                }
             }
         } else {
             LoadingState()
@@ -225,94 +227,97 @@ private fun SignedInProfile(nav: NavController, state: ProfileUiState, vm: Profi
     }
 
     Box(Modifier.fillMaxSize().background(KendliColors.Ground)) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item {
-                KendliTopBar(title = stringResource(R.string.profile_title)) {
-                    InboxButton(nav)
-                    IconButton(onClick = { nav.navigate(SettingsRoute) }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.profile_menu_settings))
-                    }
-                }
-            }
-            item {
-                ProfileHeader(
-                    me = me,
-                    uploadingAvatar = state.uploadingAvatar,
-                    onChangeAvatar = { pickAvatar.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    onEditName = { editingName = true },
-                )
-            }
-            item {
-                Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    if (state.isVerified) VerifiedCard() else VerifyCard(state.verification) { nav.navigate(VerifyRoute) }
-                }
-            }
-            item { StatsGrid(state.totals) }
-            item {
-                PrimaryButton(
-                    stringResource(R.string.profile_post_listing),
-                    onClick = { nav.navigate(PostRoute) },
-                    icon = Icons.Outlined.Add,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                )
-            }
-            item {
-                Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-                    SectionTitle(stringResource(R.string.profile_my_listings), Modifier.padding(horizontal = 16.dp).semantics { heading() })
-                    ChipRow(
-                        options = ListingStatus.Chips.map { it to statusLabel(it) },
-                        selected = state.filter,
-                        onSelect = vm::selectFilter,
-                    )
-                }
-            }
-            when {
-                state.listingsLoading -> item {
-                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = KendliColors.Field) }
-                }
-                state.listingsError != null -> item {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                        Text(stringResource(state.listingsError.messageRes()), style = MaterialTheme.typography.bodyLarge, color = KendliColors.Danger)
-                        Spacer(Modifier.height(8.dp))
-                        SecondaryButton(stringResource(R.string.profile_retry), onClick = vm::retryListings)
-                    }
-                }
-                state.listings.isEmpty() -> item { EmptyListings(state.filter) { nav.navigate(PostRoute) } }
-                else -> {
-                    items(state.listings, key = { it.id }) { item ->
-                        MyListingRow(
-                            item = item,
-                            calls = state.callsById[item.id],
-                            busy = state.busyListingId == item.id,
-                            onOpen = { nav.navigate(ListingRoute(item.id)) },
-                            onStats = { nav.navigate(MyListingStatsRoute(item.id)) },
-                            onEdit = { nav.navigate(EditListingRoute(item.id)) },
-                            onPromote = { nav.navigate(PromoteRoute(item.id)) },
-                            onSold = { confirmSold = item.id },
-                            onDelete = { confirmDelete = item.id },
-                        )
-                    }
-                    if (state.nextCursor != null) item {
-                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                            if (state.loadingMore) CircularProgressIndicator(color = KendliColors.Field)
-                            else SecondaryButton(stringResource(R.string.profile_load_more), onClick = vm::loadMore, modifier = Modifier.fillMaxWidth())
+        // Pull down to reload the stats and my listings.
+        KendliPullToRefresh(isRefreshing = state.refreshing, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+                item {
+                    KendliTopBar(title = stringResource(R.string.profile_title)) {
+                        InboxButton(nav)
+                        IconButton(onClick = { nav.navigate(SettingsRoute) }, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.profile_menu_settings))
                         }
                     }
                 }
-            }
-            item {
-                ProfileCard(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
-                    MenuRow(Icons.Outlined.BookmarkBorder, stringResource(R.string.profile_menu_saved), { nav.navigate(SavedListingsRoute(SavedKind.SAVES)) })
-                    HorizontalDivider(color = KendliColors.Line)
-                    MenuRow(Icons.Outlined.FavoriteBorder, stringResource(R.string.profile_menu_liked), { nav.navigate(SavedListingsRoute(SavedKind.LIKES)) })
-                    HorizontalDivider(color = KendliColors.Line)
-                    MenuRow(Icons.Outlined.Forum, stringResource(R.string.profile_menu_inbox), { nav.navigate(InboxRoute()) })
-                    HorizontalDivider(color = KendliColors.Line)
-                    MenuRow(Icons.Outlined.Settings, stringResource(R.string.profile_menu_settings), { nav.navigate(SettingsRoute) })
-                    HorizontalDivider(color = KendliColors.Line)
-                    MenuRow(Icons.AutoMirrored.Outlined.HelpOutline, stringResource(R.string.profile_menu_help), { runCatching { uriHandler.openUri(HELP_URL) } })
-                    HorizontalDivider(color = KendliColors.Line)
-                    MenuRow(Icons.AutoMirrored.Outlined.Logout, stringResource(R.string.profile_sign_out), { confirmSignOut = true }, tint = KendliColors.Danger)
+                item {
+                    ProfileHeader(
+                        me = me,
+                        uploadingAvatar = state.uploadingAvatar,
+                        onChangeAvatar = { pickAvatar.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        onEditName = { editingName = true },
+                    )
+                }
+                item {
+                    Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        if (state.isVerified) VerifiedCard() else VerifyCard(state.verification) { nav.navigate(VerifyRoute) }
+                    }
+                }
+                item { StatsGrid(state.totals) }
+                item {
+                    PrimaryButton(
+                        stringResource(R.string.profile_post_listing),
+                        onClick = { nav.navigate(PostRoute) },
+                        icon = Icons.Outlined.Add,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    )
+                }
+                item {
+                    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                        SectionTitle(stringResource(R.string.profile_my_listings), Modifier.padding(horizontal = 16.dp).semantics { heading() })
+                        ChipRow(
+                            options = ListingStatus.Chips.map { it to statusLabel(it) },
+                            selected = state.filter,
+                            onSelect = vm::selectFilter,
+                        )
+                    }
+                }
+                when {
+                    state.listingsLoading -> item {
+                        Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = KendliColors.Field) }
+                    }
+                    state.listingsError != null -> item {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                            Text(stringResource(state.listingsError.messageRes()), style = MaterialTheme.typography.bodyLarge, color = KendliColors.Danger)
+                            Spacer(Modifier.height(8.dp))
+                            SecondaryButton(stringResource(R.string.profile_retry), onClick = vm::retryListings)
+                        }
+                    }
+                    state.listings.isEmpty() -> item { EmptyListings(state.filter) { nav.navigate(PostRoute) } }
+                    else -> {
+                        items(state.listings, key = { it.id }) { item ->
+                            MyListingRow(
+                                item = item,
+                                calls = state.callsById[item.id],
+                                busy = state.busyListingId == item.id,
+                                onOpen = { nav.navigate(ListingRoute(item.id)) },
+                                onStats = { nav.navigate(MyListingStatsRoute(item.id)) },
+                                onEdit = { nav.navigate(EditListingRoute(item.id)) },
+                                onPromote = { nav.navigate(PromoteRoute(item.id)) },
+                                onSold = { confirmSold = item.id },
+                                onDelete = { confirmDelete = item.id },
+                            )
+                        }
+                        if (state.nextCursor != null) item {
+                            Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                                if (state.loadingMore) CircularProgressIndicator(color = KendliColors.Field)
+                                else SecondaryButton(stringResource(R.string.profile_load_more), onClick = vm::loadMore, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                }
+                item {
+                    ProfileCard(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
+                        MenuRow(Icons.Outlined.BookmarkBorder, stringResource(R.string.profile_menu_saved), { nav.navigate(SavedListingsRoute(SavedKind.SAVES)) })
+                        HorizontalDivider(color = KendliColors.Line)
+                        MenuRow(Icons.Outlined.FavoriteBorder, stringResource(R.string.profile_menu_liked), { nav.navigate(SavedListingsRoute(SavedKind.LIKES)) })
+                        HorizontalDivider(color = KendliColors.Line)
+                        MenuRow(Icons.Outlined.Forum, stringResource(R.string.profile_menu_inbox), { nav.navigate(InboxRoute()) })
+                        HorizontalDivider(color = KendliColors.Line)
+                        MenuRow(Icons.Outlined.Settings, stringResource(R.string.profile_menu_settings), { nav.navigate(SettingsRoute) })
+                        HorizontalDivider(color = KendliColors.Line)
+                        MenuRow(Icons.AutoMirrored.Outlined.HelpOutline, stringResource(R.string.profile_menu_help), { runCatching { uriHandler.openUri(HELP_URL) } })
+                        HorizontalDivider(color = KendliColors.Line)
+                        MenuRow(Icons.AutoMirrored.Outlined.Logout, stringResource(R.string.profile_sign_out), { confirmSignOut = true }, tint = KendliColors.Danger)
+                    }
                 }
             }
         }

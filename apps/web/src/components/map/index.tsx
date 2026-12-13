@@ -7,4 +7,4 @@ export const Map = dynamic(() => import("./MapView"), {
   ssr: false,
   loading: () => <div className="size-full animate-pulse rounded-[var(--radius-card)] bg-line" />,
 });
-export type { MapMarker } from "./MapView";
+export type { LatLng, MapMarker } from "./MapView";

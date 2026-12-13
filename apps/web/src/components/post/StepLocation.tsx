@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Map } from "@/components/map";
+import { checkOutline, plotAreaText } from "@/components/map/geometry";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import type { PostStrings } from "@/i18n/post";
 import { api } from "@/lib/api";
 import { DISTRICT_ZOOM, districtCenter } from "./districtCenters";
-import { fmt, inAz, type District, type Draft, type Errors, type Lang, type LatLng } from "./model";
+import { areaMismatch, boundaryText, drawnSot, fmt, inAz, typedSot, type District, type Draft, type Errors, type Lang, type LatLng } from "./model";
 
 interface Props {
   d: Draft;
@@ -35,6 +36,55 @@ export function StepLocation({ d, set, s, errors, districts, lang }: Props) {
   });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seq = useRef(0);
+  const isLand = d.category === "land";
+  // Land sellers can outline the plot; everyone else only places a pin.
+  const [mode, setMode] = useState<"pin" | "draw">("pin");
+  const drawing = isLand && mode === "draw";
+  const [full, setFull] = useState(false);
+  // Coming back to this step with a plot already drawn: open the map on the plot, once.
+  const [fitOnOpen] = useState(() => isLand && d.boundary.length >= 3);
+  const expandBtn = useRef<HTMLButtonElement>(null);
+
+  // Full-screen map: Escape closes it, the page behind does not scroll, focus returns to the button.
+  useEffect(() => {
+    if (!full) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFull(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const btn = expandBtn.current;
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+      btn?.focus();
+    };
+  }, [full]);
+
+  const units = { sot: s.plotUnitSot, ha: s.plotUnitHa };
+  const drawn = isLand ? drawnSot(d.boundary) : null;
+  const typed = isLand ? typedSot(d) : null;
+  const mismatch = areaMismatch(drawn, typed);
+
+  function changeOutline(points: LatLng[]) {
+    if (points.length > d.boundary.length && !inAz(points[points.length - 1])) {
+      setStatus({ text: s.boundary_outside_azerbaijan, error: true });
+      return;
+    }
+    set({ boundary: points });
+    setStatus(null);
+  }
+
+  function finishOutline() {
+    const reason = checkOutline(d.boundary);
+    if (reason) {
+      setStatus({ text: boundaryText(reason, s), error: true });
+      return;
+    }
+    setMode("pin");
+    setStatus({ text: fmt(s.plotSaved, { area: plotAreaText(drawn ?? 0, lang, units) }) });
+  }
 
   function searchVillages(districtId: number | null, q: string) {
     if (timer.current) clearTimeout(timer.current);
@@ -182,12 +232,115 @@ export function StepLocation({ d, set, s, errors, districts, lang }: Props) {
             </Button>
           </div>
         </div>
-        <div className="h-[300px] sm:h-[380px]">
-          <Map key={mapView.key} center={mapView.center} zoom={mapView.zoom} picked={d.location} onPick={(p) => pick(p)} ariaLabel={s.mapLabel} className="size-full" />
+        {isLand && (
+          <div role="group" aria-label={s.mapModes} className="grid grid-cols-2 gap-2 sm:max-w-md">
+            {(["pin", "draw"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                onClick={() => {
+                  setMode(m);
+                  setStatus(m === "draw" ? { text: s.drawHint } : null);
+                }}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-[1.5px] border-line-strong bg-white px-3 text-[15px] font-bold text-ink hover:bg-ground aria-pressed:border-field aria-pressed:bg-field-soft aria-pressed:text-field-dark"
+              >
+                {m === "pin" ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true"><path d="M4 7l7-4 9 5-3 12-11-2z" /></svg>
+                )}
+                {m === "pin" ? s.modePin : s.modeDraw}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* The same element tree in both sizes, so the Leaflet map is kept (not rebuilt) when it goes full screen. */}
+        <div
+          role={full ? "dialog" : undefined}
+          aria-modal={full || undefined}
+          aria-label={full ? s.mapTitle : undefined}
+          className={full ? "fixed inset-0 z-50 flex flex-col gap-3 bg-ground p-3 sm:p-4" : "flex flex-col gap-3"}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className={full ? "text-lg font-extrabold" : "sr-only"}>{drawing ? s.modeDraw : s.mapTitle}</p>
+            <Button
+              ref={expandBtn}
+              type="button"
+              variant="secondary"
+              size="sm"
+              className={full ? "h-12" : "h-11"}
+              onClick={() => setFull((v) => !v)}
+              aria-pressed={full}
+            >
+              {full ? (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+              )}
+              {full ? s.shrinkMap : s.expandMap}
+            </Button>
+          </div>
+          <div className={full ? "min-h-0 flex-1" : "h-[420px] sm:h-[520px]"}>
+            <Map
+              key={mapView.key}
+              center={mapView.center}
+              zoom={mapView.zoom}
+              picked={d.location}
+              onPick={(p) => pick(p)}
+              mode={drawing ? "draw" : "pin"}
+              polygon={isLand ? d.boundary : null}
+              onPolygonChange={changeOutline}
+              fitPolygon={fitOnOpen && mapView.key === 0}
+              ariaLabel={drawing ? s.drawMapLabel : s.mapLabel}
+              className={`size-full ${drawing ? "cursor-crosshair!" : ""}`}
+            />
+          </div>
+          {drawing && (
+            <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-3">
+              <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[15px]">
+                <span className="font-semibold text-ink-2">{fmt(s.plotCorners, { n: d.boundary.length })}</span>
+                <span aria-live="polite" className="text-lg font-extrabold text-field-dark">
+                  {drawn != null ? fmt(s.plotArea, { area: plotAreaText(drawn, lang, units) }) : s.plotNeedMore}
+                </span>
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                <Button type="button" variant="secondary" size="sm" className="h-12" disabled={d.boundary.length === 0} onClick={() => changeOutline(d.boundary.slice(0, -1))}>
+                  {s.undoPoint}
+                </Button>
+                <Button type="button" variant="secondary" size="sm" className="h-12" disabled={d.boundary.length === 0} onClick={() => { set({ boundary: [] }); setStatus({ text: s.drawHint }); }}>
+                  {s.clearPlot}
+                </Button>
+                <Button type="button" size="sm" className="h-12" onClick={finishOutline}>
+                  {s.finishPlot}
+                </Button>
+              </div>
+              {full && status && (
+                <p className={`text-[15px] font-semibold ${status.error ? "text-danger" : "text-ink-2"}`}>{status.text}</p>
+              )}
+            </div>
+          )}
+          {full && !drawing && status && (
+            <p className={`text-[15px] font-semibold ${status.error ? "text-danger" : "text-field"}`}>{status.text}</p>
+          )}
         </div>
+
         <p aria-live="polite" className={`min-h-6 text-[15px] font-semibold ${status?.error || errors.location ? "text-danger" : "text-field"}`}>
           {errors.location ?? status?.text ?? ""}
         </p>
+        {isLand && !drawing && drawn != null && (
+          <p className="text-[15px] font-bold text-field-dark">{fmt(s.plotArea, { area: plotAreaText(drawn, lang, units) })}</p>
+        )}
+        {mismatch && drawn != null && typed != null && (
+          <p role="status" className="rounded-2xl bg-[#fff1d6] p-4 text-[15px] font-semibold text-[#7a4e00]">
+            {fmt(s.plotMismatch, { drawn: plotAreaText(drawn, lang, units), typed: plotAreaText(typed, lang, units) })}
+          </p>
+        )}
+        {errors.boundary && (
+          <p id="f-boundary" tabIndex={-1} role="alert" className="text-[15px] font-semibold text-danger outline-none">{errors.boundary}</p>
+        )}
+        {isLand && d.boundary.length === 0 && !drawing && <p className="text-[13px] text-muted">{s.plotNote}</p>}
       </section>
     </div>
   );

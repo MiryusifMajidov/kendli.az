@@ -19,6 +19,10 @@ data class StatsUiState(
     val actionError: ProfileError? = null,
     /** One-shot: the listing was just marked sold. */
     val soldNotice: Boolean = false,
+    /** Pull to refresh is running. */
+    val refreshing: Boolean = false,
+    /** When the numbers were last loaded (epoch millis; 0 = never), for the 2-minute rule. */
+    val loadedAt: Long = 0L,
 ) {
     val status: ListingStatus? get() = listing?.let { ListingStatus.of(it.status) }
 }
@@ -36,11 +40,35 @@ class StatsViewModel(private val listingId: String, private val api: ProfileApi)
             try {
                 val listing = async { runCatching { api.fullListing(listingId).listing }.getOrNull() }
                 val stats = api.listingStats(listingId)
-                _state.update { it.copy(loading = false, stats = stats, listing = listing.await()) }
+                _state.update { it.copy(loading = false, stats = stats, listing = listing.await(), loadedAt = System.currentTimeMillis()) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _state.update { it.copy(loading = false, error = profileErrorOf(e)) }
+            }
+        }
+    }
+
+    /** Pull to refresh ([quiet] = false) or a background reload: the old numbers stay until the new ones arrive. */
+    fun refresh(quiet: Boolean = false) {
+        val s = _state.value
+        if (s.loading || s.refreshing) return
+        if (s.stats == null) {
+            if (!quiet) load()
+            return
+        }
+        if (!quiet) _state.update { it.copy(refreshing = true) }
+        viewModelScope.launch {
+            try {
+                val listing = async { runCatching { api.fullListing(listingId).listing }.getOrNull() }
+                val stats = api.listingStats(listingId)
+                _state.update {
+                    it.copy(refreshing = false, stats = stats, listing = listing.await() ?: it.listing, loadedAt = System.currentTimeMillis())
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { if (quiet) it.copy(refreshing = false) else it.copy(refreshing = false, actionError = profileErrorOf(e)) }
             }
         }
     }

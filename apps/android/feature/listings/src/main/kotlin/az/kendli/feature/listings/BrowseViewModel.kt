@@ -52,6 +52,30 @@ class BrowseViewModel(
 
     fun refresh() = reload(refreshing = true)
 
+    /**
+     * Background refresh (the app came back after a while, or the user posted or changed a listing):
+     * the pages already shown are fetched again and swapped in without a spinner; failures are ignored.
+     */
+    fun refreshQuietly() {
+        val s = _state.value
+        if (s.status != LoadStatus.Ready || s.loadingMore || s.list.page > QUIET_MAX_PAGES) return
+        val filters = s.filters
+        val pages = s.list.page.coerceAtLeast(1)
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            var list = PagedList()
+            for (page in 1..pages) {
+                val result = attempt { search.search(filters.category, page, PAGE_SIZE, filters.searchParams()) }.getOrNull() ?: return@launch
+                list = list.append(result)
+                if (list.endReached) break
+            }
+            _state.update {
+                if (it.filters != filters || it.status != LoadStatus.Ready) it
+                else it.copy(list = list, loadedAt = System.currentTimeMillis(), loadMoreFailed = false)
+            }
+        }
+    }
+
     fun retry() {
         if (_state.value.districts.isEmpty()) loadDistricts()
         if (_state.value.types.isEmpty()) loadTypes(_state.value.filters.category)
@@ -177,7 +201,9 @@ class BrowseViewModel(
         }
         loadJob = viewModelScope.launch {
             attempt { search.search(filters.category, 1, PAGE_SIZE, filters.searchParams()) }
-                .onSuccess { page -> _state.update { it.copy(list = PagedList().append(page), status = LoadStatus.Ready) } }
+                .onSuccess { page ->
+                    _state.update { it.copy(list = PagedList().append(page), status = LoadStatus.Ready, loadedAt = System.currentTimeMillis()) }
+                }
                 .onFailure { e ->
                     _state.update {
                         // A failed pull-to-refresh keeps what is on screen and says so in a snackbar.

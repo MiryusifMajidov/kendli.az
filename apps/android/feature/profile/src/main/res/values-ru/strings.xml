@@ -90,7 +90,6 @@
 
     <!-- Edit listing -->
     <string name="profile_edit_title">Изменить объявление</string>
-    <string name="profile_edit_review_warning">Если вы измените заголовок или описание, объявление снова пройдёт проверку.</string>
     <string name="profile_edit_sold_locked">У проданного объявления нельзя менять заголовок и описание. Цену изменить можно.</string>
     <string name="profile_edit_field_title">Заголовок</string>
     <string name="profile_edit_field_description">Описание</string>

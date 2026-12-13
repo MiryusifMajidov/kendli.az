@@ -15,6 +15,8 @@ data class SavedSearchesUiState(
     val items: List<SavedSearch> = emptyList(),
     val deletingId: String? = null,
     val notice: ListingsError? = null,
+    /** When the list was last loaded (epoch millis; 0 = never), for the 2-minute rule. */
+    val loadedAt: Long = 0L,
 )
 
 class SavedSearchesViewModel(
@@ -35,13 +37,21 @@ class SavedSearchesViewModel(
         }
     }
 
-    fun load() {
+    fun load() = load(quiet = false)
+
+    /** In the background (back after a while): no spinner, failures ignored. */
+    fun refreshQuietly() {
+        if (_state.value.status == LoadStatus.Ready && loadJob?.isActive != true) load(quiet = true)
+    }
+
+    private fun load(quiet: Boolean) {
         loadJob?.cancel()
-        _state.update { it.copy(status = if (it.items.isEmpty()) LoadStatus.Loading else LoadStatus.Refreshing) }
+        if (!quiet) _state.update { it.copy(status = if (it.items.isEmpty()) LoadStatus.Loading else LoadStatus.Refreshing) }
         loadJob = viewModelScope.launch {
             attempt { api.savedSearches() }
-                .onSuccess { list -> _state.update { it.copy(status = LoadStatus.Ready, items = list) } }
+                .onSuccess { list -> _state.update { it.copy(status = LoadStatus.Ready, items = list, loadedAt = System.currentTimeMillis()) } }
                 .onFailure { e ->
+                    if (quiet) return@onFailure
                     _state.update {
                         if (it.items.isEmpty()) it.copy(status = LoadStatus.Error)
                         else it.copy(status = LoadStatus.Ready, notice = listingsErrorOf(e))

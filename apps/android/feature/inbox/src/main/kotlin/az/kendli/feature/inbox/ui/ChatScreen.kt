@@ -221,6 +221,8 @@ private fun ChatContent(nav: NavController, vm: ChatViewModel) {
         }
     }
 
+    RefreshWhenStale(state.loadedAt, vm::refreshQuietly)
+
     Box(Modifier.fillMaxSize().background(KendliColors.Ground)) {
         Column(Modifier.fillMaxSize().imePadding()) {
             val header = state.header
@@ -237,26 +239,32 @@ private fun ChatContent(nav: NavController, vm: ChatViewModel) {
                 state.loading -> LoadingState(Modifier.weight(1f))
                 state.error != null || header == null -> {
                     val error = state.error ?: InboxError.Generic
-                    MessageState(
-                        title = stringResource(R.string.inbox_err_title),
-                        body = stringResource(error.messageRes()),
-                        actionText = if (error == InboxError.ConversationNotFound) null else stringResource(R.string.inbox_retry),
-                        onAction = vm::load,
-                        modifier = Modifier.weight(1f),
-                    )
+                    KendliPullToRefresh(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        PullableColumn {
+                            MessageState(
+                                title = stringResource(R.string.inbox_err_title),
+                                body = stringResource(error.messageRes()),
+                                actionText = if (error == InboxError.ConversationNotFound) null else stringResource(R.string.inbox_retry),
+                                onAction = vm::load,
+                            )
+                        }
+                    }
                 }
                 else -> {
                     ListingMiniCard(header, onClick = { nav.navigate(ListingRoute(header.listingId)) })
                     if (showSafety) SafetyBanner(onClose = { showSafety = false })
-                    MessagesList(
-                        state = state,
-                        player = player,
-                        onRetry = vm::retry,
-                        onDiscard = vm::discard,
-                        onReportMessage = { nav.navigate(ReportRoute("message", it)) },
-                        onLoadOlder = vm::loadOlder,
-                        modifier = Modifier.weight(1f),
-                    )
+                    // Pull down at the top of the thread (the oldest messages) to fetch the newest again.
+                    KendliPullToRefresh(isRefreshing = state.refreshing, onRefresh = vm::refresh, modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        MessagesList(
+                            state = state,
+                            player = player,
+                            onRetry = vm::retry,
+                            onDiscard = vm::discard,
+                            onReportMessage = { nav.navigate(ReportRoute("message", it)) },
+                            onLoadOlder = vm::loadOlder,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                     if (state.blockedByMe) {
                         BlockedBar(onUnblock = vm::unblock, busy = state.blocking)
                     } else {

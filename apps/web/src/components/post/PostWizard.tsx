@@ -7,8 +7,11 @@ import { ListingCard } from "@/components/ListingCard";
 import { Button } from "@/components/ui/Button";
 import type { PostStrings } from "@/i18n/post";
 import { createListing, uploadListingPhoto } from "@/lib/actions/post";
+import { toLngLat } from "@/components/map/geometry";
+import { listingChanged, saveListingBoundary } from "./actions";
 import { prepareForUpload } from "./image";
 import {
+  boundaryText,
   buildPayload,
   EMPTY_DRAFT,
   errorText,
@@ -36,7 +39,12 @@ interface Props {
   districts: District[];
 }
 
-type Phase = { kind: "idle" } | { kind: "creating" } | { kind: "uploading"; n: number; total: number } | { kind: "failed"; code: string };
+type Phase =
+  | { kind: "idle" }
+  | { kind: "creating" }
+  | { kind: "boundary" }
+  | { kind: "uploading"; n: number; total: number }
+  | { kind: "failed"; code: string; reason?: string; stage?: "boundary" };
 
 const AUTH_CODES = new Set(["auth_required", "token_invalid"]);
 
@@ -57,6 +65,9 @@ export function PostWizard({ s, lang, types, districts }: Props) {
   /** Guards against a second submit before React has re-rendered the disabled button. */
   const inFlight = useRef(false);
   const photoUrls = useRef<string[]>([]);
+  /** The drawn plot outline is saved (or the seller chose to go on without it) after the listing exists. */
+  const boundaryDone = useRef(false);
+  const boundarySkipped = useRef(false);
 
   const set = useCallback((patch: Partial<Draft>) => {
     setD((prev) => ({ ...prev, ...patch }));
@@ -161,7 +172,7 @@ export function PostWizard({ s, lang, types, districts }: Props) {
   }
 
   async function submit() {
-    if (inFlight.current || phase.kind === "creating" || phase.kind === "uploading") return;
+    if (inFlight.current || phase.kind === "creating" || phase.kind === "boundary" || phase.kind === "uploading") return;
     if (!createdId) {
       for (const n of [1, 2, 3, 4]) {
         if (!check(n)) {
@@ -184,6 +195,18 @@ export function PostWizard({ s, lang, types, districts }: Props) {
         }
         id = r.id;
         setCreatedId(id);
+        // Published at once: make the feed and the dashboard show it without a stale copy.
+        void listingChanged(id).catch(() => undefined);
+      }
+      const outline = d.category === "land" ? toLngLat(d.boundary) : [];
+      if (outline.length > 0 && !boundaryDone.current && !boundarySkipped.current) {
+        setPhase({ kind: "boundary" });
+        const r = await saveListingBoundary(id, outline).catch(() => ({ ok: false as const, code: "network", reason: undefined }));
+        if (!r.ok) {
+          setPhase({ kind: "failed", code: r.code, reason: r.reason, stage: "boundary" });
+          return;
+        }
+        boundaryDone.current = true;
       }
       const photos = d.photos.filter((p) => p.file);
       for (let i = uploadedCount; i < photos.length; i++) {
@@ -198,13 +221,14 @@ export function PostWizard({ s, lang, types, districts }: Props) {
         }
       }
       setUploadedCount(photos.length);
-      router.push(`/elan-yerlesdir/hazir?id=${id}`);
+      await listingChanged(id).catch(() => undefined);
+      router.push(`/elan-yerlesdir/hazir?id=${id}${boundarySkipped.current ? "&boundary=failed" : ""}`);
     } finally {
       inFlight.current = false;
     }
   }
 
-  const busy = phase.kind === "creating" || phase.kind === "uploading";
+  const busy = phase.kind === "creating" || phase.kind === "boundary" || phase.kind === "uploading";
   const steps = [s.step1, s.step2, s.step3, s.step4];
   const price = livePrice(d);
   const { unit, quantity } = priceShape(d);
@@ -257,14 +281,30 @@ export function PostWizard({ s, lang, types, districts }: Props) {
 
           {phase.kind === "failed" && (
             <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-danger/30 bg-[#fde7e4] p-4 text-[15px] text-[#7a1209]">
-              <p className="font-semibold">{errorText(phase.code, s)}</p>
+              <p className="font-semibold">
+                {phase.stage === "boundary" && <span className="block">{s.boundaryFailedNote}</span>}
+                {phase.code === "invalid_boundary" ? boundaryText(phase.reason, s) : errorText(phase.code, s)}
+              </p>
               {AUTH_CODES.has(phase.code) ? (
                 <Link href={`/giris?next=${encodeURIComponent(createdId ? `/elan-yerlesdir/hazir?id=${createdId}&photos=failed` : "/elan-yerlesdir")}`} className="font-bold underline underline-offset-4">{s.loginAgain}</Link>
+              ) : phase.stage === "boundary" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    boundarySkipped.current = true;
+                    void submit();
+                  }}
+                  className="self-start font-bold underline underline-offset-4"
+                >
+                  {s.skipBoundary}
+                </button>
               ) : createdId ? (
                 <Link href={`/elan-yerlesdir/hazir?id=${createdId}&photos=failed`} className="font-bold underline underline-offset-4">{s.skipPhotos}</Link>
               ) : null}
             </div>
           )}
+
+          {phase.kind === "boundary" && <p aria-live="polite" className="text-[15px] font-semibold text-field">{s.savingPlot}</p>}
 
           {phase.kind === "uploading" && (
             <p aria-live="polite" className="text-[15px] font-semibold text-field">{fmt(s.uploadingPhoto, { n: phase.n, total: phase.total })}</p>
@@ -278,7 +318,19 @@ export function PostWizard({ s, lang, types, districts }: Props) {
                 </Button>
               )}
               <Button type="submit" size="lg" disabled={busy} className="flex-1 lg:max-w-sm">
-                {step < 4 ? s.next : busy ? (phase.kind === "uploading" ? fmt(s.uploadingPhoto, { n: phase.n, total: phase.total }) : s.submitting) : createdId ? s.retryPhotos : s.submit}
+                {step < 4
+                  ? s.next
+                  : busy
+                    ? phase.kind === "uploading"
+                      ? fmt(s.uploadingPhoto, { n: phase.n, total: phase.total })
+                      : phase.kind === "boundary"
+                        ? s.savingPlot
+                        : s.submitting
+                    : createdId
+                      ? phase.kind === "failed" && phase.stage === "boundary"
+                        ? s.retry
+                        : s.retryPhotos
+                      : s.submit}
               </Button>
             </div>
           </div>

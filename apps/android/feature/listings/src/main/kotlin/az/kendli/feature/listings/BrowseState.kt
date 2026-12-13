@@ -31,6 +31,9 @@ fun listingsErrorOf(error: Throwable): ListingsError = when (error) {
 const val MAX_PAGE = 50
 const val PAGE_SIZE = 20
 
+/** A quiet refresh fetches the pages already shown again, but not when the user is deeper than this. */
+internal const val QUIET_MAX_PAGES = 5
+
 /** Listings loaded so far for the current filters. */
 data class PagedList(
     val items: List<ListingCard> = emptyList(),
@@ -84,6 +87,8 @@ data class BrowseUiState(
     val contactLoadingId: String? = null,
     /** Number to open in the dialer; cleared once the screen has opened it. */
     val dialPhone: String? = null,
+    /** When the grid was last loaded from page 1 (epoch millis; 0 = never), for the 2-minute rule. */
+    val loadedAt: Long = 0L,
 ) {
     val isEmpty: Boolean get() = status == LoadStatus.Ready && list.items.isEmpty()
     fun districtName(id: Int?): String? = id?.let { d -> districts.firstOrNull { it.id == d }?.name }

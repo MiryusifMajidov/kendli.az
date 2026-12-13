@@ -85,33 +85,43 @@ private fun SavedSearchesContent(nav: NavController) {
         scope.launch { snackbar.showSnackbar(resources.getString(errorText(error))) }
     }
 
+    RefreshWhenStale(state.loadedAt, vm::refreshQuietly)
+
     Box(Modifier.fillMaxSize()) {
-        when {
-            state.status == LoadStatus.Loading -> LoadingState()
-            state.status == LoadStatus.Error -> ErrorState(onRetry = vm::load)
-            state.items.isEmpty() -> MessageState(
-                title = stringResource(R.string.listings_saved_empty_title),
-                body = stringResource(R.string.listings_saved_empty_body),
-                icon = Icons.Outlined.BookmarkBorder,
-            )
-            else -> LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxSize().navigationBarsPadding(),
-            ) {
-                items(state.items, key = { it.id }) { item ->
-                    SavedSearchRow(
-                        item = item,
-                        deleting = state.deletingId == item.id,
-                        onOpen = {
-                            when (vm.open(item)) {
-                                BrowseTab.LandMachinery -> nav.openTab(LandMachineryRoute)
-                                BrowseTab.Market -> nav.openTab(MarketRoute)
-                                BrowseTab.Services -> nav.openTab(ServicesRoute)
-                            }
-                        },
-                        onDelete = { confirmDelete = item },
+        KendliPullToRefresh(
+            isRefreshing = state.status == LoadStatus.Refreshing,
+            onRefresh = vm::load,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            when {
+                state.status == LoadStatus.Loading -> LoadingState()
+                state.status == LoadStatus.Error -> PullableColumn { ErrorState(onRetry = vm::load) }
+                state.items.isEmpty() -> PullableColumn {
+                    MessageState(
+                        title = stringResource(R.string.listings_saved_empty_title),
+                        body = stringResource(R.string.listings_saved_empty_body),
+                        icon = Icons.Outlined.BookmarkBorder,
                     )
+                }
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                ) {
+                    items(state.items, key = { it.id }) { item ->
+                        SavedSearchRow(
+                            item = item,
+                            deleting = state.deletingId == item.id,
+                            onOpen = {
+                                when (vm.open(item)) {
+                                    BrowseTab.LandMachinery -> nav.openTab(LandMachineryRoute)
+                                    BrowseTab.Market -> nav.openTab(MarketRoute)
+                                    BrowseTab.Services -> nav.openTab(ServicesRoute)
+                                }
+                            },
+                            onDelete = { confirmDelete = item },
+                        )
+                    }
                 }
             }
         }

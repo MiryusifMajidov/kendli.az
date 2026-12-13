@@ -129,6 +129,9 @@ internal fun SearchScreen(initialQuery: String, nav: NavController) {
     // Back while editing over earlier results returns to those results.
     BackHandler(enabled = state.mode != SearchMode.Results && state.submitted.isNotEmpty()) { vm.showResults() }
 
+    RefreshWhenStale(state.loadedAt, vm::refreshQuietly)
+    RefreshRequests(nav, onRequest = vm::refreshQuietly)
+
     val submit: (String) -> Unit = { text ->
         vm.submit(text)
         focus.clearFocus()
@@ -387,64 +390,66 @@ private fun ResultsGrid(state: SearchUiState, vm: SearchViewModel, onOpen: (Stri
     }
     LaunchedEffect(state.searched, state.category, state.filters) { if (gridState.firstVisibleItemIndex > 0) gridState.scrollToItem(0) }
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        state = gridState,
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 32.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        fullSpan("chips") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChipRow(
-                    options = listOf<Pair<Category?, String>>(null to stringResource(R.string.listings_all)) +
-                        SEARCH_CATEGORIES.map { it to stringResource(searchCategoryLabel(it)) },
-                    selected = state.category,
-                    onSelect = vm::setCategory,
-                    contentPadding = PaddingValues(horizontal = 4.dp),
-                )
-                val filters = state.filters
-                if (filters != null) {
-                    FilterButton(count = filters.activeCount, onClick = onFilters)
-                }
-            }
-        }
-        when {
-            state.status == LoadStatus.Loading -> fullSpan("loading") {
-                Box(Modifier.fillMaxWidth().heightIn(min = 320.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = KendliColors.Field)
-                }
-            }
-            state.status == LoadStatus.Error -> fullSpan("error") {
-                Box(Modifier.fillMaxWidth().heightIn(min = 360.dp)) {
-                    MessageState(
-                        title = stringResource(R.string.listings_error_title),
-                        body = stringResource(errorText(state.error ?: ListingsError.Server)),
-                        actionText = stringResource(R.string.listings_retry),
-                        onAction = vm::retry,
-                        icon = Icons.Outlined.CloudOff,
+    KendliPullToRefresh(isRefreshing = state.refreshing, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            state = gridState,
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 32.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            fullSpan("chips") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChipRow(
+                        options = listOf<Pair<Category?, String>>(null to stringResource(R.string.listings_all)) +
+                            SEARCH_CATEGORIES.map { it to stringResource(searchCategoryLabel(it)) },
+                        selected = state.category,
+                        onSelect = vm::setCategory,
+                        contentPadding = PaddingValues(horizontal = 4.dp),
                     )
-                }
-            }
-            else -> {
-                fullSpan("summary") {
-                    Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        DidYouMean(state.didYouMean, onOriginal = vm::searchOriginal, onCorrected = { vm.submit(it) })
-                        if (state.list.items.isNotEmpty()) {
-                            Text(
-                                pluralStringResource(R.plurals.listings_search_found, state.list.total, state.list.total),
-                                fontSize = 16.sp, color = KendliColors.Ink2, fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            )
-                        }
+                    val filters = state.filters
+                    if (filters != null) {
+                        FilterButton(count = filters.activeCount, onClick = onFilters)
                     }
                 }
-                if (state.isEmpty) {
-                    fullSpan("empty") { EmptyResults(categoryChosen = state.category != null, onEverywhere = { vm.setCategory(null) }) }
-                } else {
-                    items(state.list.items, key = { it.id }) { item -> ListingCardView(item, onClick = { onOpen(item.id) }) }
-                    fullSpan("footer") { ResultsFooter(state, vm::loadMore) }
+            }
+            when {
+                state.status == LoadStatus.Loading -> fullSpan("loading") {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 320.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = KendliColors.Field)
+                    }
+                }
+                state.status == LoadStatus.Error -> fullSpan("error") {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 360.dp)) {
+                        MessageState(
+                            title = stringResource(R.string.listings_error_title),
+                            body = stringResource(errorText(state.error ?: ListingsError.Server)),
+                            actionText = stringResource(R.string.listings_retry),
+                            onAction = vm::retry,
+                            icon = Icons.Outlined.CloudOff,
+                        )
+                    }
+                }
+                else -> {
+                    fullSpan("summary") {
+                        Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            DidYouMean(state.didYouMean, onOriginal = vm::searchOriginal, onCorrected = { vm.submit(it) })
+                            if (state.list.items.isNotEmpty()) {
+                                Text(
+                                    pluralStringResource(R.plurals.listings_search_found, state.list.total, state.list.total),
+                                    fontSize = 16.sp, color = KendliColors.Ink2, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                )
+                            }
+                        }
+                    }
+                    if (state.isEmpty) {
+                        fullSpan("empty") { EmptyResults(categoryChosen = state.category != null, onEverywhere = { vm.setCategory(null) }) }
+                    } else {
+                        items(state.list.items, key = { it.id }) { item -> ListingCardView(item, onClick = { onOpen(item.id) }) }
+                        fullSpan("footer") { ResultsFooter(state, vm::loadMore) }
+                    }
                 }
             }
         }

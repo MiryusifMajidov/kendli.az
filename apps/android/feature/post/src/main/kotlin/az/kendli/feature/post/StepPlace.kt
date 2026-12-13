@@ -22,7 +22,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.AlertDialog
@@ -38,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +56,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import az.kendli.core.designsystem.KendliColors
-import az.kendli.core.model.DistrictCenters
 import az.kendli.core.ui.OsmMap
 import az.kendli.core.ui.SecondaryButton
 import java.util.Locale
@@ -65,9 +67,17 @@ internal fun StepPlace(state: PostUiState, vm: PostViewModel) {
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     var explainLocation by rememberSaveable { mutableStateOf(false) }
     var locationDenied by rememberSaveable { mutableStateOf(false) }
+    /** The full-screen map; [editorDraws]: it opens in "Sahəni çək" mode (land only). */
+    var editorOpen by rememberSaveable { mutableStateOf(false) }
+    var editorDraws by rememberSaveable { mutableStateOf(false) }
+    /** "Mənim yerim" pressed while drawing the plot: only centre the map, do not move the pin. */
+    var locateForMapOnly by rememberSaveable { mutableStateOf(false) }
 
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        if (result.values.any { it }) { locationDenied = false; vm.locateMe() } else locationDenied = true
+        if (result.values.any { it }) {
+            locationDenied = false
+            if (locateForMapOnly) vm.centerOnMe() else vm.locateMe()
+        } else locationDenied = true
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -75,7 +85,7 @@ internal fun StepPlace(state: PostUiState, vm: PostViewModel) {
 
         SecondaryButton(
             text = stringResource(if (state.locating) R.string.post_place_locating else R.string.post_place_my_location),
-            onClick = { if (vm.hasLocationPermission()) vm.locateMe() else explainLocation = true },
+            onClick = { locateForMapOnly = false; if (vm.hasLocationPermission()) vm.locateMe() else explainLocation = true },
             enabled = !state.locating,
             icon = Icons.Outlined.MyLocation,
             modifier = Modifier.fillMaxWidth(),
@@ -136,24 +146,41 @@ internal fun StepPlace(state: PostUiState, vm: PostViewModel) {
         }
         FieldGap()
 
+        val isLand = draft.category == PostCategory.Land
         SectionLabel(stringResource(R.string.post_place_map))
-        HelpText(stringResource(R.string.post_place_map_hint))
+        HelpText(stringResource(if (isLand) R.string.post_place_map_hint_land else R.string.post_place_map_hint))
         Spacer(Modifier.size(8.dp))
-        // Right after a district is picked the map shows that district; otherwise the pin, else the district.
-        val districtCenter = draft.district?.center
-        val showDistrict = districtCenter != null && (state.mapOnDistrict || draft.point == null)
+        val target = mapTarget(state)
+        // Nothing to open on (no plot, pin or district): look where the phone is, if location is already allowed.
+        LaunchedEffect(Unit) { if (target == null) vm.centerOnMe(quiet = true) }
         key(state.mapVersion) {
             OsmMap(
-                modifier = Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(16.dp)),
-                center = if (showDistrict) districtCenter else draft.point,
-                zoom = when {
-                    showDistrict -> DistrictCenters.DISTRICT_ZOOM
-                    draft.point != null -> 14.0
-                    else -> 7.5
-                },
+                modifier = Modifier.fillMaxWidth().height(340.dp).clip(RoundedCornerShape(16.dp)),
+                center = target?.center,
+                zoom = target?.zoom ?: 7.5,
                 picked = draft.point,
                 onPick = vm::pickPoint,
+                polygon = if (isLand) draft.boundary else emptyList(),
+                focus = state.gpsFocus,
+                focusZoom = GPS_ZOOM,
             )
+        }
+        Spacer(Modifier.size(10.dp))
+        SecondaryButton(
+            text = stringResource(R.string.post_map_enlarge),
+            onClick = { editorDraws = false; editorOpen = true },
+            icon = Icons.Outlined.Fullscreen,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (isLand) {
+            Spacer(Modifier.size(8.dp))
+            SecondaryButton(
+                text = stringResource(if (draft.boundary.isEmpty()) R.string.post_map_draw_plot else R.string.post_plot_edit),
+                onClick = { editorDraws = true; editorOpen = true },
+                icon = Icons.Outlined.Edit,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            PlotSummary(state)
         }
         if (draft.point != null) {
             Spacer(Modifier.size(8.dp))
@@ -163,6 +190,20 @@ internal fun StepPlace(state: PostUiState, vm: PostViewModel) {
     }
 
     if (pickerOpen) DistrictPicker(state, vm, onClose = { pickerOpen = false })
+
+    if (editorOpen) {
+        PlotMapEditor(
+            state = state,
+            vm = vm,
+            drawing = editorDraws && draft.category == PostCategory.Land,
+            onDrawingChange = { editorDraws = it },
+            onMyLocation = { forPlot ->
+                locateForMapOnly = forPlot
+                if (vm.hasLocationPermission()) { if (forPlot) vm.centerOnMe() else vm.locateMe() } else explainLocation = true
+            },
+            onClose = { editorOpen = false; vm.mapEdited() },
+        )
+    }
 
     if (explainLocation) {
         AlertDialog(

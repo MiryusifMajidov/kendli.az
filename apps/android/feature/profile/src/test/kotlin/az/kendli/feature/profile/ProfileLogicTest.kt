@@ -77,12 +77,11 @@ class ProfileLogicTest {
         assertEquals(EditPlan.NothingChanged, planEdit(l, initialForm(l)))
     }
 
-    @Test fun `title change sends only the title and needs review`() {
+    @Test fun `title change sends only the title`() {
         val l = listing()
         val form = initialForm(l).copy(title = "  Yeni başlıq  ")
         val plan = planEdit(l, form) as EditPlan.Send
         assertEquals(EditListingBody(title = "Yeni başlıq"), plan.body)
-        assertTrue(editNeedsReview(l, form))
     }
 
     @Test fun `price change sends mode amount and quantity together`() {
@@ -90,7 +89,6 @@ class ProfileLogicTest {
         val form = initialForm(l).copy(priceText = "450", priceMode = PriceMode.Unit)
         val plan = planEdit(l, form) as EditPlan.Send
         assertEquals(EditListingBody(priceMode = "unit", amountQ = 45_000, quantity = 12.0), plan.body)
-        assertFalse(editNeedsReview(l, form))
     }
 
     @Test fun `invalid fields are reported`() {
@@ -104,11 +102,6 @@ class ProfileLogicTest {
         assertEquals(EditListingBody(dealType = "rent"), (planEdit(land, initialForm(land).copy(dealType = "rent")) as EditPlan.Send).body)
         val market = listing(category = Category.Market)
         assertEquals(EditPlan.NothingChanged, planEdit(market, initialForm(market).copy(dealType = "rent")))
-    }
-
-    @Test fun `pending listings do not show the review warning`() {
-        val l = listing(status = "pending")
-        assertFalse(editNeedsReview(l, initialForm(l).copy(title = "Başqa başlıq")))
     }
 
     @Test fun `unit price applies only to divisible units`() {

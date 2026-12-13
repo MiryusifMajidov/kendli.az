@@ -132,4 +132,5 @@
     <string name="listings_search_kind_type">Növ</string>
     <string name="listings_search_kind_popular">Çox axtarılan</string>
     <string name="listings_search_kind_recent">Son axtarış</string>
+    <string name="listings_map_refresh">Xəritəni yenilə</string>
 </resources>

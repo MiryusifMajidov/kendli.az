@@ -90,7 +90,6 @@
 
     <!-- Edit listing -->
     <string name="profile_edit_title">Elanı redaktə et</string>
-    <string name="profile_edit_review_warning">Başlıq və ya təsviri dəyişsəniz elan yenidən yoxlanılacaq.</string>
     <string name="profile_edit_sold_locked">Satılmış elanın başlığı və təsviri dəyişmir. Qiyməti dəyişə bilərsiniz.</string>
     <string name="profile_edit_field_title">Başlıq</string>
     <string name="profile_edit_field_description">Təsvir</string>

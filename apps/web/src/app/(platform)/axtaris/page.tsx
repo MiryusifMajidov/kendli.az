@@ -58,7 +58,8 @@ function href(p: Partial<Params> & { q: string }) {
 }
 
 function fetchPage(q: string, category: Category | null, page: number): Promise<Page> {
-  const qs = new URLSearchParams({ limit: String(PAGE_SIZE), page: String(page) });
+  // smart=1: the server parses district/area/price words and corrects typos.
+  const qs = new URLSearchParams({ limit: String(PAGE_SIZE), page: String(page), smart: "1" });
   if (q) qs.set("q", q);
   if (category) qs.set("category", category);
   return serverApi<Page>(`/search/listings?${qs}`, { auth: false });

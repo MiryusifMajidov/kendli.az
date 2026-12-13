@@ -73,57 +73,63 @@ fun StatsScreen(nav: NavController, listingId: String) {
         if (state.soldNotice) { snackbar.showSnackbar(soldText); vm.soldNoticeShown() }
     }
 
+    RefreshWhenStale(state.loadedAt) { vm.refresh(quiet = true) }
+    // Back from editing this listing: show the new title and status.
+    RefreshRequests(nav, onRequest = { vm.refresh(quiet = true) })
+
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(KendliColors.Ground)) {
         KendliTopBar(title = stringResource(R.string.profile_stats_title), onBack = { nav.popBackStack() })
         val stats = state.stats
-        when {
-            state.loading && stats == null -> LoadingState()
-            stats == null -> ErrorState(onRetry = vm::load)
-            else -> Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                state.listing?.let { l ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(l.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 2)
-                        Spacer(Modifier.padding(4.dp))
-                        StatusBadge(ListingStatus.of(l.status))
+        KendliPullToRefresh(isRefreshing = state.refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
+            when {
+                state.loading && stats == null -> LoadingState()
+                stats == null -> PullableColumn { ErrorState(onRetry = vm::load) }
+                else -> Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    state.listing?.let { l ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(l.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 2)
+                            Spacer(Modifier.padding(4.dp))
+                            StatusBadge(ListingStatus.of(l.status))
+                        }
                     }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StatTile(stringResource(R.string.profile_stats_views), stats.totals.views.toString(), Modifier.weight(1f), Icons.Outlined.Visibility)
-                    StatTile(stringResource(R.string.profile_stats_calls), stats.totals.phoneClicks.toString(), Modifier.weight(1f), Icons.Outlined.Phone)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StatTile(stringResource(R.string.profile_stats_whatsapp), stats.totals.whatsappClicks.toString(), Modifier.weight(1f), Icons.Outlined.Whatsapp)
-                    StatTile(stringResource(R.string.profile_stats_messages), stats.totals.messages.toString(), Modifier.weight(1f), Icons.AutoMirrored.Outlined.Chat)
-                }
-                NoteBox(stringResource(R.string.profile_stats_private_note), Icons.Outlined.Lock, KendliColors.Line.copy(alpha = 0.6f), KendliColors.Ink2)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StatTile(stringResource(R.string.profile_stats_views), stats.totals.views.toString(), Modifier.weight(1f), Icons.Outlined.Visibility)
+                        StatTile(stringResource(R.string.profile_stats_calls), stats.totals.phoneClicks.toString(), Modifier.weight(1f), Icons.Outlined.Phone)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StatTile(stringResource(R.string.profile_stats_whatsapp), stats.totals.whatsappClicks.toString(), Modifier.weight(1f), Icons.Outlined.Whatsapp)
+                        StatTile(stringResource(R.string.profile_stats_messages), stats.totals.messages.toString(), Modifier.weight(1f), Icons.AutoMirrored.Outlined.Chat)
+                    }
+                    NoteBox(stringResource(R.string.profile_stats_private_note), Icons.Outlined.Lock, KendliColors.Line.copy(alpha = 0.6f), KendliColors.Ink2)
 
-                ProfileCard {
-                    Text(stringResource(R.string.profile_stats_week), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.profile_stats_today, stats.today.views),
-                        style = MaterialTheme.typography.bodyLarge, color = KendliColors.Ink2,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    WeekChart(stats.daily)
-                }
+                    ProfileCard {
+                        Text(stringResource(R.string.profile_stats_week), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.profile_stats_today, stats.today.views),
+                            style = MaterialTheme.typography.bodyLarge, color = KendliColors.Ink2,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        WeekChart(stats.daily)
+                    }
 
-                val status = state.status
-                if (status != null && canPromote(status)) {
-                    PrimaryButton(stringResource(R.string.profile_action_promote), onClick = { nav.navigate(PromoteRoute(listingId)) }, icon = Icons.Outlined.RocketLaunch)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (status == null || canEdit(status)) {
-                        SecondaryButton(stringResource(R.string.profile_action_edit), onClick = { nav.navigate(EditListingRoute(listingId)) }, modifier = Modifier.weight(1f), icon = Icons.Outlined.Edit)
+                    val status = state.status
+                    if (status != null && canPromote(status)) {
+                        PrimaryButton(stringResource(R.string.profile_action_promote), onClick = { nav.navigate(PromoteRoute(listingId)) }, icon = Icons.Outlined.RocketLaunch)
                     }
-                    if (status != null && canMarkSold(status)) {
-                        SecondaryButton(stringResource(R.string.profile_action_sold), onClick = { confirmSold = true }, modifier = Modifier.weight(1f), enabled = !state.markingSold, icon = Icons.Outlined.Sell)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (status == null || canEdit(status)) {
+                            SecondaryButton(stringResource(R.string.profile_action_edit), onClick = { nav.navigate(EditListingRoute(listingId)) }, modifier = Modifier.weight(1f), icon = Icons.Outlined.Edit)
+                        }
+                        if (status != null && canMarkSold(status)) {
+                            SecondaryButton(stringResource(R.string.profile_action_sold), onClick = { confirmSold = true }, modifier = Modifier.weight(1f), enabled = !state.markingSold, icon = Icons.Outlined.Sell)
+                        }
                     }
+                    Spacer(Modifier.height(16.dp))
                 }
-                Spacer(Modifier.height(16.dp))
             }
         }
     }

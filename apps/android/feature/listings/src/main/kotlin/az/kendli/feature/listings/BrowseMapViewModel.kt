@@ -23,6 +23,8 @@ data class MapUiState(
     val loading: Boolean = true,
     val error: ListingsError? = null,
     val selected: MapPoint? = null,
+    /** When the pins were last loaded (epoch millis; 0 = never), for the 2-minute rule. */
+    val loadedAt: Long = 0L,
 ) {
     /** Loaded, nothing failed, and no listing is in view. */
     val isEmpty: Boolean get() = !loading && error == null && points.isEmpty()
@@ -58,13 +60,19 @@ class BrowseMapViewModel(handle: SavedStateHandle, private val api: ListingsApi)
 
     fun retry() = retries.update { it + 1 }
 
+    /** The refresh button, and coming back after a while: the pins of the same area again. */
+    fun refresh() {
+        if (_state.value.loading) return
+        retry()
+    }
+
     private suspend fun load(box: String) {
         _state.update { it.copy(loading = true, error = null) }
         attempt { api.mapPoints(box, category?.api) }
             .onSuccess { points ->
                 _state.update { s ->
                     // Keep the open card if its pin is still on the map.
-                    s.copy(points = points, loading = false, selected = s.selected?.takeIf { sel -> points.any { it.id == sel.id } })
+                    s.copy(points = points, loading = false, loadedAt = System.currentTimeMillis(), selected = s.selected?.takeIf { sel -> points.any { it.id == sel.id } })
                 }
             }
             .onFailure { e -> _state.update { it.copy(loading = false, error = listingsErrorOf(e)) } }

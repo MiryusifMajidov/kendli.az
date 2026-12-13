@@ -136,4 +136,5 @@
     <string name="listings_search_kind_type">Тип</string>
     <string name="listings_search_kind_popular">Часто ищут</string>
     <string name="listings_search_kind_recent">Недавний поиск</string>
+    <string name="listings_map_refresh">Обновить карту</string>
 </resources>

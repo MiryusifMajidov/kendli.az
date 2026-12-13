@@ -56,6 +56,9 @@ import az.kendli.core.ui.PrimaryButton
 import az.kendli.core.ui.RequireSignIn
 import org.koin.compose.viewmodel.koinViewModel
 
+/** Key in the SavedStateHandle of the screen below the wizard (same key the other features read). */
+private const val REFRESH_KEY = "refresh"
+
 /** PostRoute: "Elan yerləşdir" for signed-in users. */
 @Composable
 internal fun PostRouteScreen(nav: NavController) {
@@ -80,6 +83,8 @@ private fun PostWizard(vm: PostViewModel, nav: NavController) {
     val done = state.submit as? SubmitState.Done
     LaunchedEffect(done?.listingId) {
         val id = done?.listingId ?: return@LaunchedEffect
+        // The listing is live now: the screen under the wizard (feed, profile, …) reloads when the user returns.
+        nav.previousBackStackEntry?.savedStateHandle?.set(REFRESH_KEY, System.currentTimeMillis())
         nav.navigate(PostDoneRoute(id)) { popUpTo<PostRoute> { inclusive = true } }
     }
 

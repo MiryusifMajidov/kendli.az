@@ -61,6 +61,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun SellerScreen(nav: NavController, vm: SellerViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
+    RefreshWhenStale(state.loadedAt) { vm.refresh(quiet = true) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         KendliTopBar(title = stringResource(R.string.detail_seller_title), onBack = { nav.popBackStack() }) {
             if (state.profile != null) {
@@ -72,19 +73,21 @@ fun SellerScreen(nav: NavController, vm: SellerViewModel = koinViewModel()) {
             }
         }
         val profile = state.profile
-        when {
-            state.loading && profile == null -> LoadingState()
-            profile == null -> when (state.error) {
-                DetailError.UserNotFound, DetailError.SellerUnavailable -> MessageState(
-                    title = stringResource(R.string.detail_seller_not_found_title),
-                    body = stringResource(R.string.detail_err_user_not_found),
-                    actionText = stringResource(R.string.detail_go_back),
-                    onAction = { nav.popBackStack() },
-                    icon = Icons.Outlined.Info,
-                )
-                else -> ErrorState(onRetry = vm::load)
+        KendliPullToRefresh(isRefreshing = state.refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
+            when {
+                state.loading && profile == null -> LoadingState()
+                profile == null -> when (state.error) {
+                    DetailError.UserNotFound, DetailError.SellerUnavailable -> MessageState(
+                        title = stringResource(R.string.detail_seller_not_found_title),
+                        body = stringResource(R.string.detail_err_user_not_found),
+                        actionText = stringResource(R.string.detail_go_back),
+                        onAction = { nav.popBackStack() },
+                        icon = Icons.Outlined.Info,
+                    )
+                    else -> PullableColumn { ErrorState(onRetry = vm::load) }
+                }
+                else -> SellerContent(state, profile, onOpen = { nav.navigate(ListingRoute(it)) }, onMore = vm::loadMore)
             }
-            else -> SellerContent(state, profile, onOpen = { nav.navigate(ListingRoute(it)) }, onMore = vm::loadMore)
         }
     }
 }

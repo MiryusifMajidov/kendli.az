@@ -44,7 +44,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -150,7 +149,7 @@ private fun InboxContent(nav: NavController, vm: InboxViewModel) {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
             val section = if (state.tab == InboxTab.Messages) state.conversations else state.notifications
-            PullToRefreshBox(
+            KendliPullToRefresh(
                 isRefreshing = section.refreshing,
                 onRefresh = vm::pullToRefresh,
                 modifier = Modifier.fillMaxSize(),

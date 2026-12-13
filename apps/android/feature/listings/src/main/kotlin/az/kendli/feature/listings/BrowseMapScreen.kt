@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,6 +65,9 @@ internal fun BrowseMapScreen(nav: NavController) {
         state.points.map { MapPin(it.id, it.lat, it.lng, pinPrice(it) ?: negotiable) }
     }
 
+    RefreshWhenStale(state.loadedAt, vm::refresh)
+    RefreshRequests(nav, onRequest = vm::refresh)
+
     Box(Modifier.fillMaxSize().background(KendliColors.Ground)) {
         OsmMap(
             modifier = Modifier.fillMaxSize(),
@@ -82,7 +86,7 @@ internal fun BrowseMapScreen(nav: NavController) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.listings_back), tint = KendliColors.Ink)
                 }
             }
-            Surface(shape = RoundedCornerShape(50), color = Color.White, shadowElevation = 3.dp) {
+            Surface(shape = RoundedCornerShape(50), color = Color.White, shadowElevation = 3.dp, modifier = Modifier.weight(1f, fill = false)) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.listings_map_title, stringResource(state.category?.let(::categoryLabel) ?: R.string.listings_map_all)),
@@ -92,6 +96,12 @@ internal fun BrowseMapScreen(nav: NavController) {
                         Spacer(Modifier.width(10.dp))
                         CircularProgressIndicator(color = KendliColors.Field, strokeWidth = 2.5.dp, modifier = Modifier.size(20.dp))
                     }
+                }
+            }
+            // Pins of the area on screen, loaded again (new listings, sold ones gone).
+            Surface(shape = CircleShape, color = Color.White, shadowElevation = 3.dp) {
+                IconButton(onClick = vm::refresh, enabled = !state.loading, modifier = Modifier.size(52.dp)) {
+                    Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.listings_map_refresh), tint = KendliColors.Field)
                 }
             }
         }

@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,15 +11,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ListAlt
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,13 +30,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import az.kendli.core.designsystem.KendliColors
+import az.kendli.core.navigation.ListingRoute
 import az.kendli.core.navigation.PostDoneRoute
-import az.kendli.core.navigation.ProfileRoute
+import az.kendli.core.navigation.PostRoute
+import az.kendli.core.navigation.PromoteRoute
 import az.kendli.core.ui.PrimaryButton
+import az.kendli.core.ui.SecondaryButton
 
-/** PostDoneRoute: the listing was sent to moderation. */
+/** PostDoneRoute: the listing is live at once (MODERATION_MODE=post), so it can be opened and promoted right away. */
 @Composable
-@Suppress("UNUSED_PARAMETER") // kept: the route carries it, and promotion will need it once the listing is live
 internal fun PostDoneScreen(listingId: String, nav: NavController) {
     Column(
         Modifier
@@ -72,30 +72,36 @@ internal fun PostDoneScreen(listingId: String, nav: NavController) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.size(36.dp))
-        // A listing under review cannot be promoted yet (the API answers "only for active listings"), so no button here.
         PrimaryButton(
-            text = stringResource(R.string.post_done_my_listings),
+            text = stringResource(R.string.post_done_view),
             onClick = {
-                nav.navigate(ProfileRoute) {
+                nav.navigate(ListingRoute(listingId)) {
                     popUpTo<PostDoneRoute> { inclusive = true }
                     launchSingleTop = true
                 }
             },
-            icon = Icons.AutoMirrored.Outlined.ListAlt,
+            icon = Icons.Outlined.Visibility,
         )
-        Spacer(Modifier.size(16.dp))
-        Row(
-            Modifier.fillMaxWidth().background(KendliColors.FieldSoft, RoundedCornerShape(14.dp)).padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Outlined.Info, contentDescription = null, tint = KendliColors.FieldDark, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(
-                stringResource(R.string.post_done_promote_later),
-                style = MaterialTheme.typography.bodyLarge,
-                color = KendliColors.Ink2,
-            )
-        }
+        Spacer(Modifier.size(12.dp))
+        // The listing is active, so the API accepts promotion now. This screen stays below it: back returns here.
+        PrimaryButton(
+            text = stringResource(R.string.post_done_promote),
+            onClick = { nav.navigate(PromoteRoute(listingId)) { launchSingleTop = true } },
+            icon = Icons.Outlined.RocketLaunch,
+            color = KendliColors.FieldDark,
+        )
+        Spacer(Modifier.size(12.dp))
+        SecondaryButton(
+            text = stringResource(R.string.post_done_new),
+            onClick = {
+                nav.navigate(PostRoute) {
+                    popUpTo<PostDoneRoute> { inclusive = true }
+                    launchSingleTop = true
+                }
+            },
+            icon = Icons.Outlined.Add,
+            modifier = Modifier.fillMaxWidth(),
+        )
         Spacer(Modifier.size(32.dp))
     }
 }

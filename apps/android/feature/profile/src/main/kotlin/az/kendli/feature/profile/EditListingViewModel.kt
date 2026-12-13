@@ -43,12 +43,6 @@ data class EditListingUiState(
         return planEdit(o, f)
     }
 
-    val needsReview: Boolean get() {
-        val o = original ?: return false
-        val f = form ?: return false
-        return editNeedsReview(o, f)
-    }
-
     val textLocked: Boolean get() = original?.let { ListingStatus.of(it.status) == ListingStatus.Sold } == true
 }
 

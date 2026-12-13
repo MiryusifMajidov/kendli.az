@@ -223,9 +223,39 @@
     <string name="post_error_unknown">Что-то пошло не так. Попробуйте снова.</string>
     <string name="post_error_interrupted">Отправка прервалась. Объявление создано, отправьте фото ещё раз.</string>
 
+    <string name="post_error_boundary_too_few">Отметьте минимум 3 угла участка.</string>
+    <string name="post_error_boundary_too_many">У участка может быть не больше 200 углов. Уберите несколько.</string>
+    <string name="post_error_boundary_outside">Участок выходит за пределы Азербайджана. Обведите его заново.</string>
+    <string name="post_error_boundary_zero_area">Участок получился слишком маленьким. Отметьте углы заново.</string>
+    <string name="post_error_boundary_self_intersecting">Линии участка пересекаются. Отмечайте углы по порядку, вдоль края.</string>
+
+    <!-- Map and land plot -->
+    <string name="post_place_map_hint_land">Нажмите на карту, туда встанет метка. Можно также обвести границы участка.</string>
+    <string name="post_map_enlarge">Увеличить карту</string>
+    <string name="post_map_title">Карта</string>
+    <string name="post_map_close">Закрыть</string>
+    <string name="post_map_mode_pin">Поставить метку</string>
+    <string name="post_map_draw_plot">Обвести участок</string>
+    <string name="post_map_undo">Отменить</string>
+    <string name="post_map_clear">Очистить</string>
+    <string name="post_map_done">Готово</string>
+    <string name="post_map_hint_corners">Нажимайте на углы участка по очереди</string>
+    <string name="post_map_hint_ok">Понятно</string>
+    <string name="post_map_corners">Углов: %1$d</string>
+    <string name="post_map_need_three">Нужно минимум 3 угла</string>
+    <string name="post_map_plot_full">Не больше 200 углов</string>
+    <string name="post_area_sot">%1$s сот</string>
+    <string name="post_area_ha">%1$s га</string>
+    <string name="post_area_approx">≈ %1$s</string>
+    <string name="post_area_mismatch">Вы указали площадь: %1$s. На карте обведено: %2$s — проверьте.</string>
+    <string name="post_plot_drawn">Участок обведён на карте: ≈ %1$s</string>
+    <string name="post_plot_incomplete">Участок не завершён: нужно минимум 3 угла.</string>
+    <string name="post_plot_edit">Изменить участок</string>
+
     <!-- Done -->
-    <string name="post_done_title">Объявление отправлено на проверку</string>
-    <string name="post_done_body">Обычно публикуется в течение 1 часа</string>
-    <string name="post_done_promote_later">После публикации объявление можно будет поднять</string>
-    <string name="post_done_my_listings">Мои объявления</string>
+    <string name="post_done_title">Объявление опубликовано!</string>
+    <string name="post_done_body">Покупатели уже видят ваше объявление.</string>
+    <string name="post_done_view">Открыть объявление</string>
+    <string name="post_done_promote">Поднять объявление</string>
+    <string name="post_done_new">Новое объявление</string>
 </resources>
