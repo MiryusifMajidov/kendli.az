@@ -46,3 +46,6 @@ import kotlinx.serialization.Serializable
 @Serializable data object VerifyRoute
 /** [kind]: saves | likes */
 @Serializable data class SavedListingsRoute(val kind: String = "saves")
+
+// Search across every category (opened from the feed's search icon and the headers)
+@Serializable data class SearchRoute(val query: String = "")

@@ -5,12 +5,13 @@ import az.kendli.core.model.SearchPage
 import az.kendli.core.network.ApiException
 
 /** What went wrong, in terms a screen can explain in plain words. */
-enum class ListingsError { Network, RateLimited, NotFound, SavedSearchLimit, Invalid, SignIn, Server }
+enum class ListingsError { Network, RateLimited, NotFound, SavedSearchLimit, Invalid, SignIn, Server, DemoListing }
 
 /** Maps an API or network failure to a [ListingsError]. */
 fun listingsErrorOf(error: Throwable): ListingsError = when (error) {
     is ApiException -> when (error.code) {
         "contact_rate_limited" -> ListingsError.RateLimited
+        "demo_listing" -> ListingsError.DemoListing
         "listing_not_found", "saved_search_not_found" -> ListingsError.NotFound
         "saved_search_limit" -> ListingsError.SavedSearchLimit
         "validation_failed", "bbox_invalid" -> ListingsError.Invalid

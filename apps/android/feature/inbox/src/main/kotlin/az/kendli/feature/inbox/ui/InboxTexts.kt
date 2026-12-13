@@ -19,6 +19,7 @@ fun InboxError.messageRes(): Int = when (this) {
     InboxError.AccountBlocked -> R.string.inbox_err_account_blocked
     InboxError.TooFast -> R.string.inbox_err_too_fast
     InboxError.ContactLimit -> R.string.inbox_err_contact_limit
+    InboxError.DemoListing -> R.string.inbox_err_demo_listing
     InboxError.ListingGone -> R.string.inbox_err_listing_gone
     InboxError.VoiceTooLong -> R.string.inbox_err_voice_too_long
     InboxError.VoiceUnsupported -> R.string.inbox_err_voice_unsupported

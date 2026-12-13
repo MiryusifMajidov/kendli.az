@@ -4,6 +4,7 @@ import az.kendli.core.model.Category
 import az.kendli.core.model.ListingCard
 import az.kendli.core.model.UnitLabelAz
 import az.kendli.core.model.formatAzn
+import az.kendli.core.model.priceMainLabel
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -276,19 +277,21 @@ fun clampBbox(west: Double, south: Double, east: Double, north: Double): String?
     return "${f(w)},${f(s)},${f(e)},${f(n)}"
 }
 
-/** "40 ₼ / sot" for a service card: the price basis, even when only one unit is offered. */
-fun servicePriceLabel(card: ListingCard): String? {
-    val unit = card.unit?.let { UnitLabelAz[it] ?: it }
-    return card.priceUnitQ?.takeIf { unit != null }?.let { "${formatAzn(it)} / $unit" }
-        ?: card.priceTotalQ?.let { formatAzn(it) }
-}
+/** "40 ₼ / sot" for a service card: the price basis, even when only one unit is offered (shared rule, quantity 1). */
+fun servicePriceLabel(card: ListingCard, unitLabel: String? = card.unit?.let { UnitLabelAz[it] ?: it }): String? =
+    priceMainLabel(card.priceTotalQ, card.priceUnitQ, card.unit, 1.0, unitLabel)
 
-/** Short price for a map pin: total, else unit price, else null (the screen shows "Razılaşma"). */
+/** Map points carry no quantity: total == unit price means one unit (rent/service "80 ₼ / gün"). */
+private fun MapPoint.impliedQuantity(): Double? =
+    if (priceTotalQ != null && priceUnitQ != null && priceUnitQ > 0) priceTotalQ.toDouble() / priceUnitQ else null
+
+/** Big price of a map point by the shared rule; null when only a unit price is known. */
+fun mapPointMainPrice(point: MapPoint, unitLabel: String? = point.unit?.let { UnitLabelAz[it] ?: it }): String? =
+    priceMainLabel(point.priceTotalQ, point.priceUnitQ, point.unit, point.impliedQuantity(), unitLabel)
+
+/** Short price for a map pin: the shared main price, else unit price, else null (the screen shows "Razılaşma"). */
 fun pinPrice(point: MapPoint): String? {
     val unit = point.unit?.let { UnitLabelAz[it] ?: it }
-    return when {
-        point.priceTotalQ != null -> formatAzn(point.priceTotalQ)
-        point.priceUnitQ != null && unit != null -> "${formatAzn(point.priceUnitQ)} / $unit"
-        else -> null
-    }
+    return mapPointMainPrice(point)
+        ?: if (point.priceUnitQ != null && unit != null) "${formatAzn(point.priceUnitQ)} / $unit" else null
 }

@@ -1,5 +1,6 @@
 package az.kendli.feature.post
 
+import az.kendli.core.model.DistrictCenters
 import az.kendli.core.model.PriceMode
 import az.kendli.core.ui.LatLng
 import kotlinx.serialization.KSerializer
@@ -43,7 +44,11 @@ data class ListingType(val id: Int, val slug: String, val nameAz: String, val na
     fun name(lang: String): String = if (lang == "ru") nameRu else nameAz
 }
 
-@Serializable data class District(val id: Int, val name: String)
+@Serializable data class District(val id: Int, val name: String, val lat: Double? = null, val lng: Double? = null) {
+    /** Where the map should look after this district is picked: the API center, else the seed table. */
+    val center: LatLng?
+        get() = if (lat != null && lng != null) LatLng(lat, lng) else DistrictCenters.of(id)?.let { LatLng(it.lat, it.lng) }
+}
 
 /** A photo already downscaled to a JPEG in the app cache, ready to upload. */
 @Serializable data class DraftPhoto(val id: String, val path: String)

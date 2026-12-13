@@ -16,6 +16,7 @@ fun errorRes(error: DetailError): Int = when (error) {
     DetailError.SignInNeeded -> R.string.detail_err_sign_in
     DetailError.RateLimited -> R.string.detail_err_rate_limited
     DetailError.ContactRateLimited -> R.string.detail_err_contact_rate_limited
+    DetailError.DemoListing -> R.string.detail_err_demo_listing
     DetailError.TranslationUnavailable -> R.string.detail_err_translation
     DetailError.AlreadyReported -> R.string.detail_err_already_reported
     DetailError.CannotReportSelf -> R.string.detail_err_cannot_report_self
@@ -151,3 +152,9 @@ fun reportTitleRes(targetType: String): Int = when (targetType) {
     "user" -> R.string.detail_report_title_user
     else -> R.string.detail_report_title_message
 }
+
+/** The big price, by the shared rule (rent and services read "50 ₼ / hektar"), unit in the reader's language. */
+@Composable
+fun mainPriceText(totalQ: Long?, unitQ: Long?, unit: String?, quantity: String?): String =
+    az.kendli.core.model.priceMainLabel(totalQ, unitQ, unit, quantity, unitLabel = unit?.let { unitText(it) })
+        ?: stringResource(R.string.detail_negotiable)

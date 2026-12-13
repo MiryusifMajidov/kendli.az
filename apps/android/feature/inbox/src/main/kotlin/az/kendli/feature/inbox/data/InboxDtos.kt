@@ -81,7 +81,13 @@ import kotlinx.serialization.json.JsonElement
 
 /** GET /listings/:id → { listing: { userId } }; used to know who the seller is. */
 @Serializable data class ListingOwnerDto(val listing: Owner) {
-    @Serializable data class Owner(val userId: String)
+    @Serializable data class Owner(
+        val userId: String,
+        val priceTotalQ: Long? = null,
+        val priceUnitQ: Long? = null,
+        val unit: String? = null,
+        val quantity: String? = null,
+    )
 }
 
 @Serializable data class ContactBody(val channel: String)

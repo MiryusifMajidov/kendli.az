@@ -62,10 +62,10 @@ fun ListingCardView(item: ListingCard, onClick: () -> Unit, modifier: Modifier =
         }
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Text(
-                item.priceMainLabel ?: stringResource(R.string.ui_negotiable),
+                item.localizedMainPrice() ?: stringResource(R.string.ui_negotiable),
                 style = MaterialTheme.typography.titleMedium, fontSize = 19.sp,
             )
-            item.unitPriceLabel?.let { Text(it, color = KendliColors.Field, fontSize = 13.sp, style = MaterialTheme.typography.labelMedium) }
+            item.localizedUnitPrice()?.let { Text(it, color = KendliColors.Field, fontSize = 13.sp, style = MaterialTheme.typography.labelMedium) }
             Text(
                 item.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.heightIn(min = 40.dp).padding(top = 2.dp),

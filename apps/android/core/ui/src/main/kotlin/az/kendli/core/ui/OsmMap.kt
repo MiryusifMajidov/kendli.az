@@ -26,6 +26,8 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polygon
+import androidx.compose.runtime.LaunchedEffect
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.RectF
@@ -49,6 +51,11 @@ fun OsmMap(
     onPick: ((LatLng) -> Unit)? = null,
     onPinClick: ((MapPin) -> Unit)? = null,
     onBounds: ((west: Double, south: Double, east: Double, north: Double) -> Unit)? = null,
+    /** A land plot outline (closed automatically), drawn in green with its corners. */
+    polygon: List<LatLng> = emptyList(),
+    /** When this changes (e.g. the seller picked a district), the map flies there at [focusZoom]. */
+    focus: LatLng? = null,
+    focusZoom: Double = 13.0,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -80,8 +87,18 @@ fun OsmMap(
         lifecycle.addObserver(obs)
         onDispose { lifecycle.removeObserver(obs); map.onDetach() }
     }
+    LaunchedEffect(focus) { focus?.let { map.controller.animateTo(GeoPoint(it.lat, it.lng), focusZoom, 600L) } }
     AndroidView(factory = { map }, modifier = modifier, update = { view ->
-        view.overlays.removeAll { it is Marker }
+        view.overlays.removeAll { it is Marker || it is Polygon }
+        if (polygon.size >= 2) {
+            view.overlays.add(Polygon(view).apply {
+                points = polygon.map { GeoPoint(it.lat, it.lng) } + GeoPoint(polygon.first().lat, polygon.first().lng)
+                fillPaint.color = AColor.argb(70, 20, 107, 58)
+                outlinePaint.color = AColor.rgb(20, 107, 58)
+                outlinePaint.strokeWidth = 4 * context.resources.displayMetrics.density
+                setOnClickListener { _, _, _ -> false }
+            })
+        }
         pins.forEach { pin ->
             view.overlays.add(Marker(view).apply {
                 position = GeoPoint(pin.lat, pin.lng)

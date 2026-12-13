@@ -166,11 +166,11 @@
     <string name="profile_verify_intro">Mavi nişan alıcılara sizin real adam olduğunuzu göstərir.</string>
     <string name="profile_verify_conditions">3 şərt</string>
     <string name="profile_verify_cond_phone">Nömrə təsdiqlənib</string>
-    <string name="profile_verify_cond_age">Hesab ən azı 30 gündür açıqdır</string>
-    <string name="profile_verify_cond_reports">Hesaba qarşı şikayət yoxdur</string>
+    <string name="profile_verify_cond_age">30 gündür platformadasınız və təsdiqlənmiş şikayət yoxdur</string>
+    <string name="profile_verify_cond_id">Şəxsiyyət vəsiqəsi yoxlanılıb</string>
     <string name="profile_verify_done_label">Tamam</string>
     <string name="profile_verify_todo_label">Hələ yox</string>
-    <string name="profile_verify_not_yet">Bütün şərtlər tamam olanda şəkilləri göndərə biləcəksiniz.</string>
+    <string name="profile_verify_not_yet">İlk iki şərt tamam olanda vəsiqənin şəkillərini göndərə biləcəksiniz.</string>
     <string name="profile_verify_front">Şəxsiyyət vəsiqəsi (ön üzü)</string>
     <string name="profile_verify_front_hint">Vəsiqə tam görünsün, yazılar oxunsun.</string>
     <string name="profile_verify_selfie">Selfi</string>

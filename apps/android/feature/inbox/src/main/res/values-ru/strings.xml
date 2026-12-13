@@ -98,6 +98,7 @@
     <string name="inbox_err_account_blocked">Ваш аккаунт заблокирован, писать нельзя.</string>
     <string name="inbox_err_too_fast">Вы пишете слишком часто. Подождите минуту.</string>
     <string name="inbox_err_contact_limit">Вы открыли слишком много номеров. Попробуйте через час.</string>
+    <string name="inbox_err_demo_listing">Это пример объявления, у продавца нет номера.</string>
     <string name="inbox_err_listing_gone">Это объявление больше не активно.</string>
     <string name="inbox_err_voice_too_long">Голосовое сообщение слишком длинное. Запишите короче 1 минуты.</string>
     <string name="inbox_err_voice_unsupported">Аудиофайл не принят. Запишите снова.</string>

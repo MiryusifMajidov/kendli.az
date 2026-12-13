@@ -92,6 +92,7 @@
 
     <string name="listings_error_network">Нет интернета. Проверьте подключение и попробуйте снова.</string>
     <string name="listings_error_rate_limited">Слишком много попыток. Попробуйте чуть позже.</string>
+    <string name="listings_error_demo_listing">Это пример объявления, у продавца нет номера.</string>
     <string name="listings_error_not_found">Этого объявления больше нет.</string>
     <string name="listings_error_saved_limit">Можно сохранить не больше 20 поисков. Удалите один из старых.</string>
     <string name="listings_error_invalid">В фильтре ошибка. Проверьте числа.</string>

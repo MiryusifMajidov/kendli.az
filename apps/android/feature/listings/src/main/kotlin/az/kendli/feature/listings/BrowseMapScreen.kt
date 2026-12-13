@@ -47,7 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import az.kendli.core.designsystem.KendliColors
 import az.kendli.core.model.Category
-import az.kendli.core.model.UnitLabelAz
+import az.kendli.core.ui.unitLabel
 import az.kendli.core.model.formatAzn
 import az.kendli.core.navigation.ListingRoute
 import az.kendli.core.ui.MapPin
@@ -150,11 +150,12 @@ private fun SelectedPinCard(point: MapPoint, category: Category?, onOpen: () -> 
             )
             Column(Modifier.weight(1f)) {
                 Text(
-                    point.priceTotalQ?.let { formatAzn(it) } ?: stringResource(R.string.listings_negotiable),
+                    mapPointMainPrice(point, point.unit?.let { unitLabel(it) }) ?: stringResource(R.string.listings_negotiable),
                     style = MaterialTheme.typography.titleMedium, fontSize = 19.sp,
                 )
-                val unit = point.unit?.let { UnitLabelAz[it] ?: it }
-                if (point.priceUnitQ != null && unit != null && unit != "ədəd") {
+                val unit = point.unit?.let { unitLabel(it) }
+                val oneUnit = point.priceTotalQ != null && point.priceTotalQ == point.priceUnitQ
+                if (point.priceUnitQ != null && unit != null && point.unit != "eded" && !oneUnit) {
                     Text("${formatAzn(point.priceUnitQ)} / $unit", color = KendliColors.Field, style = MaterialTheme.typography.bodyLarge, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
                 Text(point.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)

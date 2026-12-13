@@ -7,6 +7,7 @@
     <string name="detail_err_sign_in">Bunun üçün daxil olmalısınız.</string>
     <string name="detail_err_rate_limited">Çox tez-tez cəhd edirsiniz. Bir dəqiqə sonra yenidən yoxlayın.</string>
     <string name="detail_err_contact_rate_limited">Çox nömrə açdınız. Bir saat sonra yenidən yoxlayın.</string>
+    <string name="detail_err_demo_listing">Bu nümunə elandır, satıcının nömrəsi yoxdur.</string>
     <string name="detail_err_translation">Tərcümə hazırda işləmir. Bir az sonra yoxlayın.</string>
     <string name="detail_err_already_reported">Siz artıq şikayət etmisiniz.</string>
     <string name="detail_err_cannot_report_self">Özünüzdən və ya öz elanınızdan şikayət edə bilməzsiniz.</string>

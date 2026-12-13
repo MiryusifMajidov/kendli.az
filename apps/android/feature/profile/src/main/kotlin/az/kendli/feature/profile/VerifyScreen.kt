@@ -97,9 +97,9 @@ private fun VerifyContent(state: VerifyUiState, status: VerificationStatus, vm: 
         ProfileCard {
             Text(stringResource(R.string.profile_verify_conditions), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(6.dp))
-            Condition(stringResource(R.string.profile_verify_cond_phone), status.eligibility.phoneVerified)
-            Condition(stringResource(R.string.profile_verify_cond_age), status.eligibility.accountAgeOk)
-            Condition(stringResource(R.string.profile_verify_cond_reports), status.eligibility.noUpheldReports)
+            Condition(stringResource(R.string.profile_verify_cond_phone), phoneConditionMet(status))
+            Condition(stringResource(R.string.profile_verify_cond_age), trustConditionMet(status))
+            Condition(stringResource(R.string.profile_verify_cond_id), idConditionMet(status))
         }
 
         when (state.phase) {

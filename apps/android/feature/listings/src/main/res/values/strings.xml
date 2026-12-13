@@ -92,6 +92,7 @@
 
     <string name="listings_error_network">İnternet yoxdur. Bağlantını yoxlayıb yenidən cəhd edin.</string>
     <string name="listings_error_rate_limited">Çox tez-tez cəhd etdiniz. Bir azdan yenidən yoxlayın.</string>
+    <string name="listings_error_demo_listing">Bu nümunə elandır, satıcının nömrəsi yoxdur.</string>
     <string name="listings_error_not_found">Bu elan artıq yoxdur.</string>
     <string name="listings_error_saved_limit">Ən çox 20 axtarış saxlamaq olar. Köhnələrdən birini silin.</string>
     <string name="listings_error_invalid">Filtrdə səhv var. Rəqəmləri yoxlayın.</string>

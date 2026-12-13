@@ -226,6 +226,6 @@
     <!-- Done -->
     <string name="post_done_title">Объявление отправлено на проверку</string>
     <string name="post_done_body">Обычно публикуется в течение 1 часа</string>
-    <string name="post_done_promote">Поднять объявление</string>
+    <string name="post_done_promote_later">После публикации объявление можно будет поднять</string>
     <string name="post_done_my_listings">Мои объявления</string>
 </resources>

@@ -102,8 +102,8 @@ class InboxApi(private val http: KendliHttp) {
     suspend fun myId(): String = apiCall { http.client.get("me").body<MeDto>() }.id
 
     /** Owner of an active listing, or null when the listing is no longer public. */
-    suspend fun listingOwner(listingId: String): String? = runCatching {
-        apiCall { http.client.get("listings/$listingId").body<ListingOwnerDto>() }.listing.userId
+    suspend fun listingOwner(listingId: String): ListingOwnerDto.Owner? = runCatching {
+        apiCall { http.client.get("listings/$listingId").body<ListingOwnerDto>() }.listing
     }.getOrNull()
 
     suspend fun contact(listingId: String): ContactDto = apiCall {

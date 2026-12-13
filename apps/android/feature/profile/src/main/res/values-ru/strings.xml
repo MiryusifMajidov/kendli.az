@@ -166,11 +166,11 @@
     <string name="profile_verify_intro">Синий значок показывает покупателям, что вы реальный человек.</string>
     <string name="profile_verify_conditions">3 условия</string>
     <string name="profile_verify_cond_phone">Номер подтверждён</string>
-    <string name="profile_verify_cond_age">Аккаунту не меньше 30 дней</string>
-    <string name="profile_verify_cond_reports">На аккаунт нет жалоб</string>
+    <string name="profile_verify_cond_age">30 дней на платформе и нет подтверждённых жалоб</string>
+    <string name="profile_verify_cond_id">Удостоверение личности проверено</string>
     <string name="profile_verify_done_label">Готово</string>
     <string name="profile_verify_todo_label">Ещё нет</string>
-    <string name="profile_verify_not_yet">Когда все условия будут выполнены, вы сможете отправить фото.</string>
+    <string name="profile_verify_not_yet">Когда первые два условия будут выполнены, вы сможете отправить фото удостоверения.</string>
     <string name="profile_verify_front">Удостоверение личности (лицевая сторона)</string>
     <string name="profile_verify_front_hint">Документ должен быть виден целиком, текст читаем.</string>
     <string name="profile_verify_selfie">Селфи</string>

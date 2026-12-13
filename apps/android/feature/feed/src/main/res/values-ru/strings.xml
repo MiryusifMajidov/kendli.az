@@ -51,6 +51,7 @@
     <string name="feed_err_not_found">Этого объявления больше нет.</string>
     <string name="feed_err_rate_limited">Слишком часто. Попробуйте чуть позже.</string>
     <string name="feed_err_contact_limit">Вы открыли слишком много номеров. Попробуйте через час.</string>
+    <string name="feed_err_demo_listing">Это пример объявления, у продавца нет номера.</string>
     <string name="feed_err_translation_unavailable">Перевод пока не работает</string>
     <string name="feed_err_same_language">Объявление уже на вашем языке.</string>
     <string name="feed_err_blocked">Ваш аккаунт заблокирован.</string>

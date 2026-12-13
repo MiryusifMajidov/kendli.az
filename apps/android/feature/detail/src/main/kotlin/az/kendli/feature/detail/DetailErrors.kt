@@ -11,6 +11,8 @@ enum class DetailError {
     SignInNeeded,
     RateLimited,
     ContactRateLimited,
+    /** A sample listing: the seller has no phone. */
+    DemoListing,
     TranslationUnavailable,
     AlreadyReported,
     CannotReportSelf,
@@ -35,6 +37,7 @@ fun detailErrorOf(error: Throwable): DetailError = when (error) {
         "auth_required", "token_invalid" -> DetailError.SignInNeeded
         "rate_limited" -> DetailError.RateLimited
         "contact_rate_limited" -> DetailError.ContactRateLimited
+        "demo_listing" -> DetailError.DemoListing
         "translation_unavailable" -> DetailError.TranslationUnavailable
         "already_reported" -> DetailError.AlreadyReported
         "cannot_report_self" -> DetailError.CannotReportSelf

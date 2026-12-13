@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -103,7 +104,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import az.kendli.core.designsystem.KendliColors
-import az.kendli.core.model.formatAzn
 import az.kendli.core.navigation.ChatRoute
 import az.kendli.core.navigation.EditListingRoute
 import az.kendli.core.navigation.ListingRoute
@@ -166,7 +166,7 @@ fun ListingScreen(nav: NavController, vm: ListingViewModel = koinViewModel()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.imePadding()) },
         bottomBar = {
             if (full != null) {
                 if (state.isOwner) OwnerBar(nav, full.listing.id)
@@ -463,7 +463,7 @@ private fun HeadBlock(state: ListingUiState, full: FullListing, onLike: () -> Un
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    l.priceTotalQ?.let { formatAzn(it) } ?: stringResource(R.string.detail_negotiable),
+                    mainPriceText(l.priceTotalQ, l.priceUnitQ, l.unit, l.quantity),
                     style = MaterialTheme.typography.displaySmall, color = KendliColors.Ink,
                 )
                 unitPriceText(l.priceUnitQ, l.unit, l.quantity)?.let {

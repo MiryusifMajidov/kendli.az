@@ -98,7 +98,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import az.kendli.core.designsystem.KendliColors
-import az.kendli.core.model.formatAzn
+import az.kendli.core.ui.localizedMainPrice
 import az.kendli.core.navigation.ListingRoute
 import az.kendli.core.navigation.ReportRoute
 import az.kendli.core.navigation.SellerRoute
@@ -275,7 +275,8 @@ private fun ChatContent(nav: NavController, vm: ChatViewModel) {
                 }
             }
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp))
+        // imePadding keeps messages (e.g. "no phone on a sample listing") above an open keyboard.
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = 96.dp))
     }
 
     if (showMicRationale) {
@@ -443,7 +444,8 @@ private fun ListingMiniCard(header: ChatHeader, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(header.listingTitle, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = KendliColors.Ink)
             Text(
-                header.listingPriceQ?.let { formatAzn(it) } ?: stringResource(R.string.inbox_negotiable),
+                localizedMainPrice(header.listingPriceQ, header.listingUnitQ, header.listingUnit, header.listingQuantity)
+                    ?: stringResource(R.string.inbox_negotiable),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = KendliColors.Field,

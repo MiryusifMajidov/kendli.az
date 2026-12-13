@@ -151,8 +151,11 @@ class ProfileLogicTest {
 
     @Test fun `verification phases and progress`() {
         val ok = Eligibility(phoneVerified = true, accountAgeOk = true, noUpheldReports = true)
-        assertEquals(3, conditionsMet(ok))
-        assertEquals(2, conditionsMet(ok.copy(accountAgeOk = false)))
+        val fresh = VerificationStatus(eligibility = ok.copy(accountAgeOk = false))
+        assertEquals(1, conditionsMet(fresh))
+        assertEquals(1, conditionsMet(VerificationStatus(eligibility = ok.copy(noUpheldReports = false))))
+        assertEquals(2, conditionsMet(VerificationStatus(verifiedLevel = 1, eligibility = ok)))
+        assertEquals(3, conditionsMet(VerificationStatus(verifiedLevel = 2, eligibility = ok)))
         assertTrue(canSubmitVerification(ok))
         assertFalse(canSubmitVerification(ok.copy(noUpheldReports = false)))
 

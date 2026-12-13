@@ -173,9 +173,18 @@ fun sampleSizeFor(width: Int, height: Int, maxSide: Int): Int {
     return sample
 }
 
-/** How many of the three conditions for the verified badge are met (phone, 30 days, no upheld reports). */
-fun conditionsMet(e: Eligibility): Int =
-    listOf(e.phoneVerified, e.accountAgeOk, e.noUpheldReports).count { it }
+/** Phone verified: always true for a signed-in account (sign-in is by SMS code). */
+fun phoneConditionMet(s: VerificationStatus): Boolean = s.eligibility.phoneVerified
+
+/** 30 days on the platform AND no upheld report: both must hold, as GET /me/verification reports them. */
+fun trustConditionMet(s: VerificationStatus): Boolean = s.eligibility.accountAgeOk && s.eligibility.noUpheldReports
+
+/** The ID was checked by a moderator. */
+fun idConditionMet(s: VerificationStatus): Boolean = s.verifiedLevel >= 2
+
+/** How many of the three steps to the verified badge are done: phone, 30 days without upheld reports, ID checked. */
+fun conditionsMet(s: VerificationStatus): Int =
+    listOf(phoneConditionMet(s), trustConditionMet(s), idConditionMet(s)).count { it }
 
 enum class VerifyPhase { Approved, Pending, Rejected, Form }
 
@@ -187,7 +196,7 @@ fun verifyPhase(s: VerificationStatus): VerifyPhase = when {
 }
 
 /** All conditions met: the ID upload may be sent. */
-fun canSubmitVerification(e: Eligibility): Boolean = conditionsMet(e) == 3
+fun canSubmitVerification(e: Eligibility): Boolean = e.phoneVerified && e.accountAgeOk && e.noUpheldReports
 
 /** In-app text sizes (Ayarlar → Yazı ölçüsü). */
 enum class TextSize(val scale: Float) {

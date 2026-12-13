@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import type { PostStrings } from "@/i18n/post";
 import { api } from "@/lib/api";
+import { DISTRICT_ZOOM, districtCenter } from "./districtCenters";
 import { fmt, inAz, type District, type Draft, type Errors, type Lang, type LatLng } from "./model";
 
 interface Props {
@@ -26,7 +27,12 @@ export function StepLocation({ d, set, s, errors, districts, lang }: Props) {
   const [suggestions, setSuggestions] = useState<Village[]>([]);
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
   const [locating, setLocating] = useState(false);
-  const [mapView, setMapView] = useState<{ key: number; center?: LatLng; zoom: number }>(() => ({ key: 0, center: d.location ?? undefined, zoom: d.location ? 13 : 8 }));
+  const [mapView, setMapView] = useState<{ key: number; center?: LatLng; zoom: number }>(() => {
+    if (d.location) return { key: 0, center: d.location, zoom: 13 };
+    // A draft with a district but no pin opens on that district.
+    const c = districtCenter(districts.find((x) => x.id === d.districtId));
+    return c ? { key: 0, center: c, zoom: DISTRICT_ZOOM } : { key: 0, zoom: 8 };
+  });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seq = useRef(0);
 
@@ -106,6 +112,9 @@ export function StepLocation({ d, set, s, errors, districts, lang }: Props) {
           onChange={(e) => {
             const id = e.target.value ? Number(e.target.value) : null;
             set({ districtId: id });
+            // Show the chosen district so the seller can tap the plot.
+            const c = districtCenter(districts.find((x) => x.id === id));
+            if (c) setMapView((v) => ({ key: v.key + 1, center: c, zoom: DISTRICT_ZOOM }));
             searchVillages(id, d.village);
           }}
           className={`h-14 w-full rounded-2xl border-[1.5px] bg-white px-4 text-[17px] font-medium text-ink outline-none focus:border-field focus:ring-4 focus:ring-field/15 ${errors.districtId ? "border-danger" : "border-line-strong"}`}

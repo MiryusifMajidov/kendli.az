@@ -47,8 +47,8 @@ async function Verify() {
         <h2 id="v-cond" className="text-xl font-extrabold">{s.verifyConditions}</h2>
         <ol className="mt-2 divide-y divide-line">
           <Condition ok={e.phoneVerified} label={s.condPhone} done={s.condDone} todo={s.condTodo} />
-          <Condition ok={e.accountAgeOk || verified} label={s.condAge} done={s.condDone} todo={s.condTodo} />
-          <Condition ok={e.noUpheldReports || verified} label={s.condReports} done={s.condDone} todo={s.condTodo} />
+          <Condition ok={(e.accountAgeOk && e.noUpheldReports) || verified} label={s.condAge} done={s.condDone} todo={s.condTodo} />
+          <Condition ok={verified} label={s.condId} done={s.condDone} todo={s.condTodo} />
         </ol>
       </section>
 

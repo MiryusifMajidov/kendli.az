@@ -14,6 +14,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalFocusManager
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -67,10 +82,33 @@ internal fun PostTextField(
     minLines: Int = 1,
     suffix: String? = null,
 ) {
+    val chain = LocalFocusChain.current
+    val focusManager = LocalFocusManager.current
+    val requester = remember { FocusRequester() }
+    val relocation = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    DisposableEffect(chain, requester) { onDispose { chain?.remove(requester) } }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .focusRequester(requester)
+            .bringIntoViewRequester(relocation)
+            .onGloballyPositioned { chain?.place(requester, it.positionInRoot()) }
+            .onFocusEvent { focus ->
+                // Wait for the keyboard to finish opening (the form shrinks), then scroll the field into view.
+                if (focus.isFocused) scope.launch { delay(KEYBOARD_SETTLE_MS); relocation.bringIntoView() }
+            },
+        keyboardActions = KeyboardActions(
+            onNext = {
+                val next = chain?.next(requester)
+                when {
+                    next != null -> next.requestFocus()
+                    !focusManager.moveFocus(FocusDirection.Down) -> focusManager.clearFocus()
+                }
+            },
+        ),
         label = { Text(label, fontSize = 16.sp) },
         placeholder = placeholder?.let { { Text(it, color = KendliColors.Muted, fontSize = 16.sp) } },
         suffix = suffix?.let { { Text(it, fontWeight = FontWeight.Bold, color = KendliColors.Ink2) } },
@@ -242,3 +280,6 @@ internal fun PostUnit.labelRes(): Int = when (this) {
     PostUnit.Gun -> R.string.post_unit_gun
     PostUnit.Ay -> R.string.post_unit_ay
 }
+
+/** Roughly the soft keyboard's open animation; scrolling earlier would aim at the old, taller viewport. */
+private const val KEYBOARD_SETTLE_MS = 350L

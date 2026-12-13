@@ -95,7 +95,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import az.kendli.core.designsystem.KendliColors
-import az.kendli.core.model.formatAzn
 import az.kendli.core.navigation.EditListingRoute
 import az.kendli.core.navigation.InboxRoute
 import az.kendli.core.navigation.ListingRoute
@@ -440,7 +439,7 @@ private fun VerifiedCard() {
 
 @Composable
 private fun VerifyCard(status: VerificationStatus?, onOpen: () -> Unit) {
-    val met = status?.let { conditionsMet(it.eligibility) } ?: 1
+    val met = status?.let { conditionsMet(it) } ?: 1
     val pending = status?.let { verifyPhase(it) == VerifyPhase.Pending } == true
     Surface(
         onClick = onOpen,
@@ -548,7 +547,7 @@ private fun MyListingRow(
                 Spacer(Modifier.height(4.dp))
                 Text(item.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
-                    item.priceTotalQ?.let { formatAzn(it) } ?: stringResource(R.string.profile_price_negotiable),
+                    profileMainPrice(item.priceTotalQ, item.priceUnitQ, item.unit, item.quantity),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 profileUnitPrice(item.priceUnitQ, item.unit, item.quantity)?.let {

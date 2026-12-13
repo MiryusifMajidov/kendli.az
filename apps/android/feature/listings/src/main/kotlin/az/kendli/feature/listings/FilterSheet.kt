@@ -328,6 +328,7 @@ internal fun featureLabel(f: LandFeature): Int = when (f) {
 internal fun errorText(e: ListingsError): Int = when (e) {
     ListingsError.Network -> R.string.listings_error_network
     ListingsError.RateLimited -> R.string.listings_error_rate_limited
+    ListingsError.DemoListing -> R.string.listings_error_demo_listing
     ListingsError.NotFound -> R.string.listings_error_not_found
     ListingsError.SavedSearchLimit -> R.string.listings_error_saved_limit
     ListingsError.Invalid -> R.string.listings_error_invalid

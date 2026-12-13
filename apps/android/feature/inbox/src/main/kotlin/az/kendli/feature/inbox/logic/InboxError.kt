@@ -18,6 +18,8 @@ enum class InboxError {
     TooFast,
     /** Too many phone reveals in an hour. */
     ContactLimit,
+    /** A sample (demo) listing: the seller has no phone. */
+    DemoListing,
     ListingGone,
     VoiceTooLong,
     VoiceUnsupported,
@@ -34,6 +36,7 @@ fun inboxErrorOf(code: String?, status: Int = 0): InboxError = when (code) {
     "account_blocked", "account_deleted" -> InboxError.AccountBlocked
     "rate_limited" -> InboxError.TooFast
     "contact_rate_limited" -> InboxError.ContactLimit
+    "demo_listing" -> InboxError.DemoListing
     "listing_not_found", "listing_unavailable" -> InboxError.ListingGone
     "file_too_large" -> InboxError.VoiceTooLong
     "unsupported_media_type", "invalid_media_key", "no_files" -> InboxError.VoiceUnsupported

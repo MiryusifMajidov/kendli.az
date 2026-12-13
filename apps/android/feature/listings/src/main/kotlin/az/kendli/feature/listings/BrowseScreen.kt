@@ -10,6 +10,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -120,6 +121,7 @@ import az.kendli.core.ui.MessageState
 import az.kendli.core.ui.PrimaryButton
 import az.kendli.core.ui.Segmented
 import az.kendli.core.ui.placeholderFor
+import az.kendli.core.ui.unitLabel
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -329,7 +331,7 @@ private fun BrowseScreen(state: BrowseUiState, vm: BrowseViewModel, nav: NavCont
             }
         }
 
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).imePadding().padding(16.dp))
     }
 
     if (showFilters) {
@@ -502,7 +504,7 @@ private fun ServiceCard(item: ListingCard, districtName: String?, calling: Boole
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.title, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
-                    servicePriceLabel(item) ?: stringResource(R.string.listings_negotiable),
+                    servicePriceLabel(item, item.unit?.let { unitLabel(it) }) ?: stringResource(R.string.listings_negotiable),
                     color = KendliColors.Field, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold,
                 )
                 val place = listOfNotNull(item.village?.takeIf { it.isNotBlank() }, districtName).joinToString(", ")

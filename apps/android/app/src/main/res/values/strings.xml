@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">kəndli.az</string>
     <string name="tab_home">Əsas</string>
-    <string name="tab_land">Torpaq·Texnika</string>
+    <string name="tab_land">Təsərrüfat</string>
     <string name="tab_market">Bazar</string>
     <string name="tab_services">Xidmətlər</string>
     <string name="tab_profile">Profil</string>

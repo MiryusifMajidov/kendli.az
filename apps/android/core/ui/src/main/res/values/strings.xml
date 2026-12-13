@@ -10,4 +10,15 @@
     <string name="ui_back">Geri</string>
     <string name="ui_signin_title">Daxil olun</string>
     <string name="ui_signin_action">Daxil ol</string>
+    <string name="ui_unit_sot">sot</string>
+    <string name="ui_unit_ha">hektar</string>
+    <string name="ui_unit_kq">kq</string>
+    <string name="ui_unit_ton">ton</string>
+    <string name="ui_unit_eded">ədəd</string>
+    <string name="ui_unit_yeshik">yeşik</string>
+    <string name="ui_unit_kise">kisə</string>
+    <string name="ui_unit_bas">baş</string>
+    <string name="ui_unit_saat">saat</string>
+    <string name="ui_unit_gun">gün</string>
+    <string name="ui_unit_ay">ay</string>
 </resources>

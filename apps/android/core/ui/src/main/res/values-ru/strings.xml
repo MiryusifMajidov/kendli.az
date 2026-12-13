@@ -10,4 +10,15 @@
     <string name="ui_back">Назад</string>
     <string name="ui_signin_title">Войдите</string>
     <string name="ui_signin_action">Войти</string>
+    <string name="ui_unit_sot">сот.</string>
+    <string name="ui_unit_ha">га</string>
+    <string name="ui_unit_kq">кг</string>
+    <string name="ui_unit_ton">т</string>
+    <string name="ui_unit_eded">шт.</string>
+    <string name="ui_unit_yeshik">ящик</string>
+    <string name="ui_unit_kise">мешок</string>
+    <string name="ui_unit_bas">гол.</string>
+    <string name="ui_unit_saat">час</string>
+    <string name="ui_unit_gun">день</string>
+    <string name="ui_unit_ay">месяц</string>
 </resources>

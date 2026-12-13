@@ -226,6 +226,6 @@
     <!-- Done -->
     <string name="post_done_title">Elanınız yoxlamaya göndərildi</string>
     <string name="post_done_body">Adətən 1 saat ərzində dərc olunur</string>
-    <string name="post_done_promote">Elanı irəli çək</string>
+    <string name="post_done_promote_later">Elan dərc olunandan sonra onu irəli çəkə bilərsiniz</string>
     <string name="post_done_my_listings">Elanlarıma bax</string>
 </resources>

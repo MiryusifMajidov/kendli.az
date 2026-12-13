@@ -28,3 +28,23 @@ class PriceLabelTest {
         assertEquals("1 800 ₼", card(180_000, 180_000, "eded", "1").priceMainLabel)
     }
 }
+
+class PriceMainLabelHelperTest {
+    @Test fun servicePerHectareQuantityOne() {
+        assertEquals("50 ₼ / hektar", priceMainLabel(5_000L, 5_000L, "ha", "1"))
+    }
+
+    @Test fun localizedUnitLabel() {
+        assertEquals("50 ₼ / га", priceMainLabel(5_000L, 5_000L, "ha", 1.0, unitLabel = "га"))
+    }
+
+    @Test fun noPriceIsNull() {
+        org.junit.Assert.assertNull(priceMainLabel(null, null, "ha", "1"))
+    }
+
+    @Test fun unitPriceLineLocalizedAndHiddenForOneUnit() {
+        assertEquals("425 ₼ / сот.", unitPriceLabel(42_500L, "sot", "20", unitLabel = "сот."))
+        org.junit.Assert.assertNull(unitPriceLabel(5_000L, "ha", "1"))
+        org.junit.Assert.assertNull(unitPriceLabel(1_000L, "eded", "5"))
+    }
+}

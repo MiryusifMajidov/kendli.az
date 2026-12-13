@@ -24,11 +24,15 @@ const ICONS = {
   logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
 };
 
-/** Verification conditions done, out of 3; a verified seller (level 2) counts as complete. */
+/**
+ * Verification steps done, out of 3: (1) phone verified, (2) 30 days on the platform AND no upheld report,
+ * (3) ID checked (level 2). A brand-new account is 1 / 3.
+ */
 export function verificationDone(v: VerificationDto | null, level: number): number {
   if (level >= 2) return 3;
   if (!v) return 1;
-  return [v.eligibility.phoneVerified, v.eligibility.accountAgeOk, v.eligibility.noUpheldReports].filter(Boolean).length;
+  const e = v.eligibility;
+  return [e.phoneVerified, e.accountAgeOk && e.noUpheldReports, level >= 2].filter(Boolean).length;
 }
 
 export function AccountSidebar({

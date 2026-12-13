@@ -4,6 +4,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,7 +30,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,6 +68,7 @@ internal fun PostRouteScreen(nav: NavController) {
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun PostWizard(vm: PostViewModel, nav: NavController) {
     val state by vm.state.collectAsStateWithLifecycle()
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
@@ -88,15 +94,19 @@ private fun PostWizard(vm: PostViewModel, nav: NavController) {
     Column(Modifier.fillMaxSize().background(KendliColors.Ground).imePadding()) {
         KendliTopBar(title = stringResource(R.string.post_title), onBack = ::onBack)
         StepHeader(state.step)
+        val focusChain = remember(state.step) { FocusChain() }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (state.step) {
-                1 -> StepCategory(state, vm)
-                2 -> StepPhotos(state, vm)
-                3 -> StepDetails(state, vm)
-                else -> StepPlace(state, vm)
+            CompositionLocalProvider(LocalFocusChain provides focusChain) {
+                when (state.step) {
+                    1 -> StepCategory(state, vm)
+                    2 -> StepPhotos(state, vm)
+                    3 -> StepDetails(state, vm)
+                    else -> StepPlace(state, vm)
+                }
             }
         }
-        BottomBar(state, onNext = vm::next)
+        // While typing, the form gets the whole space above the keyboard; the bar comes back when it closes.
+        if (!WindowInsets.isImeVisible) BottomBar(state, onNext = vm::next)
     }
 
     when (val submit = state.submit) {

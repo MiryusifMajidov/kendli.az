@@ -57,6 +57,9 @@ data class ChatHeader(
     val listingTitle: String,
     val listingPriceQ: Long?,
     val listingPhotoUrl: String?,
+    val listingUnitQ: Long? = null,
+    val listingUnit: String? = null,
+    val listingQuantity: String? = null,
 )
 
 data class ChatUiState(
@@ -416,8 +419,19 @@ class ChatViewModel(
 
     private fun checkCanCall(conversation: ConversationDto, myId: String) {
         viewModelScope.launch {
-            val owner = api.listingOwner(conversation.listing.id)
-            _state.update { it.copy(canCall = owner != null && owner != myId && owner == conversation.otherParty.id) }
+            val listing = api.listingOwner(conversation.listing.id)
+            val owner = listing?.userId
+            _state.update { s ->
+                s.copy(
+                    canCall = owner != null && owner != myId && owner == conversation.otherParty.id,
+                    // The conversation carries only the total; the listing adds the unit so rent/services read "80 ₼ / gün".
+                    header = if (listing == null) s.header else s.header?.copy(
+                        listingUnitQ = listing.priceUnitQ,
+                        listingUnit = listing.unit,
+                        listingQuantity = listing.quantity,
+                    ),
+                )
+            }
         }
     }
 

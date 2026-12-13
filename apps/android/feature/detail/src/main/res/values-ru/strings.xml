@@ -7,6 +7,7 @@
     <string name="detail_err_sign_in">Для этого нужно войти.</string>
     <string name="detail_err_rate_limited">Слишком много попыток. Попробуйте через минуту.</string>
     <string name="detail_err_contact_rate_limited">Вы открыли слишком много номеров. Попробуйте через час.</string>
+    <string name="detail_err_demo_listing">Это пример объявления, у продавца нет номера.</string>
     <string name="detail_err_translation">Перевод сейчас недоступен. Попробуйте чуть позже.</string>
     <string name="detail_err_already_reported">Вы уже отправили жалобу.</string>
     <string name="detail_err_cannot_report_self">Нельзя пожаловаться на себя или своё объявление.</string>

@@ -22,6 +22,8 @@ export interface District {
   id: number;
   name: string;
   kind: "city" | "rayon";
+  /** Only if the API ever sends it; districtCenters.ts has the seed values. */
+  center?: LatLng | null;
 }
 
 export interface LatLng {

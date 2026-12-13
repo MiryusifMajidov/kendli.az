@@ -66,8 +66,10 @@ data class PostUiState(
     val villageSuggestions: List<String> = emptyList(),
     val locating: Boolean = false,
     val locationProblem: LocationProblem? = null,
-    /** Bumped when the map must jump to a new point (after "Mənim yerim"). */
+    /** Bumped when the map must jump: to the GPS point after "Mənim yerim", or to a newly picked district. */
     val mapVersion: Int = 0,
+    /** True right after a district was picked by hand: the map shows that district, not the old pin. */
+    val mapOnDistrict: Boolean = false,
     val submit: SubmitState = SubmitState.Idle,
     val currentYear: Int = Calendar.getInstance().get(Calendar.YEAR),
 ) {
@@ -323,10 +325,17 @@ class PostViewModel(
         }
     }
 
-    fun selectDistrict(district: District) {
+    /** [centerMap]: move the map to the district so the seller can tap the plot (not after "Mənim yerim", which set its own point). */
+    fun selectDistrict(district: District, centerMap: Boolean = true) {
         val changed = _state.value.draft.district?.id != district.id
         draft { it.copy(district = district, village = if (changed) "" else it.village) }
-        _state.update { it.copy(villageSuggestions = emptyList()) }
+        _state.update {
+            if (centerMap && district.center != null) {
+                it.copy(villageSuggestions = emptyList(), mapOnDistrict = true, mapVersion = it.mapVersion + 1)
+            } else {
+                it.copy(villageSuggestions = emptyList())
+            }
+        }
         if (changed) searchVillages("")
     }
 
@@ -359,7 +368,7 @@ class PostViewModel(
             return
         }
         draft { it.copy(point = point) }
-        _state.update { it.copy(locationProblem = null) }
+        _state.update { it.copy(locationProblem = null, mapOnDistrict = false) }
     }
 
     fun hasLocationPermission(): Boolean = location.hasPermission()
@@ -376,10 +385,10 @@ class PostViewModel(
                 !PostValidation.insideAzerbaijan(here.lat, here.lng) -> _state.update { it.copy(locating = false, locationProblem = LocationProblem.OutsideCountry) }
                 else -> {
                     draft { it.copy(point = here) }
-                    _state.update { it.copy(mapVersion = it.mapVersion + 1) }
+                    _state.update { it.copy(mapVersion = it.mapVersion + 1, mapOnDistrict = false) }
                     val district = runCatching { api.reverse(here.lat, here.lng, _state.value.lang) }.getOrElse { e -> if (e is CancellationException) throw e else null }
                     _state.update { it.copy(locating = false) }
-                    if (district != null) selectDistrict(district)
+                    if (district != null) selectDistrict(district, centerMap = false)
                 }
             }
         }

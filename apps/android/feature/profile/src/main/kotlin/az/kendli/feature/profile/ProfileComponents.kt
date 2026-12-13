@@ -165,3 +165,9 @@ fun NoteBox(text: String, icon: ImageVector, background: Color = KendliColors.Fi
         Text(text, style = MaterialTheme.typography.bodyLarge, color = KendliColors.Ink)
     }
 }
+
+/** The big price, by the shared rule (rent and services read "50 ₼ / hektar"), unit in the app language. */
+@Composable
+fun profileMainPrice(totalQ: Long?, unitQ: Long?, unit: String?, quantity: String?): String =
+    az.kendli.core.model.priceMainLabel(totalQ, unitQ, unit, quantity, unitLabel = unit?.let { profileUnitText(it) })
+        ?: stringResource(R.string.profile_price_negotiable)

@@ -34,21 +34,11 @@ data class ListingCard(
      * Null means "Razılaşma ilə" (no price).
      */
     val priceMainLabel: String?
-        get() {
-            val label = unit?.let { UnitLabelAz[it] ?: it }
-            if (label != null && label != "ədəd" && quantity?.toDoubleOrNull() == 1.0) {
-                (priceUnitQ ?: priceTotalQ)?.let { return "${formatAzn(it)} / $label" }
-            }
-            return priceTotalQ?.let { formatAzn(it) }
-        }
+        get() = priceMainLabel(priceTotalQ, priceUnitQ, unit, quantity)
 
     /** "425 ₼ / sot" — hidden when a single item is sold (quantity 1 or unit ədəd). */
     val unitPriceLabel: String?
-        get() {
-            val label = unit?.let { UnitLabelAz[it] ?: it } ?: return null
-            if (priceUnitQ == null || label == "ədəd" || quantity?.toDoubleOrNull() == 1.0) return null
-            return "${formatAzn(priceUnitQ)} / $label"
-        }
+        get() = unitPriceLabel(priceUnitQ, unit, quantity)
 }
 
 @Serializable

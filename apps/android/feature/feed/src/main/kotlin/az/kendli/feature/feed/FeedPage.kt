@@ -69,7 +69,8 @@ import androidx.compose.ui.unit.sp
 import az.kendli.core.designsystem.KendliColors
 import az.kendli.core.model.Category
 import az.kendli.core.model.ListingCard
-import az.kendli.core.model.formatAzn
+import az.kendli.core.ui.localizedMainPrice
+import az.kendli.core.ui.localizedUnitPrice
 import az.kendli.core.ui.placeholderFor
 import coil3.compose.AsyncImage
 
@@ -201,10 +202,10 @@ private fun FeedInfo(
 
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                item.priceTotalQ?.let { formatAzn(it) } ?: stringResource(R.string.feed_negotiable),
+                item.localizedMainPrice() ?: stringResource(R.string.feed_negotiable),
                 color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, style = OverPhoto,
             )
-            item.unitPriceLabel?.let {
+            item.localizedUnitPrice()?.let {
                 Spacer(Modifier.width(10.dp))
                 Text(it, color = KendliColors.FieldSoft, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, style = OverPhoto, modifier = Modifier.padding(bottom = 3.dp))
             }
@@ -386,6 +387,7 @@ internal fun FeedMessage.textRes(): Int = when (this) {
     FeedMessage.NotFound -> R.string.feed_err_not_found
     FeedMessage.RateLimited -> R.string.feed_err_rate_limited
     FeedMessage.ContactRateLimited -> R.string.feed_err_contact_limit
+    FeedMessage.DemoListing -> R.string.feed_err_demo_listing
     FeedMessage.TranslationUnavailable -> R.string.feed_err_translation_unavailable
     FeedMessage.SameLanguage -> R.string.feed_err_same_language
     FeedMessage.Blocked -> R.string.feed_err_blocked

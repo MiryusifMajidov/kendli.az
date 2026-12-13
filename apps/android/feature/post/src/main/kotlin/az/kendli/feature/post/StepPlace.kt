@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import az.kendli.core.designsystem.KendliColors
+import az.kendli.core.model.DistrictCenters
 import az.kendli.core.ui.OsmMap
 import az.kendli.core.ui.SecondaryButton
 import java.util.Locale
@@ -137,11 +139,18 @@ internal fun StepPlace(state: PostUiState, vm: PostViewModel) {
         SectionLabel(stringResource(R.string.post_place_map))
         HelpText(stringResource(R.string.post_place_map_hint))
         Spacer(Modifier.size(8.dp))
+        // Right after a district is picked the map shows that district; otherwise the pin, else the district.
+        val districtCenter = draft.district?.center
+        val showDistrict = districtCenter != null && (state.mapOnDistrict || draft.point == null)
         key(state.mapVersion) {
             OsmMap(
                 modifier = Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(16.dp)),
-                center = draft.point,
-                zoom = if (draft.point != null) 14.0 else 7.5,
+                center = if (showDistrict) districtCenter else draft.point,
+                zoom = when {
+                    showDistrict -> DistrictCenters.DISTRICT_ZOOM
+                    draft.point != null -> 14.0
+                    else -> 7.5
+                },
                 picked = draft.point,
                 onPick = vm::pickPoint,
             )
@@ -203,7 +212,8 @@ private fun PickerField(text: String, placeholder: Boolean, onClick: () -> Unit)
 private fun DistrictPicker(state: PostUiState, vm: PostViewModel, onClose: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var query by rememberSaveable { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = KendliColors.Ground) {
+    // The sheet is its own window: its search field must not join the step's "Next" chain.
+    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = KendliColors.Ground) { CompositionLocalProvider(LocalFocusChain provides null) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.9f).padding(horizontal = 16.dp)) {
             Text(stringResource(R.string.post_place_choose_district), style = MaterialTheme.typography.titleLarge, color = KendliColors.Ink)
             Spacer(Modifier.size(12.dp))
@@ -252,7 +262,7 @@ private fun DistrictPicker(state: PostUiState, vm: PostViewModel, onClose: () ->
             }
             Spacer(Modifier.size(8.dp))
         }
-    }
+    } }
 }
 
 /** Case- and accent-insensitive "contains" search, so "seki" finds "Şəki". */

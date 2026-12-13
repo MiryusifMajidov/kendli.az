@@ -70,7 +70,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import az.kendli.core.designsystem.KendliColors
-import az.kendli.core.model.formatAzn
+import az.kendli.core.model.priceMainLabel
 import az.kendli.core.navigation.ChatRoute
 import az.kendli.core.navigation.EditListingRoute
 import az.kendli.core.navigation.ListingRoute
@@ -256,7 +256,7 @@ private fun ConversationRow(c: ConversationDto, nowMs: Long, zone: TimeZone, onC
                 }
             }
             Text(
-                c.listing.title + " · " + (c.listing.priceTotalQ?.let { formatAzn(it) } ?: stringResource(R.string.inbox_negotiable)),
+                c.listing.title + " · " + (priceMainLabel(c.listing.priceTotalQ, null, null, null as String?) ?: stringResource(R.string.inbox_negotiable)),
                 color = KendliColors.Muted,
                 fontSize = 16.sp,
                 maxLines = 1,

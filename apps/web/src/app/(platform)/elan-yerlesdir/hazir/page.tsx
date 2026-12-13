@@ -59,14 +59,25 @@ async function Done({ searchParams }: { searchParams: SearchParams }) {
         <p className="max-w-[56ch] text-[17px] leading-relaxed text-ink-2">{s.doneText}</p>
         {photosFailed && <p role="status" className="rounded-2xl bg-[#fff1d6] p-4 text-[15px] font-semibold text-[#7a4e00]">{s.donePhotosFailed}</p>}
 
-        <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-white p-5">
-          <p className="text-lg font-extrabold">{s.promoteTitle}</p>
-          <p className="text-base text-ink-2">{s.promoteText}</p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href={`/kabinet/elan/${l.id}/one-cixar`} variant="wheat" size="lg">{s.promote}</ButtonLink>
-            <ButtonLink href="/kabinet" variant="secondary" size="lg">{s.myListings}</ButtonLink>
+        {l.status === "active" ? (
+          <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-white p-5">
+            <p className="text-lg font-extrabold">{s.promoteTitle}</p>
+            <p className="text-base text-ink-2">{s.promoteText}</p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href={`/kabinet/elan/${l.id}/one-cixar`} variant="wheat" size="lg">{s.promote}</ButtonLink>
+              <ButtonLink href="/kabinet" variant="secondary" size="lg">{s.myListings}</ButtonLink>
+            </div>
           </div>
-        </div>
+        ) : (
+          // A listing under review cannot be promoted yet (the API refuses it), so no promote link here.
+          <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5">
+            <ButtonLink href="/kabinet" size="lg" className="self-start">{s.myListings}</ButtonLink>
+            <p role="note" className="flex items-start gap-2 rounded-2xl bg-field-soft p-4 text-base text-ink-2">
+              <svg className="mt-0.5 shrink-0 text-field" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
+              <span>{s.promoteLater}</span>
+            </p>
+          </div>
+        )}
         <ButtonLink href="/elan-yerlesdir" variant="ghost" className="self-start">{s.postAnother}</ButtonLink>
       </section>
 

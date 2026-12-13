@@ -10,6 +10,8 @@ enum class FeedMessage {
     NotFound,
     RateLimited,
     ContactRateLimited,
+    /** A sample listing: the seller has no phone. */
+    DemoListing,
     TranslationUnavailable,
     SameLanguage,
     Blocked,
@@ -27,6 +29,7 @@ fun messageOf(error: Throwable): FeedMessage = when (error) {
     is ApiException -> when (error.code) {
         "listing_not_found" -> FeedMessage.NotFound
         "contact_rate_limited" -> FeedMessage.ContactRateLimited
+        "demo_listing" -> FeedMessage.DemoListing
         "rate_limited" -> FeedMessage.RateLimited
         "translation_unavailable" -> FeedMessage.TranslationUnavailable
         "user_blocked", "account_blocked" -> FeedMessage.Blocked

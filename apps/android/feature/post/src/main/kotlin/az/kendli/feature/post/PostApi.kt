@@ -94,7 +94,11 @@ import kotlinx.serialization.Serializable
     val isOther: Boolean = false,
 )
 
-@Serializable private data class DistrictDto(val id: Int, val name: String, val kind: String? = null)
+/** [center] is read if the API sends one; otherwise the seed table in DistrictCenters is used. */
+@Serializable private data class DistrictDto(val id: Int, val name: String, val kind: String? = null, val center: CenterDto? = null) {
+    fun toDistrict() = District(id, name, center?.lat, center?.lng)
+}
+@Serializable private data class CenterDto(val lat: Double, val lng: Double)
 @Serializable private data class VillageDto(val id: Int, val name: String)
 @Serializable private data class ReverseDto(val district: DistrictDto? = null)
 
@@ -109,7 +113,7 @@ class PostApi(private val http: KendliHttp) {
 
     /** GET /geo/districts?lang= */
     suspend fun districts(lang: String): List<District> = io {
-        http.client.get("geo/districts") { parameter("lang", lang) }.body<List<DistrictDto>>().map { District(it.id, it.name) }
+        http.client.get("geo/districts") { parameter("lang", lang) }.body<List<DistrictDto>>().map { it.toDistrict() }
     }
 
     /** GET /geo/districts/:id/villages?q=&lang= — village names only. */
@@ -126,7 +130,7 @@ class PostApi(private val http: KendliHttp) {
             parameter("lat", lat)
             parameter("lng", lng)
             parameter("lang", lang)
-        }.body<ReverseDto>().district?.let { District(it.id, it.name) }
+        }.body<ReverseDto>().district?.toDistrict()
     }
 
     /** POST /listings — the new listing waits for moderation ("pending"). */
