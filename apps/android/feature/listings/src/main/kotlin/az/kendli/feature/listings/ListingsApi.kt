@@ -58,6 +58,22 @@ private data class ContactBody(val channel: String)
 @Serializable
 data class ContactInfo(val phone: String, val whatsappUrl: String? = null)
 
+/** GET /search/suggest → one suggestion row (see the search suggest contract). */
+@Serializable
+data class SuggestItem(val text: String, val kind: String? = null, val category: String? = null, val typeId: Int? = null)
+
+/** What the server understood from the words (district, category, price, area); not applied automatically yet. */
+@Serializable
+data class SuggestParsed(val districtId: Int? = null, val category: String? = null, val priceMaxQ: Long? = null, val areaSot: Double? = null)
+
+/** GET /search/suggest?q=&lang= → suggestions, a possible spelling fix and parsed filters. */
+@Serializable
+data class SuggestResponse(
+    val suggestions: List<SuggestItem> = emptyList(),
+    val didYouMean: String? = null,
+    val parsed: SuggestParsed? = null,
+)
+
 /** Endpoints the browse tabs use besides the shared search (KendliApi.search). */
 class ListingsApi(private val http: KendliHttp) {
 
@@ -76,6 +92,14 @@ class ListingsApi(private val http: KendliHttp) {
         http.client.get("listings/map") {
             parameter("bbox", bbox)
             category?.let { parameter("category", it) }
+        }.body()
+    }
+
+    /** Suggestions while typing. Newer endpoint: callers must treat any failure (404 included) as "no suggestions". */
+    suspend fun suggest(q: String, lang: String = lang()): SuggestResponse = apiCall {
+        http.client.get("search/suggest") {
+            parameter("q", q.take(100))
+            parameter("lang", lang)
         }.body()
     }
 

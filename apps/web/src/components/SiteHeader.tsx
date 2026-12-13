@@ -4,8 +4,10 @@ import { Logo } from "@/components/Logo";
 import { buttonClass } from "@/components/ui/Button";
 import { getSession } from "@/lib/server/session";
 import { serverApi } from "@/lib/server/api";
+import { SearchCombobox } from "@/components/search/SearchCombobox";
 import { common } from "@/i18n/common";
-import { t } from "@/i18n";
+import { searchDicts } from "@/i18n/search";
+import { getLang, t } from "@/i18n";
 
 async function AccountArea() {
   const s = await t(common);
@@ -57,21 +59,25 @@ async function Nav() {
   );
 }
 
+/** Live-suggest search box (md and up); submitting opens the /axtaris results page. */
 async function SearchBox() {
-  const s = await t(common);
+  const [c, lang] = await Promise.all([t(common), getLang()]);
   return (
-    <form action="/elanlar" className="ml-2 hidden h-12 max-w-[560px] flex-1 items-center gap-2 rounded-full border border-line bg-ground pl-5 pr-1.5 md:flex" role="search">
-      <input name="q" type="search" placeholder={s.searchPlaceholder} aria-label={s.search} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none" />
-      <button className="h-9 rounded-full bg-ink px-4 text-sm font-bold text-white">{s.search}</button>
-    </form>
+    <div className="ml-2 hidden max-w-[560px] flex-1 md:flex">
+      <SearchCombobox
+        s={searchDicts[lang]}
+        lang={lang}
+        categoryLabels={{ land: c.land, machinery: c.machinery, market: c.market, service: c.services }}
+      />
+    </div>
   );
 }
 
-/** Below md the search box is hidden; this icon opens the listings page, which has its own search field. */
+/** Below md the search box is hidden; this icon opens /axtaris, whose search field is focused on arrival. */
 async function MobileSearch() {
   const s = await t(common);
   return (
-    <Link href="/elanlar" aria-label={s.openSearch} className="grid size-12 shrink-0 place-items-center rounded-full border border-line bg-white hover:bg-ground md:hidden">
+    <Link href="/axtaris" aria-label={s.openSearch} className="grid size-12 shrink-0 place-items-center rounded-full border border-line bg-white hover:bg-ground md:hidden">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
     </Link>
   );

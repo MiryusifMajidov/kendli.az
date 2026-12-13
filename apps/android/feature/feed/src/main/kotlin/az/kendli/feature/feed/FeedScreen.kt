@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,10 +57,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import az.kendli.core.designsystem.KendliColors
 import az.kendli.core.model.Category
-import az.kendli.core.navigation.LandMachineryRoute
+import az.kendli.core.navigation.SearchRoute
 import az.kendli.core.navigation.ListingRoute
 import az.kendli.core.navigation.LoginRoute
 import az.kendli.core.navigation.ReportRoute
@@ -75,6 +75,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun FeedScreen(nav: NavController, vm: FeedViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -88,7 +89,7 @@ fun FeedScreen(nav: NavController, vm: FeedViewModel = koinViewModel()) {
                     is FeedEffect.Dial -> try {
                         context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${effect.phone}")))
                     } catch (e: ActivityNotFoundException) {
-                        scope.launch { snackbar.showSnackbar(context.getString(FeedMessage.NoDialer.textRes())) }
+                        scope.launch { snackbar.showSnackbar(resources.getString(FeedMessage.NoDialer.textRes())) }
                     }
                     is FeedEffect.Share -> {
                         val send = Intent(Intent.ACTION_SEND).apply {
@@ -96,14 +97,14 @@ fun FeedScreen(nav: NavController, vm: FeedViewModel = koinViewModel()) {
                             putExtra(Intent.EXTRA_TEXT, effect.text)
                         }
                         try {
-                            context.startActivity(Intent.createChooser(send, context.getString(R.string.feed_share_chooser)))
+                            context.startActivity(Intent.createChooser(send, resources.getString(R.string.feed_share_chooser)))
                         } catch (e: ActivityNotFoundException) {
-                            scope.launch { snackbar.showSnackbar(context.getString(FeedMessage.Unknown.textRes())) }
+                            scope.launch { snackbar.showSnackbar(resources.getString(FeedMessage.Unknown.textRes())) }
                         }
                     }
                     is FeedEffect.Show -> scope.launch {
                         snackbar.currentSnackbarData?.dismiss()
-                        snackbar.showSnackbar(context.getString(effect.message.textRes()))
+                        snackbar.showSnackbar(resources.getString(effect.message.textRes()))
                     }
                 }
             }
@@ -141,13 +142,7 @@ fun FeedScreen(nav: NavController, vm: FeedViewModel = koinViewModel()) {
         FeedTopBar(
             selected = state.category,
             onSelect = vm::selectCategory,
-            onSearch = {
-                nav.navigate(LandMachineryRoute) {
-                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            },
+            onSearch = { nav.navigate(SearchRoute()) },
             nav = nav,
         )
 

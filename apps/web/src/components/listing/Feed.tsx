@@ -7,7 +7,7 @@ import { errorText, fmt, type ListingStrings } from "@/i18n/listing";
 import { loadFeedExtras, loadFeedPage, recordView, revealContact, translateListing, type FeedExtras } from "./actions";
 import { CATEGORY_FALLBACK_PHOTO, countText, priceText, quantityText, unitPriceText } from "./format";
 import { ChevronDown, ChevronUp, CommentIcon, EyeIcon, LanguagesIcon, PhoneIcon, PinIcon } from "./Icons";
-import { ReactionButtons, ShareButton } from "./Reactions";
+import { RAIL_ICON, ReactionButtons, ShareButton } from "./Reactions";
 import type { SearchItem } from "./types";
 
 const PAGE_LIMIT = 20;
@@ -103,7 +103,7 @@ export function Feed({
   }
 
   const x = extras[current.id];
-  const navBtn = "grid size-14 place-items-center rounded-full border border-line bg-white text-ink shadow-sm hover:bg-ground disabled:opacity-40 disabled:hover:bg-white";
+  const navBtn = "grid size-[52px] place-items-center rounded-full border border-line bg-white text-ink shadow-sm hover:bg-ground disabled:opacity-40 disabled:hover:bg-white";
 
   return (
     <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start sm:justify-center">
@@ -127,13 +127,13 @@ export function Feed({
             />
           ) : (
             <>
-              <span className="size-14 animate-pulse rounded-full bg-line" />
-              <span className="size-14 animate-pulse rounded-full bg-line" />
+              <span className="size-[52px] animate-pulse rounded-full bg-line" />
+              <span className="size-[52px] animate-pulse rounded-full bg-line" />
             </>
           )}
           <div className="flex flex-col items-center gap-1">
-            <Link href={`/elan/${current.id}#serhler`} aria-label={`${s.comments} (${x?.engagement?.comments ?? 0})`} className="grid size-14 place-items-center rounded-full border border-line bg-white text-ink shadow-sm hover:bg-ground">
-              <CommentIcon />
+            <Link href={`/elan/${current.id}#serhler`} aria-label={`${s.comments} (${x?.engagement?.comments ?? 0})`} className="grid size-[52px] place-items-center rounded-full border border-line bg-white text-ink shadow-sm hover:bg-ground">
+              <CommentIcon size={RAIL_ICON} />
             </Link>
             <span className="max-w-16 text-center text-[13px] font-bold leading-tight text-ink-2" aria-hidden="true">{countText(x?.engagement?.comments ?? 0, lang)}</span>
           </div>
@@ -142,10 +142,10 @@ export function Feed({
         </div>
         <div className="flex flex-row justify-center gap-3 sm:mt-4 sm:flex-col">
           <button type="button" onClick={() => move(-1)} disabled={index === 0} aria-label={s.previous} className={navBtn}>
-            <ChevronUp />
+            <ChevronUp size={RAIL_ICON} />
           </button>
           <button type="button" onClick={() => move(1)} disabled={index >= items.length - 1} aria-label={s.next} className={navBtn}>
-            <ChevronDown />
+            <ChevronDown size={RAIL_ICON} />
           </button>
         </div>
         <p className="hidden max-w-[7rem] text-center text-[13px] text-muted sm:block">{s.feedKeyboardHint}</p>
@@ -184,8 +184,10 @@ function FeedCard({ item, extras, s, lang }: { item: SearchItem; extras?: FeedEx
 
   return (
     <article aria-label={item.title} className="w-full max-w-[480px] overflow-hidden rounded-[28px] border border-line bg-white shadow-sm">
-      <div className="relative aspect-[4/5] max-h-[62vh] w-full overflow-hidden bg-line sm:max-h-[58vh]">
-        <img src={photo} alt="" className="size-full object-cover" />
+      <div className="relative isolate aspect-[4/5] max-h-[62vh] w-full overflow-hidden bg-ink sm:max-h-[58vh]">
+        {/* The whole photo, centred over a blurred, darkened, enlarged copy of itself: nothing cropped, no bars. */}
+        <img src={photo} alt="" aria-hidden="true" className="absolute inset-0 -z-10 size-full scale-125 object-cover" style={{ filter: "blur(24px) brightness(.55)", WebkitFilter: "blur(24px) brightness(.55)" }} />
+        <img src={photo} alt="" className="relative size-full object-contain" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {item.isVip && <span className="inline-flex h-7 items-center rounded-lg bg-wheat px-2.5 text-xs font-extrabold uppercase tracking-wide text-ink">{s.vip}</span>}
           <span className="inline-flex h-7 items-center rounded-lg bg-white/95 px-2.5 text-[13px] font-bold text-ink">{categoryLabel}</span>
@@ -251,14 +253,14 @@ function CallButton({ listingId, s }: { listingId: string; s: ListingStrings }) 
     });
   }
 
-  const cls = "grid size-14 place-items-center rounded-full bg-field text-white shadow-sm hover:bg-field-dark disabled:bg-line-strong disabled:text-muted";
+  const cls = "grid size-[52px] place-items-center rounded-full bg-field text-white shadow-sm hover:bg-field-dark disabled:bg-line-strong disabled:text-muted";
   return (
     <div className="relative flex flex-col items-center gap-1">
       {phone ? (
-        <a href={`tel:${phone}`} aria-label={`${s.call}: ${phone}`} className={cls}><PhoneIcon /></a>
+        <a href={`tel:${phone}`} aria-label={`${s.call}: ${phone}`} className={cls}><PhoneIcon size={RAIL_ICON} /></a>
       ) : (
         <button type="button" onClick={call} disabled={pending || unavailable} aria-label={unavailable ? `${s.call} — ${s.soon}` : s.call} className={cls}>
-          <PhoneIcon />
+          <PhoneIcon size={RAIL_ICON} />
         </button>
       )}
       <span className="max-w-16 text-center text-[13px] font-bold leading-tight text-ink-2" aria-hidden="true">{unavailable ? s.soon : s.call}</span>

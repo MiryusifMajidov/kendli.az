@@ -100,4 +100,40 @@
     <string name="listings_error_server">Произошла ошибка. Попробуйте чуть позже.</string>
     <string name="listings_error_title">Не удалось показать объявления</string>
     <string name="listings_area_suffix">сот</string>
+
+    <string name="listings_search_all_hint">Что ищете? Напр.: помидоры</string>
+    <string name="listings_search_voice">Голосовой поиск</string>
+    <string name="listings_search_voice_prompt">Скажите, что вы ищете</string>
+    <string name="listings_search_recent">Недавние поиски</string>
+    <string name="listings_search_recent_clear">Удалить все</string>
+    <string name="listings_search_recent_remove">Удалить: %1$s</string>
+    <string name="listings_search_categories">Категории</string>
+    <string name="listings_cat_land">Земля</string>
+    <string name="listings_cat_machinery">Техника</string>
+    <string name="listings_cat_market">Рынок</string>
+    <string name="listings_cat_service">Услуги</string>
+    <plurals name="listings_search_found">
+        <item quantity="one">Найдено %d объявление</item>
+        <item quantity="few">Найдено %d объявления</item>
+        <item quantity="many">Найдено %d объявлений</item>
+        <item quantity="other">Найдено %d объявления</item>
+    </plurals>
+    <plurals name="listings_search_suggestions_count">
+        <item quantity="one">%d вариант</item>
+        <item quantity="few">%d варианта</item>
+        <item quantity="many">%d вариантов</item>
+        <item quantity="other">%d варианта</item>
+    </plurals>
+    <string name="listings_search_replaced">По запросу «%1$s» ничего не найдено. Показаны результаты для «%2$s».</string>
+    <string name="listings_search_original">Искать «%1$s»</string>
+    <string name="listings_search_did_you_mean">Может быть, вы имели в виду «%1$s»?</string>
+    <string name="listings_search_empty_title">Ничего не найдено</string>
+    <string name="listings_search_tips">Совет:</string>
+    <string name="listings_search_tip_spelling">Проверьте написание</string>
+    <string name="listings_search_tip_shorter">Напишите слово короче</string>
+    <string name="listings_search_everywhere">Искать везде</string>
+    <string name="listings_search_kind_listing">Объявление</string>
+    <string name="listings_search_kind_type">Тип</string>
+    <string name="listings_search_kind_popular">Часто ищут</string>
+    <string name="listings_search_kind_recent">Недавний поиск</string>
 </resources>

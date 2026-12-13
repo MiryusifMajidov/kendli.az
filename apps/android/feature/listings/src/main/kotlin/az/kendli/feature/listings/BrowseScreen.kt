@@ -113,6 +113,7 @@ import az.kendli.core.navigation.ListingRoute
 import az.kendli.core.navigation.LoginRoute
 import az.kendli.core.navigation.PostRoute
 import az.kendli.core.navigation.SavedSearchesRoute
+import az.kendli.core.navigation.SearchRoute
 import az.kendli.core.ui.ChipRow
 import az.kendli.core.ui.InboxButton
 import az.kendli.core.ui.KendliTopBar
@@ -274,13 +275,29 @@ private fun BrowseScreen(state: BrowseUiState, vm: BrowseViewModel, nav: NavCont
                         state.isEmpty -> fullSpan("empty") {
                             Box(Modifier.fillMaxWidth().heightIn(min = 360.dp)) {
                                 if (state.filters.isFiltered) {
-                                    MessageState(
-                                        title = stringResource(R.string.listings_empty_filtered_title),
-                                        body = stringResource(R.string.listings_empty_filtered_body),
-                                        actionText = stringResource(R.string.listings_clear_filters),
-                                        onAction = vm::clearFilters,
-                                        icon = Icons.Outlined.SearchOff,
-                                    )
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Box(Modifier.fillMaxWidth().heightIn(min = 300.dp)) {
+                                            MessageState(
+                                                title = stringResource(R.string.listings_empty_filtered_title),
+                                                body = stringResource(R.string.listings_empty_filtered_body),
+                                                actionText = stringResource(R.string.listings_clear_filters),
+                                                onAction = vm::clearFilters,
+                                                icon = Icons.Outlined.SearchOff,
+                                            )
+                                        }
+                                        // The words may match in another tab: search every category with the same text.
+                                        val words = state.queryText.trim()
+                                        if (words.isNotEmpty()) {
+                                            TextButton(
+                                                onClick = { nav.navigate(SearchRoute(words)) },
+                                                modifier = Modifier.heightIn(min = 48.dp),
+                                            ) {
+                                                Icon(Icons.Outlined.Search, contentDescription = null, tint = KendliColors.Field)
+                                                Spacer(Modifier.width(8.dp))
+                                                Text(stringResource(R.string.listings_search_everywhere), color = KendliColors.Field, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                    }
                                 } else {
                                     MessageState(
                                         title = stringResource(R.string.listings_empty_title),

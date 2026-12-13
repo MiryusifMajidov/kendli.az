@@ -174,7 +174,7 @@ private fun SavedSearchRow(item: SavedSearch, deleting: Boolean, onOpen: () -> U
 }
 
 /** Same switch as the bottom bar, so each tab keeps its own back stack. */
-private fun <T : Any> NavController.openTab(route: T) {
+internal fun <T : Any> NavController.openTab(route: T) {
     navigate(route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true

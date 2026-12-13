@@ -1,6 +1,11 @@
 package az.kendli.feature.feed
 
+import android.os.Build
+import android.provider.Settings
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,13 +46,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -73,6 +84,7 @@ import az.kendli.core.ui.localizedMainPrice
 import az.kendli.core.ui.localizedUnitPrice
 import az.kendli.core.ui.placeholderFor
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
 
 /** What a feed page can ask for; the screen wires each to the view model or navigation. */
 class FeedPageActions(
@@ -138,18 +150,44 @@ internal fun FeedPage(
     }
 }
 
+/**
+ * The whole photo (never cut), centred over a soft, darkened copy of itself that fills the screen,
+ * so there are no black bars. API 31+ blurs with RenderEffect; older phones get a tiny decode of the
+ * same picture upscaled (which already looks soft) and a stronger darkening.
+ */
 @Composable
 private fun FeedPhoto(url: String?, category: Category) {
-    AsyncImage(
-        model = url,
-        contentDescription = null,
-        placeholder = painterResource(placeholderFor(category)),
-        error = painterResource(placeholderFor(category)),
-        fallback = painterResource(placeholderFor(category)),
-        contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize(),
-    )
+    val placeholder = painterResource(placeholderFor(category))
+    val context = LocalContext.current
+    val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    Box(Modifier.fillMaxSize()) {
+        if (url != null) {
+            val backdrop = remember(url, canBlur) {
+                ImageRequest.Builder(context).data(url).apply { if (!canBlur) size(BACKDROP_SMALL_PX) }.build()
+            }
+            AsyncImage(
+                model = backdrop,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().then(if (canBlur) Modifier.blur(24.dp) else Modifier),
+            )
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (canBlur) 0.45f else 0.6f)))
+        }
+        AsyncImage(
+            model = url,
+            contentDescription = null,
+            placeholder = placeholder,
+            error = placeholder,
+            fallback = placeholder,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.Center,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
+
+/** Decode size of the backdrop on phones without blur: tiny, so upscaling makes it soft. */
+private const val BACKDROP_SMALL_PX = 24
 
 /** Bottom-left: seller, title, price, village, description and the two text buttons. */
 @Composable
@@ -283,40 +321,38 @@ private fun Pill(text: String, icon: ImageVector, onClick: () -> Unit, backgroun
     }
 }
 
-/** Right rail: like, comments, save, share, call — 52 dp circles with a count or a word under each. */
+/** Right rail: like, comments, save, share, call — same-size icons in 52 dp circles with a count or a word under each. */
 @Composable
 private fun FeedRail(reactions: Reactions?, calling: Boolean, actions: FeedPageActions) {
     val liked = reactions?.liked == true
     val saved = reactions?.saved == true
-    val plain = Color.Black.copy(alpha = 0.35f)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RailButton(
             icon = if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
             label = reactions?.let { compactCount(it.likes) },
             description = stringResource(if (liked) R.string.feed_unlike else R.string.feed_like),
-            background = if (liked) KendliColors.Danger else plain,
+            tint = if (liked) FeedColors.Like else Color.White,
+            popOn = liked,
             onClick = actions.onLike,
         )
         RailButton(
             icon = Icons.Outlined.ChatBubbleOutline,
             label = reactions?.let { compactCount(it.comments) },
             description = stringResource(R.string.feed_comments),
-            background = plain,
             onClick = actions.onComments,
         )
         RailButton(
             icon = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
             label = reactions?.let { compactCount(it.saves) },
             description = stringResource(if (saved) R.string.feed_unsave else R.string.feed_save),
-            background = if (saved) KendliColors.Wheat else plain,
-            tint = if (saved) KendliColors.Ink else Color.White,
+            tint = if (saved) FeedColors.Saved else Color.White,
+            popOn = saved,
             onClick = actions.onSave,
         )
         RailButton(
             icon = Icons.Outlined.Share,
             label = stringResource(R.string.feed_share),
             description = stringResource(R.string.feed_share),
-            background = plain,
             onClick = actions.onShare,
         )
         RailButton(
@@ -330,41 +366,68 @@ private fun FeedRail(reactions: Reactions?, calling: Boolean, actions: FeedPageA
     }
 }
 
+/**
+ * One rail button. [popOn] turning true (a like or save) plays a short spring "pop" (1 -> 1.25 -> 1);
+ * it plays only after the user's own tap (not on first composition or when reactions load) and not with "Remove animations".
+ */
 @Composable
 private fun RailButton(
     icon: ImageVector,
     label: String?,
     description: String,
-    background: Color,
     onClick: () -> Unit,
+    background: Color = FeedColors.RailCircle,
     tint: Color = Color.White,
     loading: Boolean = false,
+    popOn: Boolean = false,
 ) {
     val spoken = if (label != null && label != description) "$description, $label" else description
+    val scale = remember { Animatable(1f) }
+    val context = LocalContext.current
+    // "Remove animations" (animator duration scale 0) turns the pop off.
+    val reduceMotion = remember(context) {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+    var previous by remember { mutableStateOf(popOn) }
+    // Only the user's own tap pops; reactions arriving from the server (null -> liked) stay still.
+    var tapped by remember { mutableStateOf(false) }
+    LaunchedEffect(popOn) {
+        if (popOn && !previous && tapped && !reduceMotion) {
+            scale.animateTo(1.25f, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessHigh))
+            scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
+        }
+        previous = popOn
+        tapped = false
+    }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
         Surface(
-            onClick = onClick,
+            onClick = { tapped = true; onClick() },
             enabled = !loading,
             shape = CircleShape,
             color = background,
-            modifier = Modifier.size(52.dp).semantics { contentDescription = spoken },
+            modifier = Modifier
+                .size(52.dp)
+                .shadow(elevation = 6.dp, shape = CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
+                .semantics { contentDescription = spoken },
         ) {
             Box(contentAlignment = Alignment.Center) {
                 if (loading) {
                     CircularProgressIndicator(Modifier.size(24.dp), color = tint, strokeWidth = 2.5.dp)
                 } else {
-                    Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
+                    Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(RAIL_ICON).scale(scale.value))
                 }
             }
         }
         if (label != null) {
             Text(
                 label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, style = OverPhoto,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp),
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp),
             )
         }
     }
 }
+
+private val RAIL_ICON = 30.dp
 
 /** Round avatar, or a person icon when there is no photo. */
 @Composable
