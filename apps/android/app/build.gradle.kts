@@ -66,3 +66,10 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.coil.network)
 }
+
+dependencies {
+    testImplementation(platform(libs.koin.bom))
+    testImplementation(libs.koin.test)
+    testImplementation(libs.koin.test.junit4)
+    testImplementation(libs.junit)
+}
