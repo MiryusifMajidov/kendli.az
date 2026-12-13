@@ -189,15 +189,30 @@ export function canViewListingPhotos(
   return viewer.id === listing.userId || viewer.role === 'moderator' || viewer.role === 'admin';
 }
 
-/** Per-user upload quotas (requests per hour); they bound storage growth from objects nothing references yet. */
+/**
+ * Per-user upload quotas per hour; they bound storage growth from objects nothing references yet.
+ * listingPhotos counts photos, not requests: a seller can post 10 photos on each of 25 listings an hour,
+ * whether they send them one per request or in batches. The other kinds count requests.
+ */
 export const UPLOAD_QUOTAS = {
-  listingPhotos: 60,
+  listingPhotos: 250,
   avatar: 10,
   voice: 120,
   verification: 5,
 } as const;
 export type UploadKind = keyof typeof UPLOAD_QUOTAS;
 export const UPLOAD_QUOTA_WINDOW_S = 3600;
+
+/** Units a request consumes: one per photo for listing photos (at least 1, so empty requests still count). */
+export function uploadQuotaCost(kind: UploadKind, fileCount: number): number {
+  if (kind !== 'listingPhotos') return 1;
+  return Math.max(1, Math.floor(fileCount));
+}
+
+/** True when the window total after this request is over the kind's quota. */
+export function uploadQuotaExceeded(kind: UploadKind, usedAfter: number): boolean {
+  return usedAfter > UPLOAD_QUOTAS[kind];
+}
 
 export function uploadQuotaKey(kind: UploadKind, userId: string): string {
   return `media:quota:${kind}:${userId}`;

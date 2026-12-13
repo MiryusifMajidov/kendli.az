@@ -87,7 +87,7 @@ export class AdminListingsService {
     const [row] = await this.db.transaction(async (tx) => {
       const updated = await tx
         .update(listings)
-        .set({ status: 'active', updatedAt: new Date() })
+        .set({ status: 'active', rejectionReason: null, updatedAt: new Date() })
         .where(and(eq(listings.id, listingId), eq(listings.status, 'pending')))
         .returning({ id: listings.id, userId: listings.userId });
       // Flags have been reviewed; clearing them keeps a later re-flag from mixing with old reasons.
@@ -102,7 +102,7 @@ export class AdminListingsService {
   async reject(listingId: string, input: RejectListingInput) {
     const [row] = await this.db
       .update(listings)
-      .set({ status: 'rejected', updatedAt: new Date() })
+      .set({ status: 'rejected', rejectionReason: input.reason, updatedAt: new Date() })
       .where(and(eq(listings.id, listingId), inArray(listings.status, ['pending', 'active'])))
       .returning({ userId: listings.userId });
     if (!row) throw await this.notPending(listingId);

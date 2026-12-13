@@ -26,6 +26,11 @@ export class ChatController {
     return this.chat.listConversations(userId);
   }
 
+  @Get('conversations/:id')
+  one(@CurrentUserId() userId: string, @Param('id', new ParseUUIDPipe()) id: string) {
+    return this.chat.getConversation(userId, id);
+  }
+
   @Get('conversations/:id/messages')
   messages(
     @CurrentUserId() userId: string,

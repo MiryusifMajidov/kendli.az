@@ -5,6 +5,7 @@ import { and, count, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 import { DB, type Database } from '../database/database.module.js';
 import { conversations, listingPhotos, listings, messages, users } from '../database/schema/index.js';
 import type { Env } from '../config/env.js';
+import { cardPhotoUrl } from '../common/listing-cards.js';
 import { Events, type MessageCreatedEvent } from '../common/events.js';
 import { BlocksService } from './blocks.service.js';
 import { ChatRealtime } from './chat-realtime.service.js';
@@ -12,7 +13,7 @@ import { ChatRateLimiter } from './chat-rate-limiter.service.js';
 import type { SendMessageInput } from './chat.dto.js';
 import {
   PAGE_SIZE, buildPreview, decodeCursor, encodeCursor, isAllowedMediaKey, mediaObjectPath, messagingRestriction,
-  otherParticipant, participantRole, startConversationError, type ConversationParties, type MessageType,
+  otherParticipant, participantRole, readEventPayload, startConversationError, type ConversationParties, type MessageType,
 } from './chat.rules.js';
 
 type MessageRow = typeof messages.$inferSelect;
@@ -54,7 +55,18 @@ export class ChatService {
     return this.toConversationDto(conv!);
   }
 
-  async listConversations(userId: string) {
+  listConversations(userId: string) {
+    return this.inbox(userId);
+  }
+
+  /** One thread in the same shape as an inbox item. Non-members get the same 404 as a missing thread. */
+  async getConversation(userId: string, conversationId: string) {
+    const [item] = await this.inbox(userId, conversationId);
+    if (!item) throw new NotFoundException({ code: 'conversation_not_found' });
+    return item;
+  }
+
+  private async inbox(userId: string, conversationId?: string) {
     const otherId = sql`case when ${conversations.buyerId} = ${userId} then ${conversations.sellerId} else ${conversations.buyerId} end`;
     const rows = await this.db
       .select({
@@ -82,9 +94,14 @@ export class ChatService {
       .from(conversations)
       .innerJoin(listings, eq(listings.id, conversations.listingId))
       .innerJoin(users, eq(users.id, otherId))
-      .where(or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)))
+      .where(
+        and(
+          or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)),
+          conversationId ? eq(conversations.id, conversationId) : undefined,
+        ),
+      )
       .orderBy(desc(conversations.lastMessageAt))
-      .limit(INBOX_LIMIT);
+      .limit(conversationId ? 1 : INBOX_LIMIT);
 
     return rows.map((r) => ({
       id: r.id,
@@ -93,7 +110,7 @@ export class ChatService {
         title: r.listingTitle,
         priceTotalQ: r.listingPriceTotalQ,
         photoKey: r.photoKey,
-        photoUrl: r.photoKey ? `${this.publicBase}/${r.photoKey}/400.webp` : null,
+        photoUrl: cardPhotoUrl(this.publicBase, r.photoKey),
       },
       // A deleted account keeps its threads but no longer shows its profile.
       otherParty: {
@@ -183,7 +200,7 @@ export class ChatService {
       .where(and(eq(messages.conversationId, conversationId), ne(messages.senderId, userId), isNull(messages.readAt)))
       .returning({ id: messages.id });
     if (updated.length > 0) {
-      this.realtime.toUsers([userId, otherParticipant(conv, userId)], 'read', { conversationId, readAt });
+      this.realtime.toUsers([userId, otherParticipant(conv, userId)], 'read', readEventPayload(conversationId, userId, readAt));
     }
     return { conversationId, readAt, updated: updated.length };
   }

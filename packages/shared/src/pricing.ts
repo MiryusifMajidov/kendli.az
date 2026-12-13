@@ -1,3 +1,5 @@
+import { unitLabel, type Lang } from './units.js';
+
 /**
  * Money is stored as integer qəpik (1 ₼ = 100 qəpik) so sums never drift.
  * The seller types either the total price or the price of one unit; the other is derived.
@@ -36,4 +38,32 @@ export function formatAzn(q: number): string {
   const grouped = String(manat).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const sign = q < 0 ? '−' : '';
   return `${sign}${grouped}${qepik ? ',' + String(qepik).padStart(2, '0') : ''} ₼`;
+}
+
+export interface PriceLabelInput {
+  priceTotalQ: number | null;
+  priceUnitQ: number | null;
+  unit: string | null;
+  quantity: string | number | null;
+}
+
+export interface PriceLabels {
+  /** Big price line; null means "negotiable" — the caller prints its own text. */
+  main: string | null;
+  /** "425 ₼ / sot" in the seller's own unit; null when it would add nothing (single item, 'eded'). */
+  perUnit: string | null;
+}
+
+/**
+ * Price lines shown on cards and listing pages.
+ * - Quantity 1 of a real unit (rent per day, service per sot): "80 ₼ / gün" as the main line, no second line.
+ * - Otherwise the total, plus the unit price in the seller's unit (never for 'eded').
+ */
+export function priceLabels({ priceTotalQ, priceUnitQ, unit, quantity }: PriceLabelInput, lang: Lang = 'az'): PriceLabels {
+  const hasUnit = priceUnitQ != null && !!unit && unit !== 'eded';
+  const perUnitText = hasUnit ? `${formatAzn(priceUnitQ)} / ${unitLabel(unit, lang)}` : null;
+  const single = quantity != null && quantity !== '' && Number(quantity) === 1;
+  if (perUnitText && (single || priceTotalQ == null)) return { main: perUnitText, perUnit: null };
+  if (priceTotalQ == null) return { main: priceUnitQ != null ? formatAzn(priceUnitQ) : null, perUnit: null };
+  return { main: formatAzn(priceTotalQ), perUnit: single ? null : perUnitText };
 }

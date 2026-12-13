@@ -1,10 +1,9 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, desc, eq, lt, or, sql, type SQL } from 'drizzle-orm';
-import { derivePrice } from '@kendli/shared';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Events, type ListingCreatedEvent } from '../common/events.js';
 import { detectLang } from '../translation/translation.logic.js';
-import { MAX_PRICE_Q } from './listings.dto.js';
+import { priceColumns } from './listings.rules.js';
 import { DB, type Database } from '../database/database.module.js';
 import {
   landDetails, listingTypes, listings, machineryDetails, marketDetails, serviceDetails, users,
@@ -66,8 +65,8 @@ export class ListingsService {
   }
 
   async create(userId: string, input: CreateListingInput) {
-    const price = derivePrice({ mode: input.priceMode, amountQ: input.amountQ, quantity: input.quantity });
-    if (!price || price.totalQ > MAX_PRICE_Q) throw new BadRequestException({ code: 'price_invalid' });
+    const price = priceColumns(input);
+    if (!price) throw new BadRequestException({ code: 'price_invalid' });
 
     if (input.typeId) {
       const [type] = await this.db.select().from(listingTypes).where(eq(listingTypes.id, input.typeId));
@@ -87,10 +86,11 @@ export class ListingsService {
           title: input.title,
           description: input.description,
           lang: detectLang(`${input.title} ${input.description}`),
-          priceTotalQ: price.totalQ,
-          priceUnitQ: price.unitQ,
+          priceMode: price.priceMode,
+          priceTotalQ: price.priceTotalQ,
+          priceUnitQ: price.priceUnitQ,
           unit: input.unit,
-          quantity: String(input.quantity),
+          quantity: price.quantity,
           districtId: input.districtId,
           village: input.village,
           location: input.location ? { x: input.location.lng, y: input.location.lat } : undefined,

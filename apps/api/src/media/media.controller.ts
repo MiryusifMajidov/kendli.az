@@ -83,7 +83,7 @@ export class MediaController {
     @Param('listingId', new ParseUUIDPipe()) listingId: string,
     @UploadedFiles() files: UploadedBinary[] | undefined,
   ) {
-    await this.quota.take('listingPhotos', userId);
+    await this.quota.take('listingPhotos', userId, files?.length ?? 0);
     return this.photos.upload(userId, listingId, files ?? []);
   }
 

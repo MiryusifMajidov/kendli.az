@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, smallint, timestamp, pgEnum, real, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, smallint, timestamp, pgEnum, real, boolean, index, uniqueIndex } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const langEnum = pgEnum('lang', ['az', 'ru']);
@@ -16,6 +16,8 @@ export const users = pgTable('users', {
   verifiedLevel: smallint('verified_level').notNull().default(0),
   role: roleEnum('role').notNull().default('user'),
   blockedAt: timestamp('blocked_at', { withTimezone: true }),
+  /** Pre-launch sample sellers (scripts/demo). Their phone is never revealed; remove them before the public launch. */
+  isDemo: boolean('is_demo').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
 });

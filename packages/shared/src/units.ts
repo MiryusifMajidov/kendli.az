@@ -23,3 +23,26 @@ export const UNIT_LABEL_AZ: Record<Unit, string> = {
   gun: 'gün',
   ay: 'ay',
 };
+
+/** Russian labels for each unit (short forms, as printed after a price). */
+export const UNIT_LABEL_RU: Record<Unit, string> = {
+  sot: 'сот',
+  ha: 'га',
+  kq: 'кг',
+  ton: 'т',
+  eded: 'шт',
+  yeshik: 'ящик',
+  kise: 'мешок',
+  bas: 'гол.',
+  saat: 'час',
+  gun: 'день',
+  ay: 'мес.',
+};
+
+export type Lang = 'az' | 'ru';
+
+/** Label of a unit in the given language; unknown units are returned unchanged. */
+export function unitLabel(unit: string, lang: Lang = 'az'): string {
+  const table = lang === 'ru' ? UNIT_LABEL_RU : UNIT_LABEL_AZ;
+  return Object.prototype.hasOwnProperty.call(table, unit) ? table[unit as Unit] : unit;
+}

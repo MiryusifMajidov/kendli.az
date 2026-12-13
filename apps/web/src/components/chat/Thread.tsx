@@ -7,6 +7,7 @@ import { formatAzn } from "@kendli/shared";
 import { VerifiedMark } from "@/components/ui/Badge";
 import { inboxError, type InboxStrings } from "@/i18n/inbox";
 import { loadMessages, markConversationRead, sendTextMessage, sendVoiceMessage } from "@/lib/actions/inbox";
+import { CallButton } from "./CallButton";
 import { POLL_MS, useChatSocket } from "./ChatSocket";
 import { Composer } from "./Composer";
 import { clock, dayKey, dayLabel, mergeMessages, type Lang } from "./format";
@@ -229,19 +230,7 @@ export function Thread({ conversation, initialPage, s, lang }: {
             </p>
           )}
         </div>
-        <button
-          type="button"
-          disabled
-          aria-label={`${s.call} — ${s.callSoonHint}`}
-          title={s.callSoonHint}
-          className="hidden h-12 shrink-0 items-center gap-2 rounded-2xl border-[1.5px] border-line px-3 text-sm font-bold text-muted sm:inline-flex"
-        >
-          <PhoneIcon />
-          {s.callSoon}
-        </button>
-        <button type="button" disabled aria-label={`${s.call} — ${s.callSoonHint}`} title={s.callSoonHint} className="grid size-12 shrink-0 place-items-center rounded-full border border-line text-muted sm:hidden">
-          <PhoneIcon />
-        </button>
+        {!other.deleted && <CallButton listingId={conversation.listing.id} otherUserId={other.id} s={s} lang={lang} />}
         {!other.deleted && <ThreadMenu s={s} otherUserId={other.id} onBlocked={() => setBlocked(true)} />}
       </header>
 
@@ -370,13 +359,5 @@ function Bubble({ m, mine, s, lang }: { m: ChatMessage; mine: boolean; s: InboxS
       {m.body}
       {time}
     </div>
-  );
-}
-
-function PhoneIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
-    </svg>
   );
 }

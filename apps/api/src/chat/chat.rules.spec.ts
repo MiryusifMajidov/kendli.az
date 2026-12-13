@@ -157,3 +157,11 @@ describe('SendMessage schema', () => {
     expect(SendMessage.safeParse({ type: 'video', mediaKey: 'chat/x' }).success).toBe(false);
   });
 });
+
+describe("readEventPayload", () => {
+  it('names the reader so the other side can mark its own messages read', async () => {
+    const { readEventPayload } = await import('./chat.rules.js');
+    const at = new Date('2026-12-14T10:00:00Z');
+    expect(readEventPayload('c1', 'u1', at)).toEqual({ conversationId: 'c1', readerId: 'u1', readAt: at });
+  });
+});

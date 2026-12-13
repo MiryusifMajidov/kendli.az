@@ -1,12 +1,15 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { and, desc, eq, isNull, ne, sql, type SQL } from 'drizzle-orm';
 import { Events, type ListingPriceDroppedEvent } from '../common/events.js';
 import { DB, type Database } from '../database/database.module.js';
+import type { Env } from '../config/env.js';
+import { cardPhotoUrl, firstPhotoKey } from '../common/listing-cards.js';
 import { listings, users } from '../database/schema/index.js';
 import { loadActiveAccount } from './account-access.js';
 import type { EditListingInput, MyListingsQueryInput, PageQueryInput } from './users.dto.js';
-import { decodeCursor, encodeCursor, markSoldDecision, planListingEdit } from './users.rules.js';
+import { decodeCursor, encodeCursor, markSoldDecision, planListingEdit, type EditPrice } from './users.rules.js';
 
 const listingColumns = {
   id: listings.id,
@@ -17,6 +20,7 @@ const listingColumns = {
   priceTotalQ: listings.priceTotalQ,
   priceUnitQ: listings.priceUnitQ,
   unit: listings.unit,
+  priceMode: listings.priceMode,
   quantity: listings.quantity,
   village: listings.village,
   districtId: listings.districtId,
@@ -24,16 +28,30 @@ const listingColumns = {
   vipUntil: listings.vipUntil,
   createdAt: listings.createdAt,
   updatedAt: listings.updatedAt,
+  rejectionReason: listings.rejectionReason,
+  photoKey: firstPhotoKey,
 };
+
+type ListingRow = { photoKey: string | null } & Record<string, unknown>;
 
 const createdAtMs = sql`date_trunc('milliseconds', ${listings.createdAt})`;
 
 @Injectable()
 export class MyListingsService {
+  private readonly publicBase: string;
+
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly events: EventEmitter2,
-  ) {}
+    config: ConfigService<Env, true>,
+  ) {
+    this.publicBase = config.get('S3_PUBLIC_BASE', { infer: true });
+  }
+
+  /** Replaces the raw photo object prefix with the 400 px card URL. */
+  private withPhoto<T extends ListingRow>({ photoKey, ...row }: T) {
+    return { ...row, photoUrl: cardPhotoUrl(this.publicBase, photoKey) };
+  }
 
   /** Every listing the caller owns, in any status, newest first. */
   listMine(userId: string, q: MyListingsQueryInput) {
@@ -52,7 +70,8 @@ export class MyListingsService {
     const page = await this.page([eq(listings.userId, sellerId), eq(listings.status, 'active')], q);
     return {
       ...page,
-      items: page.items.map(({ status: _s, updatedAt: _u, vipUntil, ...rest }) => ({
+      // Moderation notes and the typed price mode are for the owner only.
+      items: page.items.map(({ status: _s, updatedAt: _u, rejectionReason: _r, priceMode: _p, vipUntil, ...rest }) => ({
         ...rest,
         isVip: vipUntil !== null && vipUntil > new Date(),
       })),
@@ -62,7 +81,12 @@ export class MyListingsService {
   async edit(userId: string, listingId: string, input: EditListingInput) {
     await loadActiveAccount(this.db, userId);
     const { priceMode, amountQ, quantity, ...rest } = input;
-    const price = priceMode && amountQ !== undefined && quantity !== undefined ? { mode: priceMode, amountQ, quantity } : undefined;
+    const price: EditPrice | undefined =
+      priceMode === 'negotiable'
+        ? { mode: 'negotiable', quantity }
+        : priceMode && amountQ !== undefined && quantity !== undefined
+          ? { mode: priceMode, amountQ, quantity }
+          : undefined;
 
     const priceDrop = await this.db.transaction(async (tx) => {
       // Row lock so two concurrent edits cannot both read the old price and double-emit a drop.
@@ -72,6 +96,7 @@ export class MyListingsService {
           title: listings.title,
           description: listings.description,
           priceTotalQ: listings.priceTotalQ,
+          category: listings.category,
         })
         .from(listings)
         .where(and(eq(listings.id, listingId), eq(listings.userId, userId)))
@@ -133,7 +158,7 @@ export class MyListingsService {
       .from(listings)
       .where(and(eq(listings.id, listingId), eq(listings.userId, userId)));
     if (!row) throw new NotFoundException({ code: 'listing_not_found' });
-    return row;
+    return this.withPhoto(row);
   }
 
   private async page(where: SQL[], q: { limit: number; cursor?: string }) {
@@ -151,6 +176,9 @@ export class MyListingsService {
       .limit(q.limit + 1);
     const items = rows.slice(0, q.limit);
     const last = items.at(-1);
-    return { items, nextCursor: rows.length > q.limit && last ? encodeCursor(last) : null };
+    return {
+      items: items.map((r) => this.withPhoto(r)),
+      nextCursor: rows.length > q.limit && last ? encodeCursor(last) : null,
+    };
   }
 }

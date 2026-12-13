@@ -24,11 +24,13 @@ export class ContactService {
     if (n > REVEALS_PER_HOUR) throw new HttpException({ code: 'contact_rate_limited' }, HttpStatus.TOO_MANY_REQUESTS);
 
     const [row] = await this.db
-      .select({ ownerId: listings.userId, phone: users.phone })
+      .select({ ownerId: listings.userId, phone: users.phone, isDemo: users.isDemo })
       .from(listings)
       .innerJoin(users, eq(users.id, listings.userId))
       .where(and(eq(listings.id, listingId), inArray(listings.status, ['active', 'sold']), isNull(users.deletedAt), isNull(users.blockedAt)));
     if (!row) throw new NotFoundException({ code: 'listing_not_found' });
+    // Sample listings have made-up sellers: never hand out a number that may belong to a real person.
+    if (row.isDemo) throw new HttpException({ code: 'demo_listing' }, HttpStatus.CONFLICT);
 
     if (row.ownerId !== viewer.userId) {
       const viewerHash = createHash('sha256').update(viewerKey).digest('hex');

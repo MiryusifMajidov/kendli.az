@@ -2,7 +2,8 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
-import { comments, likes, listingPhotos, listings, saves } from '../database/schema/index.js';
+import { comments, likes, listings, saves } from '../database/schema/index.js';
+import { cardPhotoUrl, firstPhotoKey } from '../common/listing-cards.js';
 import type { Env } from '../config/env.js';
 import type { PageQueryInput } from './engagement.dto.js';
 import { decodeCursor, encodeCursor } from './engagement.logic.js';
@@ -87,7 +88,7 @@ export class ReactionsService {
         status: listings.status,
         viewsCount: listings.viewsCount,
         isVip: sql<boolean>`coalesce(${listings.vipUntil} > now(), false)`,
-        coverKey: sql<string | null>`(select ${listingPhotos.objectKey} from ${listingPhotos} where ${listingPhotos.listingId} = ${listings.id} order by ${listingPhotos.position} limit 1)`,
+        coverKey: firstPhotoKey,
         reactedAt: table.createdAt,
         cursorAt: cursorTimestamp(table.createdAt),
       })
@@ -101,10 +102,11 @@ export class ReactionsService {
     const items = rows.slice(0, page.limit);
     const last = items.at(-1);
     return {
-      items: items.map(({ coverKey: key, cursorAt: _cursor, ...card }) => ({
-        ...card,
-        coverUrl: key ? `${this.mediaBase}/${key}` : null,
-      })),
+      items: items.map(({ coverKey: key, cursorAt: _cursor, ...card }) => {
+        const url = cardPhotoUrl(this.mediaBase, key);
+        // coverUrl used to be the bare object prefix (not an image); it now carries the same 400 px rendition.
+        return { ...card, photoUrl: url, coverUrl: url };
+      }),
       nextCursor: hasMore && last ? encodeCursor({ at: last.cursorAt, id: last.id }) : null,
     };
   }

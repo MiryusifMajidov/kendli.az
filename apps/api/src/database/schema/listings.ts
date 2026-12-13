@@ -36,11 +36,15 @@ export const listings = pgTable(
     priceTotalQ: bigint('price_total_q', { mode: 'number' }),
     priceUnitQ: bigint('price_unit_q', { mode: 'number' }),
     unit: varchar('unit', { length: 8 }),
+    /** How the seller typed the price: 'total' | 'unit' | 'negotiable' (service only, both prices null). Null on old rows. */
+    priceMode: varchar('price_mode', { length: 10 }).$type<'total' | 'unit' | 'negotiable'>(),
     quantity: numeric('quantity', { precision: 14, scale: 3 }),
     districtId: integer('district_id'),
     village: varchar('village', { length: 80 }),
     location: geometry('location', { type: 'point', mode: 'xy', srid: 4326 }),
     status: statusEnum('status').notNull().default('pending'),
+    /** Reason of the latest moderator rejection; cleared when the listing is approved. */
+    rejectionReason: varchar('rejection_reason', { length: 300 }),
     vipUntil: timestamp('vip_until', { withTimezone: true }),
     bumpedAt: timestamp('bumped_at', { withTimezone: true }).notNull().defaultNow(),
     viewsCount: integer('views_count').notNull().default(0),
@@ -62,7 +66,7 @@ export const listingPhotos = pgTable('listing_photos', {
   position: smallint('position').notNull().default(0),
   width: integer('width'),
   height: integer('height'),
-});
+}, (t) => [index('listing_photos_listing_idx').on(t.listingId, t.position)]);
 
 export const landDetails = pgTable('land_details', {
   listingId: uuid('listing_id').primaryKey().references(() => listings.id, { onDelete: 'cascade' }),

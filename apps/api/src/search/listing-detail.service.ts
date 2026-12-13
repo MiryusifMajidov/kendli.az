@@ -84,10 +84,15 @@ export class ListingDetailService {
         .orderBy(asc(listingPhotos.position)),
     ]);
 
-    const { location, userId: _userId, otherText, ...listing } = row.listing;
+    const { location, userId: _userId, otherText, rejectionReason, ...listing } = row.listing;
     const { deletedAt: _deletedAt, blockedAt: _blockedAt, ...seller } = row.seller;
     return {
-      listing: { ...listing, isVip: listing.vipUntil !== null && listing.vipUntil > new Date() },
+      listing: {
+        ...listing,
+        isVip: listing.vipUntil !== null && listing.vipUntil > new Date(),
+        // Moderator notes are shown to the owner only.
+        rejectionReason: isOwner ? rejectionReason : null,
+      },
       isOwner,
       details: details ? publicDetails(details) : null,
       photos: photos.map((p) => ({ id: p.id, width: p.width, height: p.height, urls: photoUrls(this.publicBase, p.objectKey) })),

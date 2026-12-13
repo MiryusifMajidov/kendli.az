@@ -104,7 +104,7 @@ describe('planListingEdit', () => {
     const plan = planListingEdit(active, { price: { mode: 'unit', amountQ: 4_000, quantity: 200 } });
     expect(plan).toEqual({
       ok: true,
-      patch: { priceTotalQ: 800_000, priceUnitQ: 4_000, quantity: '200' },
+      patch: { priceTotalQ: 800_000, priceUnitQ: 4_000, priceMode: 'unit', quantity: '200' },
       priceDrop: { oldTotalQ: 1_000_000, newTotalQ: 800_000 },
     });
   });
@@ -116,6 +116,19 @@ describe('planListingEdit', () => {
   it('rejects invalid prices and archived listings', () => {
     expect(planListingEdit(active, { price: { mode: 'total', amountQ: 100, quantity: 0 } })).toEqual({ ok: false, code: 'invalid_price' });
     expect(planListingEdit({ ...active, status: 'archived' }, { title: 'x' })).toEqual({ ok: false, code: 'listing_archived' });
+  });
+  it('makes a service price negotiable: both amounts null, no drop alert, no re-moderation', () => {
+    const service: EditableListing = { ...active, category: 'service' };
+    expect(planListingEdit(service, { price: { mode: 'negotiable' } })).toEqual({
+      ok: true,
+      patch: { priceTotalQ: null, priceUnitQ: null, priceMode: 'negotiable' },
+      priceDrop: null,
+    });
+    expect(planListingEdit(service, { price: { mode: 'negotiable', quantity: 3 } })).toMatchObject({ patch: { quantity: '3' } });
+  });
+  it('refuses a negotiable price outside services', () => {
+    expect(planListingEdit({ ...active, category: 'land' }, { price: { mode: 'negotiable' } })).toEqual({ ok: false, code: 'invalid_price' });
+    expect(planListingEdit(active, { price: { mode: 'negotiable' } })).toEqual({ ok: false, code: 'invalid_price' });
   });
 });
 
@@ -151,6 +164,11 @@ describe('EditListing input', () => {
     expect(EditListing.safeParse({ priceMode: 'total', amountQ: 100, quantity: 1.2345 }).success).toBe(false);
     expect(EditListing.safeParse({}).success).toBe(false);
     expect(EditListing.safeParse({ userId: USER, title: 'Traktor' }).success).toBe(false);
+  });
+  it('accepts a negotiable price without amountQ, but not with one', () => {
+    expect(EditListing.parse({ priceMode: 'negotiable' })).toEqual({ priceMode: 'negotiable' });
+    expect(EditListing.safeParse({ priceMode: 'negotiable', quantity: 2 }).success).toBe(true);
+    expect(EditListing.safeParse({ priceMode: 'negotiable', amountQ: 100, quantity: 2 }).success).toBe(false);
   });
   it('stores a blank village as null', () => {
     expect(EditListing.parse({ village: '   ' })).toEqual({ village: null });

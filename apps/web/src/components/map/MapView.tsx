@@ -19,7 +19,10 @@ interface Props {
   markers?: MapMarker[];
   /** When set, a click on the map moves a single draggable pin and reports its position. */
   picked?: { lat: number; lng: number } | null;
-  onPick?: (p: { lat: number; lng: number }) => void;
+  /** Return false to reject the point: a dragged pin then snaps back to `picked`. */
+  onPick?: (p: { lat: number; lng: number }) => void | boolean;
+  /** Called with the marker id when a listing pin is clicked (before following its href, if any). */
+  onMarkerClick?: (id: string) => void;
   onBoundsChange?: (bbox: [number, number, number, number]) => void;
   className?: string;
   ariaLabel: string;
@@ -38,13 +41,18 @@ function pinIcon(label?: string) {
 }
 
 /** OpenStreetMap via Leaflet. Shows listing pins, or lets a seller pick the plot's position. */
-export default function MapView({ center, zoom = 8, markers = [], picked, onPick, onBoundsChange, className = "", ariaLabel }: Props) {
+export default function MapView({ center, zoom = 8, markers = [], picked, onPick, onMarkerClick, onBoundsChange, className = "", ariaLabel }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
   const pickMarker = useRef<L.Marker | null>(null);
-  const cb = useRef({ onPick, onBoundsChange });
-  cb.current = { onPick, onBoundsChange };
+  const cb = useRef({ onPick, onMarkerClick, onBoundsChange });
+  const pickedRef = useRef(picked);
+  // Latest callbacks and accepted point, read by Leaflet's event handlers.
+  useEffect(() => {
+    cb.current = { onPick, onMarkerClick, onBoundsChange };
+    pickedRef.current = picked;
+  });
 
   useEffect(() => {
     if (!el.current || map.current) return;
@@ -76,7 +84,10 @@ export default function MapView({ center, zoom = 8, markers = [], picked, onPick
     g.clearLayers();
     for (const mk of markers) {
       const marker = L.marker([mk.lat, mk.lng], { icon: pinIcon(mk.label), keyboard: true, title: mk.label ?? "" });
-      if (mk.href) marker.on("click", () => { window.location.href = mk.href!; });
+      marker.on("click", () => {
+        cb.current.onMarkerClick?.(mk.id);
+        if (mk.href) window.location.href = mk.href;
+      });
       marker.addTo(g);
     }
   }, [markers]);
@@ -88,8 +99,14 @@ export default function MapView({ center, zoom = 8, markers = [], picked, onPick
       if (!pickMarker.current) {
         pickMarker.current = L.marker([picked.lat, picked.lng], { icon: pinIcon(), draggable: true }).addTo(m);
         pickMarker.current.on("dragend", () => {
-          const p = pickMarker.current!.getLatLng();
-          cb.current.onPick?.({ lat: p.lat, lng: p.lng });
+          const marker = pickMarker.current;
+          if (!marker) return;
+          const p = marker.getLatLng();
+          if (cb.current.onPick?.({ lat: p.lat, lng: p.lng }) === false) {
+            // Rejected (e.g. outside Azerbaijan): put the pin back where the last accepted point is.
+            const prev = pickedRef.current;
+            if (prev) marker.setLatLng([prev.lat, prev.lng]);
+          }
         });
       } else {
         pickMarker.current.setLatLng([picked.lat, picked.lng]);

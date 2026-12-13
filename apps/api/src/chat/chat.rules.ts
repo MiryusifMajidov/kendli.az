@@ -110,3 +110,8 @@ export function decodeCursor(raw: string): MessageCursor | null {
   const createdAt = new Date(iso);
   return Number.isNaN(createdAt.getTime()) ? null : { createdAt, id };
 }
+
+/** Socket 'read' event: readerId tells the sender's client that the other side (not itself) read the thread. */
+export function readEventPayload(conversationId: string, readerId: string, readAt: Date) {
+  return { conversationId, readerId, readAt };
+}

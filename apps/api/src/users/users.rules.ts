@@ -67,12 +67,19 @@ export interface EditableListing {
   title: string;
   description: string;
   priceTotalQ: number | null;
+  /** Needed to allow a negotiable price, which only service listings may have. */
+  category?: 'land' | 'machinery' | 'market' | 'service';
 }
+
+export type EditPrice =
+  | { mode: PriceMode; amountQ: number; quantity: number }
+  /** "Razılaşma ilə": both prices become null; quantity is kept as sent (or left unchanged). */
+  | { mode: 'negotiable'; quantity?: number };
 
 export interface ListingEditInput {
   title?: string;
   description?: string;
-  price?: { mode: PriceMode; amountQ: number; quantity: number };
+  price?: EditPrice;
   dealType?: 'sale' | 'rent';
   village?: string | null;
   districtId?: number | null;
@@ -81,8 +88,9 @@ export interface ListingEditInput {
 export interface ListingEditPatch {
   title?: string;
   description?: string;
-  priceTotalQ?: number;
-  priceUnitQ?: number;
+  priceTotalQ?: number | null;
+  priceUnitQ?: number | null;
+  priceMode?: 'total' | 'unit' | 'negotiable';
   quantity?: string;
   dealType?: 'sale' | 'rent';
   village?: string | null;
@@ -118,11 +126,18 @@ export function planListingEdit(current: EditableListing, input: ListingEditInpu
   if (input.village !== undefined) patch.village = input.village;
   if (input.districtId !== undefined) patch.districtId = input.districtId;
 
-  if (input.price) {
+  if (input.price?.mode === 'negotiable') {
+    if (current.category !== 'service') return { ok: false, code: 'invalid_price' };
+    patch.priceTotalQ = null;
+    patch.priceUnitQ = null;
+    patch.priceMode = 'negotiable';
+    if (input.price.quantity !== undefined) patch.quantity = String(input.price.quantity);
+  } else if (input.price) {
     const derived = derivePrice(input.price);
     if (!derived || derived.totalQ > MAX_PRICE_Q || derived.unitQ > MAX_PRICE_Q) return { ok: false, code: 'invalid_price' };
     patch.priceTotalQ = derived.totalQ;
     patch.priceUnitQ = derived.unitQ;
+    patch.priceMode = input.price.mode;
     patch.quantity = String(input.price.quantity);
     if (current.status === 'active' && current.priceTotalQ !== null && derived.totalQ < current.priceTotalQ) {
       priceDrop = { oldTotalQ: current.priceTotalQ, newTotalQ: derived.totalQ };

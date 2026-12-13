@@ -2,10 +2,11 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { and, count, desc, eq, sql, type SQL } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
-import { listingPhotos, listings } from '../database/schema/index.js';
+import { listings, users } from '../database/schema/index.js';
+import { cardPhotoUrl, commentsCount, firstPhotoKey, likesCount } from '../common/listing-cards.js';
 import type { Env } from '../config/env.js';
 import type { MapQueryInput, SearchQueryInput } from './search.dto.js';
-import { buildFilterSpec, parseBbox, photoUrl } from './search.rules.js';
+import { buildFilterSpec, parseBbox } from './search.rules.js';
 import { isVip, orderForSort, sellerVisible, whereForSpec } from './search-sql.js';
 
 const MAP_POINT_LIMIT = 500;
@@ -20,10 +21,6 @@ export class SearchService {
 
   async search(q: SearchQueryInput) {
     const where = and(...whereForSpec(this.db, buildFilterSpec(q)));
-    const firstPhotoKey = sql<string | null>`(
-      select ${listingPhotos.objectKey} from ${listingPhotos}
-      where ${listingPhotos.listingId} = ${listings.id}
-      order by ${listingPhotos.position} limit 1)`;
 
     const [rows, [{ total }]] = await Promise.all([
       this.db
@@ -33,6 +30,7 @@ export class SearchService {
           dealType: listings.dealType,
           typeId: listings.typeId,
           title: listings.title,
+          lang: listings.lang,
           priceTotalQ: listings.priceTotalQ,
           priceUnitQ: listings.priceUnitQ,
           unit: listings.unit,
@@ -43,8 +41,18 @@ export class SearchService {
           bumpedAt: listings.bumpedAt,
           isVip: sql<boolean>`${isVip}`,
           photoKey: firstPhotoKey,
+          likesCount,
+          commentsCount,
+          // Search only returns listings of live sellers (sellerVisible), so the inner join drops nothing.
+          seller: {
+            id: users.id,
+            name: users.name,
+            avatarUrl: users.avatarUrl,
+            verifiedLevel: users.verifiedLevel,
+          },
         })
         .from(listings)
+        .innerJoin(users, eq(users.id, listings.userId))
         .where(where)
         .orderBy(...orderForSort(q.sort))
         .limit(q.limit)
@@ -54,7 +62,7 @@ export class SearchService {
 
     const items = rows.map(({ photoKey, ...card }) => ({
       ...card,
-      photoUrl: photoKey ? photoUrl(this.publicBase, photoKey, 400) : null,
+      photoUrl: cardPhotoUrl(this.publicBase, photoKey),
     }));
     return { items, total, page: q.page, limit: q.limit };
   }

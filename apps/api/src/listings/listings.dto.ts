@@ -67,10 +67,21 @@ export const CreateListing = z.discriminatedUnion('category', [
   z.object({
     category: z.literal('service'),
     ...base,
+    /** 'negotiable' = "Razılaşma ilə": no price at all; amountQ must be omitted and quantity becomes optional. */
+    priceMode: z.enum(['total', 'unit', 'negotiable']),
+    amountQ: base.amountQ.optional(),
+    quantity: base.quantity.optional(),
     unit: z.enum(UNITS.service),
     service: z.object({ ownEquipment: z.boolean().default(false) }),
   }),
-]);
+]).superRefine((v, ctx) => {
+  if (v.priceMode === 'negotiable') {
+    if (v.amountQ !== undefined) ctx.addIssue({ code: 'custom', path: ['amountQ'], message: 'amountQ must be omitted for a negotiable price' });
+    return;
+  }
+  if (v.amountQ === undefined) ctx.addIssue({ code: 'custom', path: ['amountQ'], message: 'amountQ is required' });
+  if (v.quantity === undefined) ctx.addIssue({ code: 'custom', path: ['quantity'], message: 'quantity is required' });
+});
 export type CreateListingInput = z.infer<typeof CreateListing>;
 
 export const ListQuery = z.object({

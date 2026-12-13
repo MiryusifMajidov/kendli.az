@@ -16,6 +16,9 @@ import {
   sniffVoiceFormat,
   uploadErrorCode,
   uploadQuotaKey,
+  uploadQuotaCost,
+  uploadQuotaExceeded,
+  UPLOAD_QUOTAS,
   verificationKey,
   voiceKey,
 } from './media.helpers.js';
@@ -178,6 +181,20 @@ describe('upload quotas', () => {
   it('keys quotas per kind and user', () => {
     expect(uploadQuotaKey('voice', USER)).toBe(`media:quota:voice:${USER}`);
     expect(uploadQuotaKey('voice', USER)).not.toBe(uploadQuotaKey('avatar', USER));
+  });
+  it('counts listing photos, not requests', () => {
+    expect(uploadQuotaCost('listingPhotos', 7)).toBe(7);
+    expect(uploadQuotaCost('listingPhotos', 0)).toBe(1);
+    expect(uploadQuotaCost('avatar', 1)).toBe(1);
+    expect(uploadQuotaCost('voice', 3)).toBe(1);
+  });
+  it('lets a seller fill 20 listings with 10 photos each in an hour, one photo per request', () => {
+    let used = 0;
+    for (let i = 0; i < 20 * MAX_PHOTOS_PER_LISTING; i++) {
+      used += uploadQuotaCost('listingPhotos', 1);
+      expect(uploadQuotaExceeded('listingPhotos', used)).toBe(false);
+    }
+    expect(uploadQuotaExceeded('listingPhotos', UPLOAD_QUOTAS.listingPhotos + 1)).toBe(true);
   });
 });
 

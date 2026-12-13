@@ -23,6 +23,10 @@ export const common = {
     cancel: "Ləğv et",
     continue: "Davam et",
     back: "Geri",
+    sections: "Bölmələr",
+    savedSearches: "Axtarışlarım",
+    help: "Kömək",
+    openSearch: "Elan axtar",
   },
   ru: {
     login: "Войти",
@@ -46,5 +50,9 @@ export const common = {
     cancel: "Отмена",
     continue: "Продолжить",
     back: "Назад",
+    sections: "Разделы",
+    savedSearches: "Мои поиски",
+    help: "Помощь",
+    openSearch: "Искать объявления",
   },
 } satisfies Dictionary;

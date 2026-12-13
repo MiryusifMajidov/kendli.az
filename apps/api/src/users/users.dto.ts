@@ -28,7 +28,8 @@ export const EditListing = z
   .object({
     title: z.string().trim().min(3).max(60).optional(),
     description: z.string().trim().max(1000).optional(),
-    priceMode: z.enum(['total', 'unit']).optional(),
+    /** 'negotiable' (service listings only) clears both prices; send it without amountQ, quantity optional. */
+    priceMode: z.enum(['total', 'unit', 'negotiable']).optional(),
     amountQ: z.number().int().positive().max(MAX_PRICE_Q).optional(),
     // listings.quantity is numeric(14,3): more decimals would be rounded by Postgres after the price was derived.
     quantity: z
@@ -51,6 +52,7 @@ export const EditListing = z
   .refine((v) => Object.keys(v).length > 0, { message: 'nothing to update' })
   .refine(
     (v) => {
+      if (v.priceMode === 'negotiable') return v.amountQ === undefined;
       const given = [v.priceMode, v.amountQ, v.quantity].filter((x) => x !== undefined).length;
       return given === 0 || given === 3;
     },

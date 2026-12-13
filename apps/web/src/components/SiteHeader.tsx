@@ -28,6 +28,15 @@ async function AccountArea() {
   );
 }
 
+const navLink = "shrink-0 rounded-xl px-3.5 py-2.5 text-base font-medium text-ink-2 hover:bg-field-soft";
+
+/** Saved searches link, only for signed-in users (reads the session, so it streams in on its own). */
+async function SavedSearchesLink() {
+  const [s, session] = await Promise.all([t(common), getSession()]);
+  if (!session) return null;
+  return <Link href="/elanlar/axtarislarim" className={navLink}>{s.savedSearches}</Link>;
+}
+
 async function Nav() {
   const s = await t(common);
   const items = [
@@ -38,10 +47,12 @@ async function Nav() {
     { href: "/elanlar?category=service", label: s.services },
   ];
   return (
-    <nav aria-label="Bölmələr" className="mx-auto flex h-14 max-w-[1280px] items-center gap-1 overflow-x-auto px-3">
+    <nav aria-label={s.sections} className="mx-auto flex h-14 max-w-[1280px] items-center gap-1 overflow-x-auto px-3">
       {items.map((n) => (
-        <Link key={n.href} href={n.href} className="shrink-0 rounded-xl px-3.5 py-2.5 text-base font-medium text-ink-2 hover:bg-field-soft">{n.label}</Link>
+        <Link key={n.href} href={n.href} className={navLink}>{n.label}</Link>
       ))}
+      <Suspense fallback={null}><SavedSearchesLink /></Suspense>
+      <Link href="/komek" className={navLink}>{s.help}</Link>
     </nav>
   );
 }
@@ -53,6 +64,16 @@ async function SearchBox() {
       <input name="q" type="search" placeholder={s.searchPlaceholder} aria-label={s.search} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none" />
       <button className="h-9 rounded-full bg-ink px-4 text-sm font-bold text-white">{s.search}</button>
     </form>
+  );
+}
+
+/** Below md the search box is hidden; this icon opens the listings page, which has its own search field. */
+async function MobileSearch() {
+  const s = await t(common);
+  return (
+    <Link href="/elanlar" aria-label={s.openSearch} className="grid size-12 shrink-0 place-items-center rounded-full border border-line bg-white hover:bg-ground md:hidden">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    </Link>
   );
 }
 
@@ -69,6 +90,7 @@ export function SiteHeader() {
         <Logo href="/kesf" />
         <Suspense fallback={<div className="hidden flex-1 md:block" />}><SearchBox /></Suspense>
         <span className="flex-1 md:hidden" />
+        <Suspense fallback={<div className="size-12 md:hidden" />}><MobileSearch /></Suspense>
         <Suspense fallback={<div className="h-12 w-28" />}><AccountArea /></Suspense>
         <Suspense fallback={null}><PostButton /></Suspense>
       </div>

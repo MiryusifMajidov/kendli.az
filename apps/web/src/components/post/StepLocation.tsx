@@ -60,14 +60,16 @@ export function StepLocation({ d, set, s, errors, districts, lang }: Props) {
     }
   }
 
-  function pick(p: LatLng, force = false) {
+  /** False when the point is outside Azerbaijan, so a dragged map pin snaps back to the last accepted point. */
+  function pick(p: LatLng, force = false): boolean {
     if (!inAz(p)) {
       setStatus({ text: s.locationOutside, error: true });
-      return;
+      return false;
     }
     set({ location: p });
     setStatus({ text: s.pinSet });
     void detectDistrict(p, force);
+    return true;
   }
 
   function myLocation() {
