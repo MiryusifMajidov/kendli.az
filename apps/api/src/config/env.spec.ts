@@ -21,6 +21,17 @@ describe('OTP_FIXED_CODE', () => {
       validateEnv({ ...base, APP_ENV: 'production', OTP_SMS_PROVIDER: 'http', OTP_WHATSAPP_PROVIDER: 'meta', PAYMENT_PROVIDER: 'bank', OTP_FIXED_CODE: '1234' }),
     ).toThrow(/OTP_FIXED_CODE/);
   });
+  it('defaults to 1234 outside production', () => {
+    expect(validateEnv(base).OTP_FIXED_CODE).toBe('1234');
+    expect(validateEnv({ ...base, APP_ENV: 'staging' }).OTP_FIXED_CODE).toBe('1234');
+  });
+  it('can be turned off to send real codes', () => {
+    expect(validateEnv({ ...base, APP_ENV: 'staging', OTP_FIXED_CODE: 'off' }).OTP_FIXED_CODE).toBeUndefined();
+  });
+  it('has no default in production', () => {
+    const env = validateEnv({ ...base, APP_ENV: 'production', OTP_SMS_PROVIDER: 'http', OTP_WHATSAPP_PROVIDER: 'meta', PAYMENT_PROVIDER: 'bank' });
+    expect(env.OTP_FIXED_CODE).toBeUndefined();
+  });
   it('must be four digits', () => {
     expect(() => validateEnv({ ...base, OTP_FIXED_CODE: '12a4' })).toThrow();
   });
