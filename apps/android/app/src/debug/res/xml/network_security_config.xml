@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Debug builds may call the local API over HTTP on the emulator host only. -->
+<!-- Debug only: the staging server has no HTTPS yet, and the emulator reaches a local API at 10.0.2.2. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
     <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">201.58.231.39</domain>
         <domain includeSubdomains="false">10.0.2.2</domain>
     </domain-config>
 </network-security-config>

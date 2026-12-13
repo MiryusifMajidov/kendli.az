@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_error_title">Yükləmək olmadı</string>
+    <string name="ui_error_body">İnternet bağlantısını yoxlayın və yenidən cəhd edin.</string>
+    <string name="ui_retry">Yenidən yoxla</string>
+    <string name="ui_rent">İcarə</string>
+    <string name="ui_negotiable">Razılaşma ilə</string>
+    <string name="ui_views">%1$d baxış</string>
+    <string name="ui_inbox">Gələnlər</string>
+    <string name="ui_back">Geri</string>
+    <string name="ui_signin_title">Daxil olun</string>
+    <string name="ui_signin_action">Daxil ol</string>
+</resources>

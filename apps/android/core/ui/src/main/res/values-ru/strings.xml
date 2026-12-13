@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_error_title">Не удалось загрузить</string>
+    <string name="ui_error_body">Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="ui_retry">Повторить</string>
+    <string name="ui_rent">Аренда</string>
+    <string name="ui_negotiable">Договорная</string>
+    <string name="ui_views">%1$d просмотров</string>
+    <string name="ui_inbox">Входящие</string>
+    <string name="ui_back">Назад</string>
+    <string name="ui_signin_title">Войдите</string>
+    <string name="ui_signin_action">Войти</string>
+</resources>

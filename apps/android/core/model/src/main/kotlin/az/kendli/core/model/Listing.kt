@@ -24,6 +24,10 @@ data class ListingCard(
     val village: String? = null,
     val viewsCount: Int = 0,
     val isVip: Boolean = false,
+    /** 400 px WebP of the first photo; a path relative to the site ("/media/..."), resolved by the image loader. */
+    val photoUrl: String? = null,
+    val districtId: Int? = null,
+    val typeId: Int? = null,
 ) {
     /** "425 ₼ / sot" — hidden when a single item is sold (quantity 1 or unit ədəd). */
     val unitPriceLabel: String?
@@ -36,3 +40,9 @@ data class ListingCard(
 
 @Serializable
 data class Page<T>(val items: List<T>, val nextCursor: String? = null)
+
+/** Page-numbered results of /search/listings. */
+@Serializable
+data class SearchPage<T>(val items: List<T>, val total: Int = 0, val page: Int = 1, val limit: Int = 20) {
+    val hasMore: Boolean get() = page * limit < total
+}

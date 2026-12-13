@@ -4,6 +4,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -67,7 +70,11 @@ private val KendliColorScheme = lightColorScheme(
     error = KendliColors.Danger,
 )
 
+/** [fontScale] is the in-app text size (Ayarlar → Yazı ölçüsü), multiplied with the system font scale. */
 @Composable
-fun KendliTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = KendliColorScheme, typography = KendliTypography, content = content)
+fun KendliTheme(fontScale: Float = 1f, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * fontScale)) {
+        MaterialTheme(colorScheme = KendliColorScheme, typography = KendliTypography, content = content)
+    }
 }

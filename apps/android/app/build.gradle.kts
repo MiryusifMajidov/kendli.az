@@ -4,6 +4,10 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Debug builds talk to the staging server by default so the app works on a real phone.
+// Override with -Pkendli.apiUrl=http://10.0.2.2:3000/api for a local API on the emulator.
+val debugApiUrl: String = providers.gradleProperty("kendli.apiUrl").getOrElse("http://201.58.231.39/api")
+
 android {
     namespace = "az.kendli.app"
     compileSdk {
@@ -18,10 +22,15 @@ android {
         versionName = "0.1.0"
     }
 
+    androidResources {
+        localeFilters += listOf("az", "ru")
+        generateLocaleConfig = true
+    }
+
     buildTypes {
         debug {
-            // The emulator reaches the host machine's localhost at 10.0.2.2.
-            buildConfigField("String", "API_URL", "\"http://10.0.2.2:3000/api\"")
+            applicationIdSuffix = ".debug"
+            buildConfigField("String", "API_URL", "\"$debugApiUrl\"")
         }
         release {
             isMinifyEnabled = true
@@ -41,11 +50,19 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:designsystem"))
-    implementation(project(":core:network"))
+    implementation(project(":core:ui"))
+    implementation(project(":feature:feed"))
     implementation(project(":feature:listings"))
+    implementation(project(":feature:detail"))
+    implementation(project(":feature:auth"))
+    implementation(project(":feature:post"))
+    implementation(project(":feature:inbox"))
+    implementation(project(":feature:profile"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.splashscreen)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
+    implementation(libs.coil.network)
 }

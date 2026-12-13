@@ -17,9 +17,18 @@ android {
 
 dependencies {
     api(project(":core:model"))
-    implementation(libs.ktor.client.core)
+    api(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.json)
-    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.ktor.client.auth)
+    api(libs.kotlinx.serialization.json)
+    api(libs.kotlinx.coroutines.android)
+    implementation(libs.datastore.preferences)
+    implementation(libs.tink.android)
+    api(platform(libs.koin.bom))
+    api(libs.koin.android)
+    testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
