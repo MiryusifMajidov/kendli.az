@@ -38,6 +38,9 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   if (env.APP_ENV === 'production' && (env.OTP_SMS_PROVIDER === 'console' || env.OTP_WHATSAPP_PROVIDER === 'console')) {
     throw new Error('Console OTP providers are not allowed in production');
   }
+  if (env.APP_ENV !== 'development' && (env.PAYMENT_WEBHOOK_SECRET.length < 32 || env.PAYMENT_WEBHOOK_SECRET.startsWith('dev-'))) {
+    throw new Error('PAYMENT_WEBHOOK_SECRET must be a real secret of at least 32 characters outside development');
+  }
   if (env.APP_ENV === 'production' && env.PAYMENT_PROVIDER === 'test') {
     throw new Error('The test payment provider is not allowed in production');
   }

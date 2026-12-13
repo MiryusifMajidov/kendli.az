@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { AdminGeoController, GeoController } from './geo.controller.js';
+import { GeoService } from './geo.service.js';
 
-/** Placeholder — implemented in stage 2. */
-@Module({})
+@Module({
+  controllers: [GeoController, AdminGeoController],
+  providers: [GeoService],
+  exports: [GeoService],
+})
 export class GeoModule {}

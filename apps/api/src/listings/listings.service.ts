@@ -1,6 +1,10 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, desc, eq, lt, or, sql, type SQL } from 'drizzle-orm';
 import { derivePrice } from '@kendli/shared';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Events, type ListingCreatedEvent } from '../common/events.js';
+import { detectLang } from '../translation/translation.logic.js';
+import { MAX_PRICE_Q } from './listings.dto.js';
 import { DB, type Database } from '../database/database.module.js';
 import {
   landDetails, listingTypes, listings, machineryDetails, marketDetails, serviceDetails, users,
@@ -13,7 +17,7 @@ const decode = (s: string): Cursor => JSON.parse(Buffer.from(s, 'base64url').toS
 
 @Injectable()
 export class ListingsService {
-  constructor(@Inject(DB) private readonly db: Database) {}
+  constructor(@Inject(DB) private readonly db: Database, private readonly events: EventEmitter2) {}
 
   /** Active listings, newest bump first, keyset-paginated so deep pages stay fast. */
   async list(q: ListQueryInput) {
@@ -63,7 +67,7 @@ export class ListingsService {
 
   async create(userId: string, input: CreateListingInput) {
     const price = derivePrice({ mode: input.priceMode, amountQ: input.amountQ, quantity: input.quantity });
-    if (!price) throw new BadRequestException({ code: 'price_invalid' });
+    if (!price || price.totalQ > MAX_PRICE_Q) throw new BadRequestException({ code: 'price_invalid' });
 
     if (input.typeId) {
       const [type] = await this.db.select().from(listingTypes).where(eq(listingTypes.id, input.typeId));
@@ -71,7 +75,7 @@ export class ListingsService {
       if (type.isOther && !input.otherText) throw new BadRequestException({ code: 'other_text_required' });
     }
 
-    return this.db.transaction(async (tx) => {
+    const created = await this.db.transaction(async (tx) => {
       const [created] = await tx
         .insert(listings)
         .values({
@@ -82,6 +86,7 @@ export class ListingsService {
           dealType: input.dealType,
           title: input.title,
           description: input.description,
+          lang: detectLang(`${input.title} ${input.description}`),
           priceTotalQ: price.totalQ,
           priceUnitQ: price.unitQ,
           unit: input.unit,
@@ -101,6 +106,9 @@ export class ListingsService {
       }
       return created;
     });
+    // Moderation runs its automatic checks on this event; the listing stays 'pending' until approved.
+    this.events.emit(Events.ListingCreated, { listingId: created.id, userId } satisfies ListingCreatedEvent);
+    return created;
   }
 
   listTypes(category?: 'land' | 'machinery' | 'market' | 'service') {

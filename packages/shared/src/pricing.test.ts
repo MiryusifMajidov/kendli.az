@@ -12,6 +12,9 @@ describe('derivePrice', () => {
     expect(derivePrice({ mode: 'total', amountQ: 0, quantity: 10 })).toBeNull();
     expect(derivePrice({ mode: 'unit', amountQ: 100, quantity: 0 })).toBeNull();
   });
+  it('refuses a unit price that rounds to zero qəpik', () => {
+    expect(derivePrice({ mode: 'total', amountQ: 100, quantity: 1000 })).toBeNull();
+  });
 });
 
 describe('formatAzn', () => {

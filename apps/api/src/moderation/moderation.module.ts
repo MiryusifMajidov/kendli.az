@@ -1,5 +1,25 @@
 import { Module } from '@nestjs/common';
+import { MediaModule } from '../media/media.module.js';
+import { RolesGuard } from '../common/roles.guard.js';
+import { AdminController } from './admin.controller.js';
+import { AdminListingsService } from './admin-listings.service.js';
+import { AdminReportsService } from './admin-reports.service.js';
+import { AutoChecksListener } from './auto-checks.listener.js';
+import { ReportsController } from './reports.controller.js';
+import { ReportsService } from './reports.service.js';
+import { VerificationsService } from './verifications.service.js';
 
-/** Placeholder — implemented in stage 2. */
-@Module({})
+@Module({
+  imports: [MediaModule],
+  controllers: [ReportsController, AdminController],
+  providers: [
+    RolesGuard,
+    ReportsService,
+    AdminListingsService,
+    AdminReportsService,
+    VerificationsService,
+    AutoChecksListener,
+  ],
+  exports: [ReportsService],
+})
 export class ModerationModule {}

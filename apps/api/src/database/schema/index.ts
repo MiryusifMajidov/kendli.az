@@ -8,3 +8,4 @@ export * from './moderation.js';
 export * from './promotions.js';
 export * from './translation.js';
 export * from './geo.js';
+export * from './search.js';

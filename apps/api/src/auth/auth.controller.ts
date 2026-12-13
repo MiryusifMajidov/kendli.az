@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, HttpCode, Inject, Ip, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, ForbiddenException, HttpCode, Inject, Ip, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { sql } from 'drizzle-orm';
@@ -39,7 +39,8 @@ export class AuthController {
       .insert(users)
       .values({ phone })
       .onConflictDoUpdate({ target: users.phone, set: { deletedAt: sql`null` } })
-      .returning({ id: users.id, isNew: sql<boolean>`(xmax = 0)` });
+      .returning({ id: users.id, isNew: sql<boolean>`(xmax = 0)`, blockedAt: users.blockedAt });
+    if (user.blockedAt) throw new ForbiddenException({ code: 'account_blocked' });
     return { ...(await this.tokens.issue(user.id)), isNewUser: user.isNew };
   }
 

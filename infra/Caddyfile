@@ -2,13 +2,26 @@
 # After DNS: replace ":80" with "kendli.az, www.kendli.az" and Caddy fetches HTTPS certificates itself.
 :80 {
   encode zstd gzip
+
   handle /api/* {
     reverse_proxy api:3000
   }
+
+  # Chat realtime (Socket.IO); Caddy upgrades WebSocket connections automatically.
+  handle /socket.io/* {
+    reverse_proxy api:3000
+  }
+
+  # Public media. Inside a handle block Caddy runs `uri` before `respond`, so the
+  # private-key check below sees the stripped path (/<bucket>/private/...).
   handle /media/* {
     uri strip_prefix /media
+    @private path /*/private/*
+    respond @private 404
+    header Cache-Control "public, max-age=31536000, immutable"
     reverse_proxy storage:8333
   }
+
   handle {
     reverse_proxy web:3000
   }

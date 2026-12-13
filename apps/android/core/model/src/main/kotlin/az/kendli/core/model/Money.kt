@@ -11,7 +11,7 @@ data class PriceResult(val totalQ: Long, val unitQ: Long)
 fun derivePrice(mode: PriceMode, amountQ: Long, quantity: Double): PriceResult? {
     if (amountQ <= 0 || quantity <= 0.0 || quantity.isNaN()) return null
     return when (mode) {
-        PriceMode.Total -> PriceResult(totalQ = amountQ, unitQ = (amountQ / quantity).roundToLong())
+        PriceMode.Total -> (amountQ / quantity).roundToLong().takeIf { it >= 1 }?.let { PriceResult(totalQ = amountQ, unitQ = it) }
         PriceMode.Unit -> PriceResult(totalQ = (amountQ * quantity).roundToLong(), unitQ = amountQ)
     }
 }

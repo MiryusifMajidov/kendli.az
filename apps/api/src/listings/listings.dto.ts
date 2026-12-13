@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { UNITS } from '@kendli/shared';
 
+/** 100 million manat — anything above is a typo or abuse. */
+export const MAX_PRICE_Q = 10_000_000_000;
+
 const base = {
   dealType: z.enum(['sale', 'rent']).default('sale'),
   title: z.string().trim().min(3).max(60),
@@ -9,8 +12,9 @@ const base = {
   otherText: z.string().trim().min(2).max(40).optional(),
   priceMode: z.enum(['total', 'unit']),
   /** Amount in qəpik as typed by the seller (total or per unit, see priceMode). */
-  amountQ: z.number().int().positive(),
-  quantity: z.number().positive(),
+  amountQ: z.number().int().positive().max(MAX_PRICE_Q),
+  /** At most 3 decimals (e.g. 0.125 ha); stored as numeric(14,3). */
+  quantity: z.number().positive().max(1e9).refine((q) => Number.isInteger(Math.round(q * 1000)) && Math.abs(q * 1000 - Math.round(q * 1000)) < 1e-6, { message: 'max 3 decimals' }),
   districtId: z.number().int().positive().optional(),
   village: z.string().trim().max(80).optional(),
   location: z.object({ lat: z.number().min(38).max(42), lng: z.number().min(44).max(51) }).optional(),

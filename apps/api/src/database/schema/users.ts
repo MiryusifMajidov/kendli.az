@@ -1,4 +1,5 @@
-import { pgTable, uuid, varchar, smallint, timestamp, pgEnum, real } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, varchar, smallint, timestamp, pgEnum, real, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 
 export const langEnum = pgEnum('lang', ['az', 'ru']);
 export const roleEnum = pgEnum('user_role', ['user', 'moderator', 'admin']);
@@ -18,4 +19,26 @@ export const users = pgTable('users', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
 });
-export {};
+
+export const verificationStatusEnum = pgEnum('verification_status', ['pending', 'approved', 'rejected']);
+
+/** ID-document checks that lift a seller to verified level 2. Images live in the private bucket prefix. */
+export const verificationRequests = pgTable(
+  'verification_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    frontKey: varchar('front_key', { length: 200 }).notNull(),
+    selfieKey: varchar('selfie_key', { length: 200 }).notNull(),
+    status: verificationStatusEnum('status').notNull().default('pending'),
+    reason: varchar('reason', { length: 300 }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decidedBy: uuid('decided_by').references(() => users.id),
+  },
+  (t) => [
+    index('verification_requests_user_idx').on(t.userId, t.createdAt),
+    // At most one open request per user, enforced by the database as well as the service.
+    uniqueIndex('verification_requests_one_pending').on(t.userId).where(sql`${t.status} = 'pending'`),
+  ],
+);

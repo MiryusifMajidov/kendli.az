@@ -22,7 +22,9 @@ export function derivePrice({ mode, amountQ, quantity }: PriceInput): PriceResul
     return null;
   }
   if (mode === 'total') {
-    return { totalQ: Math.round(amountQ), unitQ: Math.round(amountQ / quantity) };
+    const unitQ = Math.round(amountQ / quantity);
+    // A unit price that rounds to 0 qəpik would show as "0 ₼ / sot": refuse instead.
+    return unitQ < 1 ? null : { totalQ: Math.round(amountQ), unitQ };
   }
   return { totalQ: Math.round(amountQ * quantity), unitQ: Math.round(amountQ) };
 }

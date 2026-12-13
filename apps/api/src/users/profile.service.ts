@@ -1,0 +1,87 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { DB, type Database } from '../database/database.module.js';
+import { listings, users, verificationRequests } from '../database/schema/index.js';
+import { loadActiveAccount } from './account-access.js';
+import type { UpdateProfileInput } from './users.dto.js';
+import { maskPhone } from './users.rules.js';
+
+@Injectable()
+export class ProfileService {
+  constructor(@Inject(DB) private readonly db: Database) {}
+
+  async me(userId: string) {
+    const [user] = await this.db.select().from(users).where(and(eq(users.id, userId), isNull(users.deletedAt)));
+    if (!user) throw new NotFoundException({ code: 'user_not_found' });
+    const [counts] = await this.db
+      .select({
+        activeListings: sql<number>`count(*) filter (where ${listings.status} = 'active')::int`,
+        totalViews: sql<number>`coalesce(sum(${listings.viewsCount}), 0)::int`,
+      })
+      .from(listings)
+      .where(eq(listings.userId, userId));
+    return {
+      id: user.id,
+      phone: user.phone,
+      phoneDisplay: maskPhone(user.phone),
+      name: user.name,
+      avatarUrl: user.avatarUrl,
+      lang: user.lang,
+      fontScale: user.fontScale,
+      verifiedLevel: user.verifiedLevel,
+      role: user.role,
+      blocked: user.blockedAt !== null,
+      createdAt: user.createdAt,
+      counts: { activeListings: counts?.activeListings ?? 0, totalViews: counts?.totalViews ?? 0 },
+    };
+  }
+
+  async update(userId: string, input: UpdateProfileInput) {
+    await loadActiveAccount(this.db, userId);
+    if (Object.keys(input).length > 0) {
+      await this.db.update(users).set(input).where(eq(users.id, userId));
+    }
+    return this.me(userId);
+  }
+
+  /**
+   * Soft delete: personal fields are cleared, live listings disappear from the feed and an open ID check is
+   * closed so moderators never review documents of an account that no longer exists.
+   */
+  async remove(userId: string) {
+    await this.db.transaction(async (tx) => {
+      const now = new Date();
+      const deleted = await tx
+        .update(users)
+        .set({ deletedAt: now, name: null, avatarUrl: null })
+        .where(and(eq(users.id, userId), isNull(users.deletedAt)))
+        .returning({ id: users.id });
+      if (deleted.length === 0) throw new NotFoundException({ code: 'user_not_found' });
+      await tx
+        .update(listings)
+        .set({ status: 'archived', updatedAt: now })
+        .where(and(eq(listings.userId, userId), inArray(listings.status, ['active', 'pending'])));
+      await tx
+        .update(verificationRequests)
+        .set({ status: 'rejected', reason: 'account_deleted', decidedAt: now })
+        .where(and(eq(verificationRequests.userId, userId), eq(verificationRequests.status, 'pending')));
+    });
+  }
+
+  /** Public seller card. Deleted and blocked sellers look the same as unknown ids. */
+  async publicProfile(id: string) {
+    const [row] = await this.db
+      .select({
+        id: users.id,
+        name: users.name,
+        avatarUrl: users.avatarUrl,
+        verifiedLevel: users.verifiedLevel,
+        memberSince: users.createdAt,
+        activeListings: sql<number>`(select count(*)::int from ${listings} where ${listings.userId} = ${users.id} and ${listings.status} = 'active')`,
+      })
+      .from(users)
+      .where(and(eq(users.id, id), isNull(users.deletedAt), isNull(users.blockedAt)));
+    if (!row) throw new NotFoundException({ code: 'user_not_found' });
+    return row;
+  }
+}

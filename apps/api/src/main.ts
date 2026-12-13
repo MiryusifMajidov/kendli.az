@@ -5,7 +5,7 @@ import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: false });
+  const app = await NestFactory.create(AppModule, { bufferLogs: false, rawBody: true });
   app.setGlobalPrefix('api');
   app.use(helmet());
   app.enableCors({ origin: process.env.PUBLIC_WEB_URL?.split(',') ?? true, credentials: true });

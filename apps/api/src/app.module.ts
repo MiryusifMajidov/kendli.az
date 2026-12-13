@@ -28,6 +28,8 @@ import { GeoModule } from './geo/geo.module.js';
     DatabaseModule,
     RedisModule,
     AuthModule,
+    // SearchModule first: its GET /listings/map must win over ListingsModule GET /listings/:id.
+    SearchModule,
     ListingsModule,
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
@@ -38,7 +40,6 @@ import { GeoModule } from './geo/geo.module.js';
     NotificationsModule,
     ModerationModule,
     PromotionsModule,
-    SearchModule,
     TranslationModule,
     GeoModule,
   ],
