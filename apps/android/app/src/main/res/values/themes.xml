@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Kendli" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F7F5F0</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>
