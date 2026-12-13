@@ -1,3 +1,231 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Wizard -->
+    <string name="post_title">Подать объявление</string>
+    <string name="post_signin_reason">Чтобы подать объявление, войдите по номеру телефона.</string>
+    <string name="post_step_of">Шаг %1$d / %2$d</string>
+    <string name="post_step_category">Категория</string>
+    <string name="post_step_photos">Фото</string>
+    <string name="post_step_details">Описание и цена</string>
+    <string name="post_step_place">Место</string>
+    <string name="post_next">Дальше</string>
+    <string name="post_next_without_photos">Дальше без фото</string>
+    <string name="post_submit">Отправить объявление</string>
+    <string name="post_retry_photos">Отправить фото ещё раз</string>
+    <string name="post_retry">Повторить</string>
+    <string name="post_close">Закрыть</string>
+    <string name="post_sign_in">Войти</string>
+    <string name="post_allow">Разрешить</string>
+    <string name="post_not_now">Не сейчас</string>
+    <string name="post_counter">%1$d / %2$d</string>
+    <string name="post_hint_category">Что вы продаёте? Выберите одно.</string>
+    <string name="post_hint_processing">Фото готовятся, немного подождите.</string>
+    <string name="post_hint_no_photos">Объявления с фото смотрят чаще.</string>
+    <string name="post_missing">Заполните: %1$s</string>
+    <string name="post_fix_errors">Исправьте поля, отмеченные красным.</string>
+    <string name="post_discard_title">Удалить объявление?</string>
+    <string name="post_discard_body">Написанное и фото не сохранятся.</string>
+    <string name="post_discard_yes">Да, удалить</string>
+    <string name="post_discard_no">Продолжить</string>
+
+    <!-- Step 1 -->
+    <string name="post_cat_question">Что вы объявляете?</string>
+    <string name="post_cat_land">Земельный участок</string>
+    <string name="post_cat_machinery">Техника</string>
+    <string name="post_cat_market">Продукты и животные</string>
+    <string name="post_cat_service">Услуга</string>
+    <string name="post_deal_question">Продаёте или сдаёте в аренду?</string>
+    <string name="post_deal_sale">Продаю</string>
+    <string name="post_deal_rent">Сдаю в аренду</string>
+
+    <!-- Step 2 -->
+    <string name="post_photos_title">Добавьте фото</string>
+    <string name="post_photos_count">%1$d / %2$d фото</string>
+    <string name="post_photos_tip">Фотографируйте днём, при хорошем свете</string>
+    <string name="post_photos_gallery">Выбрать из галереи</string>
+    <string name="post_photos_camera">Сфотографировать</string>
+    <string name="post_photos_full">Можно не больше %1$d фото.</string>
+    <string name="post_photos_failed">Некоторые фото не открылись. Выберите другие.</string>
+    <string name="post_photos_camera_problem">Не удалось открыть камеру. Выберите фото из галереи.</string>
+    <string name="post_photos_empty">Фото пока нет. Первое фото станет главным.</string>
+    <string name="post_photo_n">Фото %1$d</string>
+    <string name="post_photo_main">Главное фото</string>
+    <string name="post_photo_left">Сдвинуть влево</string>
+    <string name="post_photo_right">Сдвинуть вправо</string>
+    <string name="post_photo_remove">Удалить фото</string>
+    <string name="post_photo_preparing">Готовится…</string>
+    <string name="post_camera_why_title">Доступ к камере</string>
+    <string name="post_camera_why_body">Чтобы сделать фото, телефон попросит доступ к камере. Фото нужно только для вашего объявления.</string>
+
+    <!-- Step 3 -->
+    <string name="post_market_product">Продукт</string>
+    <string name="post_market_animal">Животное</string>
+    <string name="post_type_label">Вид</string>
+    <string name="post_type_animal">Какое животное?</string>
+    <string name="post_other_label">Что это? Напишите сами</string>
+    <string name="post_title_label">Заголовок</string>
+    <string name="post_title_hint">Самое важное слово пишите первым</string>
+    <string name="post_title_example_land">Например: 20 соток пашни</string>
+    <string name="post_title_example_machinery">Например: Трактор Беларус, 2015</string>
+    <string name="post_title_example_product">Например: Свежие помидоры, оптом</string>
+    <string name="post_title_example_animal">Например: Дойная корова</string>
+    <string name="post_title_example_service">Например: Вспашка трактором</string>
+    <string name="post_description_label">Подробнее (по желанию)</string>
+    <string name="post_description_placeholder">Что нужно знать покупателю?</string>
+    <string name="post_land_area">Площадь</string>
+    <string name="post_land_area_label">Размер</string>
+    <string name="post_land_features">Что есть?</string>
+    <string name="post_land_water">Есть вода</string>
+    <string name="post_land_document">Есть документ</string>
+    <string name="post_land_road">Рядом дорога</string>
+    <string name="post_land_power">Есть свет</string>
+    <string name="post_product_name">Название продукта (по желанию)</string>
+    <string name="post_product_name_example">Например: Помидоры</string>
+    <string name="post_product_quantity">Сколько есть?</string>
+    <string name="post_product_quantity_label">Количество</string>
+    <string name="post_product_sale_kind">Как продаёте?</string>
+    <string name="post_product_wholesale">Оптом</string>
+    <string name="post_product_retail">В розницу</string>
+    <string name="post_product_min_order">Минимальный заказ (по желанию)</string>
+    <string name="post_product_min_order_example">Например: 50 кг</string>
+    <string name="post_product_delivery">Есть доставка</string>
+    <string name="post_animal_count">Сколько голов?</string>
+    <string name="post_animal_breed">Порода (по желанию)</string>
+    <string name="post_animal_breed_example">Например: Кавказская бурая</string>
+    <string name="post_animal_age">Возраст</string>
+    <string name="post_animal_age_suffix">мес.</string>
+    <string name="post_animal_weight">Вес</string>
+    <string name="post_animal_sex">Пол</string>
+    <string name="post_animal_female">Самка</string>
+    <string name="post_animal_male">Самец</string>
+    <string name="post_animal_vaccinated">Привит(а)</string>
+    <string name="post_machinery_brand">Марка</string>
+    <string name="post_machinery_model">Модель</string>
+    <string name="post_machinery_year">Год выпуска</string>
+    <string name="post_machinery_hours">Моточасы</string>
+    <string name="post_machinery_condition">Состояние</string>
+    <string name="post_machinery_new">Новая</string>
+    <string name="post_machinery_used">Б/у</string>
+    <string name="post_machinery_repair">Нужен ремонт</string>
+    <string name="post_machinery_driver">С водителем</string>
+    <string name="post_service_equipment">Есть своя техника</string>
+
+    <!-- Price -->
+    <string name="post_price_section">Цена</string>
+    <string name="post_price_whole_land">Цена за весь участок</string>
+    <string name="post_price_all">Цена за всё</string>
+    <string name="post_price_per_sot">Цена за 1 сотку</string>
+    <string name="post_price_per_ha">Цена за 1 гектар</string>
+    <string name="post_price_per_head">Цена за 1 голову</string>
+    <string name="post_price_per_unit">За 1 %1$s</string>
+    <string name="post_price_amount">Цена</string>
+    <string name="post_price_amount_per">Цена за 1 %1$s</string>
+    <string name="post_price_line_unit">1 %1$s = %2$s</string>
+    <string name="post_price_line_total">Всего: %1$s</string>
+    <string name="post_rent_basis">За что указываете цену?</string>
+    <string name="post_service_basis">За что указываете цену?</string>
+    <string name="post_service_negotiable">Цена по договорённости</string>
+    <string name="post_service_negotiable_note">Цена не будет указана. Покупатель позвонит вам и договорится о цене.</string>
+    <string name="post_example_saat">Например: 8 часов = %1$s</string>
+    <string name="post_example_gun">Например: 7 дней = %1$s</string>
+    <string name="post_example_ay">Например: 3 месяца = %1$s</string>
+    <string name="post_example_sot">Например: 20 соток = %1$s</string>
+    <string name="post_example_ha">Например: 5 гектаров = %1$s</string>
+
+    <!-- Units -->
+    <string name="post_unit_sot">сот.</string>
+    <string name="post_unit_ha">га</string>
+    <string name="post_unit_kq">кг</string>
+    <string name="post_unit_ton">т</string>
+    <string name="post_unit_eded">шт.</string>
+    <string name="post_unit_yeshik">ящик</string>
+    <string name="post_unit_kise">мешок</string>
+    <string name="post_unit_bas">гол.</string>
+    <string name="post_unit_saat">час</string>
+    <string name="post_unit_gun">день</string>
+    <string name="post_unit_ay">месяц</string>
+
+    <!-- Field names -->
+    <string name="post_field_type">Вид</string>
+    <string name="post_field_other">Название вида</string>
+    <string name="post_field_title">Заголовок</string>
+    <string name="post_field_description">Подробнее</string>
+    <string name="post_field_quantity">Количество</string>
+    <string name="post_field_price">Цена</string>
+    <string name="post_field_product">Название продукта</string>
+    <string name="post_field_min_order">Минимальный заказ</string>
+    <string name="post_field_breed">Порода</string>
+    <string name="post_field_age">Возраст</string>
+    <string name="post_field_weight">Вес</string>
+    <string name="post_field_brand">Марка</string>
+    <string name="post_field_model">Модель</string>
+    <string name="post_field_year">Год выпуска</string>
+    <string name="post_field_hours">Моточасы</string>
+    <string name="post_field_district">Район</string>
+    <string name="post_field_village">Село</string>
+
+    <!-- Field errors -->
+    <string name="post_err_too_short">Напишите хотя бы %1$d буквы</string>
+    <string name="post_err_too_long">Не больше %1$d букв</string>
+    <string name="post_err_number">Напишите число правильно</string>
+    <string name="post_err_quantity_invalid">Напишите число больше нуля, например 20</string>
+    <string name="post_err_decimals">После запятой не больше 3 цифр</string>
+    <string name="post_err_too_big">Слишком большое число</string>
+    <string name="post_err_year">Год от %1$d до %2$d</string>
+    <string name="post_err_price_small">Слишком маленькая цена</string>
+
+    <!-- Step 4 -->
+    <string name="post_place_title">Где это находится?</string>
+    <string name="post_place_my_location">Моё место</string>
+    <string name="post_place_locating">Ищем ваше место…</string>
+    <string name="post_place_locating_hint">На открытом месте это быстрее.</string>
+    <string name="post_place_gps_off">На телефоне выключено определение места (GPS). Включите его или выберите район сами.</string>
+    <string name="post_place_not_found">Не удалось найти ваше место. Выберите район сами.</string>
+    <string name="post_place_outside">Это место за пределами Азербайджана. Выберите другое место на карте.</string>
+    <string name="post_place_denied">Доступ не дан. Выберите район сами.</string>
+    <string name="post_place_choose_district">Выберите район</string>
+    <string name="post_place_search_district">Поиск района</string>
+    <string name="post_place_search_example">Например: Шеки</string>
+    <string name="post_place_no_district">Такой район не найден.</string>
+    <string name="post_place_village">Село (по желанию)</string>
+    <string name="post_place_village_first">Сначала выберите район</string>
+    <string name="post_place_village_hint">Напишите название села</string>
+    <string name="post_place_map">Место на карте (по желанию)</string>
+    <string name="post_place_map_hint">Нажмите на карту, туда встанет метка.</string>
+    <string name="post_place_pin_set">Место отмечено на карте.</string>
+    <string name="post_location_why_title">Найти ваше место?</string>
+    <string name="post_location_why_body">Если телефон знает, где вы, мы сами выберем район и поставим метку на карте. Место нужно только для этого объявления.</string>
+
+    <!-- Submit -->
+    <string name="post_sending">Объявление отправляется…</string>
+    <string name="post_uploading">Загружаем фото %1$d / %2$d</string>
+    <string name="post_keep_open">Не закрывайте приложение.</string>
+    <string name="post_failed_title">Не удалось отправить объявление</string>
+    <string name="post_photos_failed_title">Фото загрузились не все</string>
+    <string name="post_photos_failed_body">Объявление создано. Можно отправить фото ещё раз или продолжить без них.</string>
+    <string name="post_skip_photos">Продолжить без фото</string>
+
+    <!-- Errors -->
+    <string name="post_error_network">Нет интернета. Проверьте связь и попробуйте снова.</string>
+    <string name="post_error_signed_out">Нужно войти ещё раз.</string>
+    <string name="post_error_blocked">Ваш аккаунт заблокирован. Напишите нам, мы поможем.</string>
+    <string name="post_error_validation">Некоторые поля заполнены неверно. Проверьте и отправьте снова.</string>
+    <string name="post_error_price_invalid">Неверная цена. Проверьте цену и количество.</string>
+    <string name="post_error_type_invalid">Этого вида больше нет. Выберите другой.</string>
+    <string name="post_error_other_text_required">Вы выбрали «Другое». Напишите, что это.</string>
+    <string name="post_error_too_many_photos">В одном объявлении не больше 10 фото.</string>
+    <string name="post_error_upload_rate_limited">Слишком много фото. Попробуйте через час.</string>
+    <string name="post_error_file_too_large">Фото слишком большое. Выберите другое.</string>
+    <string name="post_error_image_unreadable">Не удалось открыть фото. Выберите другое.</string>
+    <string name="post_error_rate_limited">Слишком часто. Попробуйте чуть позже.</string>
+    <string name="post_error_listing_gone">Объявление не найдено. Подайте его заново.</string>
+    <string name="post_error_server">Ошибка на сервере. Попробуйте чуть позже.</string>
+    <string name="post_error_unknown">Что-то пошло не так. Попробуйте снова.</string>
+    <string name="post_error_interrupted">Отправка прервалась. Объявление создано, отправьте фото ещё раз.</string>
+
+    <!-- Done -->
+    <string name="post_done_title">Объявление отправлено на проверку</string>
+    <string name="post_done_body">Обычно публикуется в течение 1 часа</string>
+    <string name="post_done_promote">Поднять объявление</string>
+    <string name="post_done_my_listings">Мои объявления</string>
 </resources>

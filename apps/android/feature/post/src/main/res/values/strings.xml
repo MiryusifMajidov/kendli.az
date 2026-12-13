@@ -1,3 +1,231 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Wizard -->
+    <string name="post_title">Elan yerləşdir</string>
+    <string name="post_signin_reason">Elan yerləşdirmək üçün telefon nömrənizlə daxil olun.</string>
+    <string name="post_step_of">Addım %1$d / %2$d</string>
+    <string name="post_step_category">Kateqoriya</string>
+    <string name="post_step_photos">Şəkillər</string>
+    <string name="post_step_details">Məlumat və qiymət</string>
+    <string name="post_step_place">Yer</string>
+    <string name="post_next">Davam et</string>
+    <string name="post_next_without_photos">Şəkilsiz davam et</string>
+    <string name="post_submit">Elanı göndər</string>
+    <string name="post_retry_photos">Şəkilləri yenidən göndər</string>
+    <string name="post_retry">Yenidən yoxla</string>
+    <string name="post_close">Bağla</string>
+    <string name="post_sign_in">Daxil ol</string>
+    <string name="post_allow">İcazə ver</string>
+    <string name="post_not_now">İndi yox</string>
+    <string name="post_counter">%1$d / %2$d</string>
+    <string name="post_hint_category">Nə satırsınız? Birini seçin.</string>
+    <string name="post_hint_processing">Şəkillər hazırlanır, bir az gözləyin.</string>
+    <string name="post_hint_no_photos">Şəkilli elanlara daha çox baxırlar.</string>
+    <string name="post_missing">Doldurun: %1$s</string>
+    <string name="post_fix_errors">Qırmızı yazılan xanaları düzəldin.</string>
+    <string name="post_discard_title">Elan silinsin?</string>
+    <string name="post_discard_body">Yazdıqlarınız və şəkillər yadda qalmayacaq.</string>
+    <string name="post_discard_yes">Bəli, sil</string>
+    <string name="post_discard_no">Davam edirəm</string>
+
+    <!-- Step 1 -->
+    <string name="post_cat_question">Nə elan edirsiniz?</string>
+    <string name="post_cat_land">Torpaq sahəsi</string>
+    <string name="post_cat_machinery">Texnika</string>
+    <string name="post_cat_market">Məhsul və heyvan</string>
+    <string name="post_cat_service">Xidmət</string>
+    <string name="post_deal_question">Satırsınız, yoxsa icarəyə verirsiniz?</string>
+    <string name="post_deal_sale">Satıram</string>
+    <string name="post_deal_rent">İcarəyə verirəm</string>
+
+    <!-- Step 2 -->
+    <string name="post_photos_title">Şəkil əlavə edin</string>
+    <string name="post_photos_count">%1$d / %2$d şəkil</string>
+    <string name="post_photos_tip">Şəkli gündüz, işıqda çəkin</string>
+    <string name="post_photos_gallery">Qalereyadan seç</string>
+    <string name="post_photos_camera">Şəkil çək</string>
+    <string name="post_photos_full">Ən çox %1$d şəkil olar.</string>
+    <string name="post_photos_failed">Bəzi şəkilləri açmaq olmadı. Başqa şəkil seçin.</string>
+    <string name="post_photos_camera_problem">Kameranı açmaq olmadı. Qalereyadan seçin.</string>
+    <string name="post_photos_empty">Hələ şəkil yoxdur. Birinci şəkil elanın əsas şəkli olacaq.</string>
+    <string name="post_photo_n">Şəkil %1$d</string>
+    <string name="post_photo_main">Əsas şəkil</string>
+    <string name="post_photo_left">Sola çək</string>
+    <string name="post_photo_right">Sağa çək</string>
+    <string name="post_photo_remove">Şəkli sil</string>
+    <string name="post_photo_preparing">Hazırlanır…</string>
+    <string name="post_camera_why_title">Kameraya icazə</string>
+    <string name="post_camera_why_body">Şəkil çəkmək üçün telefon kameraya icazə istəyəcək. Şəkil yalnız sizin elanınız üçündür.</string>
+
+    <!-- Step 3 -->
+    <string name="post_market_product">Məhsul</string>
+    <string name="post_market_animal">Heyvan</string>
+    <string name="post_type_label">Növü</string>
+    <string name="post_type_animal">Hansı heyvan?</string>
+    <string name="post_other_label">Nədir? Özünüz yazın</string>
+    <string name="post_title_label">Başlıq</string>
+    <string name="post_title_hint">Ən vacib sözü əvvəl yazın</string>
+    <string name="post_title_example_land">Məsələn: 20 sot əkin sahəsi</string>
+    <string name="post_title_example_machinery">Məsələn: Belarus traktoru, 2015</string>
+    <string name="post_title_example_product">Məsələn: Təzə pomidor, topdan</string>
+    <string name="post_title_example_animal">Məsələn: Südlü inək</string>
+    <string name="post_title_example_service">Məsələn: Traktorla şum</string>
+    <string name="post_description_label">Ətraflı (istəyə bağlı)</string>
+    <string name="post_description_placeholder">Alıcı nəyi bilməlidir?</string>
+    <string name="post_land_area">Sahə</string>
+    <string name="post_land_area_label">Ölçü</string>
+    <string name="post_land_features">Nələr var?</string>
+    <string name="post_land_water">Su var</string>
+    <string name="post_land_document">Sənədi var</string>
+    <string name="post_land_road">Yola yaxın</string>
+    <string name="post_land_power">İşıq var</string>
+    <string name="post_product_name">Məhsulun adı (istəyə bağlı)</string>
+    <string name="post_product_name_example">Məsələn: Pomidor</string>
+    <string name="post_product_quantity">Nə qədər var?</string>
+    <string name="post_product_quantity_label">Miqdar</string>
+    <string name="post_product_sale_kind">Necə satırsınız?</string>
+    <string name="post_product_wholesale">Topdan</string>
+    <string name="post_product_retail">Pərakəndə</string>
+    <string name="post_product_min_order">Ən az sifariş (istəyə bağlı)</string>
+    <string name="post_product_min_order_example">Məsələn: 50 kq</string>
+    <string name="post_product_delivery">Çatdırıram</string>
+    <string name="post_animal_count">Neçə baş?</string>
+    <string name="post_animal_breed">Cinsi (istəyə bağlı)</string>
+    <string name="post_animal_breed_example">Məsələn: Qafqaz qonuru</string>
+    <string name="post_animal_age">Yaşı</string>
+    <string name="post_animal_age_suffix">ay</string>
+    <string name="post_animal_weight">Çəkisi</string>
+    <string name="post_animal_sex">Cinsiyyəti</string>
+    <string name="post_animal_female">Dişi</string>
+    <string name="post_animal_male">Erkək</string>
+    <string name="post_animal_vaccinated">Peyvənd olunub</string>
+    <string name="post_machinery_brand">Marka</string>
+    <string name="post_machinery_model">Model</string>
+    <string name="post_machinery_year">Buraxılış ili</string>
+    <string name="post_machinery_hours">Motor saatı</string>
+    <string name="post_machinery_condition">Vəziyyəti</string>
+    <string name="post_machinery_new">Təzə</string>
+    <string name="post_machinery_used">İşlənmiş</string>
+    <string name="post_machinery_repair">Təmir lazımdır</string>
+    <string name="post_machinery_driver">Sürücü ilə</string>
+    <string name="post_service_equipment">Öz texnikam var</string>
+
+    <!-- Price -->
+    <string name="post_price_section">Qiymət</string>
+    <string name="post_price_whole_land">Bütün sahənin qiyməti</string>
+    <string name="post_price_all">Hamısının qiyməti</string>
+    <string name="post_price_per_sot">1 sotun qiyməti</string>
+    <string name="post_price_per_ha">1 hektarın qiyməti</string>
+    <string name="post_price_per_head">1 başın qiyməti</string>
+    <string name="post_price_per_unit">1 %1$s üçün</string>
+    <string name="post_price_amount">Qiymət</string>
+    <string name="post_price_amount_per">1 %1$s üçün qiymət</string>
+    <string name="post_price_line_unit">1 %1$s = %2$s</string>
+    <string name="post_price_line_total">Hamısı: %1$s</string>
+    <string name="post_rent_basis">Qiyməti nəyə görə yazırsınız?</string>
+    <string name="post_service_basis">Qiyməti nəyə görə yazırsınız?</string>
+    <string name="post_service_negotiable">Qiymət razılaşma ilə</string>
+    <string name="post_service_negotiable_note">Qiymət yazılmayacaq. Alıcı sizə zəng edib qiyməti danışacaq.</string>
+    <string name="post_example_saat">Məsələn: 8 saat = %1$s</string>
+    <string name="post_example_gun">Məsələn: 7 gün = %1$s</string>
+    <string name="post_example_ay">Məsələn: 3 ay = %1$s</string>
+    <string name="post_example_sot">Məsələn: 20 sot = %1$s</string>
+    <string name="post_example_ha">Məsələn: 5 hektar = %1$s</string>
+
+    <!-- Units -->
+    <string name="post_unit_sot">sot</string>
+    <string name="post_unit_ha">hektar</string>
+    <string name="post_unit_kq">kq</string>
+    <string name="post_unit_ton">ton</string>
+    <string name="post_unit_eded">ədəd</string>
+    <string name="post_unit_yeshik">yeşik</string>
+    <string name="post_unit_kise">kisə</string>
+    <string name="post_unit_bas">baş</string>
+    <string name="post_unit_saat">saat</string>
+    <string name="post_unit_gun">gün</string>
+    <string name="post_unit_ay">ay</string>
+
+    <!-- Field names (for "Doldurun: …") -->
+    <string name="post_field_type">Növü</string>
+    <string name="post_field_other">Növün adı</string>
+    <string name="post_field_title">Başlıq</string>
+    <string name="post_field_description">Ətraflı</string>
+    <string name="post_field_quantity">Miqdar</string>
+    <string name="post_field_price">Qiymət</string>
+    <string name="post_field_product">Məhsulun adı</string>
+    <string name="post_field_min_order">Ən az sifariş</string>
+    <string name="post_field_breed">Cinsi</string>
+    <string name="post_field_age">Yaşı</string>
+    <string name="post_field_weight">Çəkisi</string>
+    <string name="post_field_brand">Marka</string>
+    <string name="post_field_model">Model</string>
+    <string name="post_field_year">Buraxılış ili</string>
+    <string name="post_field_hours">Motor saatı</string>
+    <string name="post_field_district">Rayon</string>
+    <string name="post_field_village">Kənd</string>
+
+    <!-- Field errors -->
+    <string name="post_err_too_short">Ən azı %1$d hərf yazın</string>
+    <string name="post_err_too_long">Ən çox %1$d hərf olar</string>
+    <string name="post_err_number">Rəqəmi düzgün yazın</string>
+    <string name="post_err_quantity_invalid">Sıfırdan böyük rəqəm yazın, məsələn 20</string>
+    <string name="post_err_decimals">Vergüldən sonra ən çox 3 rəqəm olar</string>
+    <string name="post_err_too_big">Rəqəm çox böyükdür</string>
+    <string name="post_err_year">%1$d ilə %2$d arasında il yazın</string>
+    <string name="post_err_price_small">Qiymət çox kiçikdir</string>
+
+    <!-- Step 4 -->
+    <string name="post_place_title">Bu harada yerləşir?</string>
+    <string name="post_place_my_location">Mənim yerim</string>
+    <string name="post_place_locating">Yeriniz axtarılır…</string>
+    <string name="post_place_locating_hint">Açıq yerdə bu daha tez olur.</string>
+    <string name="post_place_gps_off">Telefonda yer (GPS) bağlıdır. Onu açın və ya rayonu özünüz seçin.</string>
+    <string name="post_place_not_found">Yerinizi tapmaq olmadı. Rayonu özünüz seçin.</string>
+    <string name="post_place_outside">Bu yer Azərbaycandan kənardadır. Xəritədə başqa yer seçin.</string>
+    <string name="post_place_denied">İcazə verilmədi. Rayonu özünüz seçin.</string>
+    <string name="post_place_choose_district">Rayonu seçin</string>
+    <string name="post_place_search_district">Rayonu axtarın</string>
+    <string name="post_place_search_example">Məsələn: Şəki</string>
+    <string name="post_place_no_district">Belə rayon tapılmadı.</string>
+    <string name="post_place_village">Kənd (istəyə bağlı)</string>
+    <string name="post_place_village_first">Əvvəl rayonu seçin</string>
+    <string name="post_place_village_hint">Kəndin adını yazın</string>
+    <string name="post_place_map">Xəritədə yer (istəyə bağlı)</string>
+    <string name="post_place_map_hint">Xəritəyə toxunun, nişan ora qoyulacaq.</string>
+    <string name="post_place_pin_set">Yer xəritədə qeyd olundu.</string>
+    <string name="post_location_why_title">Yerinizi tapaq?</string>
+    <string name="post_location_why_body">Telefon yerinizi bilsə, rayonu və xəritədə nişanı özümüz qoyarıq. Yeriniz yalnız bu elan üçün istifadə olunur.</string>
+
+    <!-- Submit -->
+    <string name="post_sending">Elan göndərilir…</string>
+    <string name="post_uploading">Şəkillər yüklənir %1$d / %2$d</string>
+    <string name="post_keep_open">Proqramı bağlamayın.</string>
+    <string name="post_failed_title">Elanı göndərmək olmadı</string>
+    <string name="post_photos_failed_title">Şəkillər tam yüklənmədi</string>
+    <string name="post_photos_failed_body">Elan yaradılıb. Şəkilləri yenidən göndərə və ya şəkilsiz davam edə bilərsiniz.</string>
+    <string name="post_skip_photos">Şəkilsiz davam et</string>
+
+    <!-- Errors -->
+    <string name="post_error_network">İnternet yoxdur. Bağlantını yoxlayın və yenidən cəhd edin.</string>
+    <string name="post_error_signed_out">Yenidən daxil olmaq lazımdır.</string>
+    <string name="post_error_blocked">Hesabınız bağlanıb. Kömək üçün bizə yazın.</string>
+    <string name="post_error_validation">Bəzi xanalar düzgün deyil. Yoxlayıb yenidən göndərin.</string>
+    <string name="post_error_price_invalid">Qiymət düzgün deyil. Qiyməti və miqdarı yoxlayın.</string>
+    <string name="post_error_type_invalid">Bu növ artıq yoxdur. Başqa növ seçin.</string>
+    <string name="post_error_other_text_required">“Digər” seçmisiniz. Nə olduğunu yazın.</string>
+    <string name="post_error_too_many_photos">Bir elana ən çox 10 şəkil olar.</string>
+    <string name="post_error_upload_rate_limited">Çox şəkil göndərdiniz. Bir saat sonra yenidən cəhd edin.</string>
+    <string name="post_error_file_too_large">Şəkil çox böyükdür. Başqa şəkil seçin.</string>
+    <string name="post_error_image_unreadable">Şəkli açmaq olmadı. Başqa şəkil seçin.</string>
+    <string name="post_error_rate_limited">Çox tez-tez cəhd edirsiniz. Bir az sonra yenidən yoxlayın.</string>
+    <string name="post_error_listing_gone">Elan tapılmadı. Yenidən yerləşdirin.</string>
+    <string name="post_error_server">Serverdə xəta oldu. Bir az sonra yenidən yoxlayın.</string>
+    <string name="post_error_unknown">Nəsə alınmadı. Yenidən yoxlayın.</string>
+    <string name="post_error_interrupted">Göndərmə yarımçıq qaldı. Elan yaradılıb, şəkilləri yenidən göndərin.</string>
+
+    <!-- Done -->
+    <string name="post_done_title">Elanınız yoxlamaya göndərildi</string>
+    <string name="post_done_body">Adətən 1 saat ərzində dərc olunur</string>
+    <string name="post_done_promote">Elanı irəli çək</string>
+    <string name="post_done_my_listings">Elanlarıma bax</string>
 </resources>

@@ -1,3 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="feed_all">Hamısı</string>
+    <string name="feed_cat_land">Torpaq</string>
+    <string name="feed_cat_machinery">Texnika</string>
+    <string name="feed_cat_market">Bazar</string>
+    <string name="feed_cat_service">Xidmət</string>
+    <string name="feed_search">Axtar</string>
+    <string name="feed_negotiable">Razılaşma ilə</string>
+    <string name="feed_translate">Tərcümə et</string>
+    <string name="feed_show_original">Əslini göstər</string>
+    <string name="feed_more_details">Ətraflı bax</string>
+    <string name="feed_seller">Satıcı</string>
+    <string name="feed_verified">Təsdiqlənib</string>
+    <string name="feed_like">Bəyən</string>
+    <string name="feed_unlike">Bəyənməni geri al</string>
+    <string name="feed_comments">Şərhlər</string>
+    <string name="feed_comments_count">Şərhlər (%1$d)</string>
+    <string name="feed_save">Saxla</string>
+    <string name="feed_unsave">Saxlanılanlardan çıxar</string>
+    <string name="feed_share">Paylaş</string>
+    <string name="feed_share_chooser">Elanı paylaş</string>
+    <string name="feed_call">Zəng et</string>
+    <string name="feed_photo_n">Şəkil %1$d / %2$d</string>
+
+    <string name="feed_empty_title">Hələ elan yoxdur</string>
+    <string name="feed_empty_body">Bu bölmədə hələ elan yoxdur. Başqa bölməyə baxın.</string>
+    <string name="feed_show_all">Hamısına bax</string>
+    <string name="feed_error_title">Elanları yükləmək olmadı</string>
+    <string name="feed_retry">Yenidən yoxla</string>
+    <string name="feed_load_more_failed">Yenə yüklə</string>
+
+    <string name="feed_comments_empty">Hələ şərh yoxdur. İlk şərhi siz yazın.</string>
+    <string name="feed_comments_more">Daha çox göstər</string>
+    <string name="feed_comment_hint">Şərh yazın…</string>
+    <string name="feed_comment_send">Göndər</string>
+    <string name="feed_comment_signin">Şərh yazmaq üçün daxil olun.</string>
+    <string name="feed_signin">Daxil ol</string>
+    <string name="feed_comment_actions">Seçimlər</string>
+    <string name="feed_comment_delete">Sil</string>
+    <string name="feed_comment_report">Şikayət et</string>
+    <string name="feed_comment_delete_title">Şərh silinsin?</string>
+    <string name="feed_comment_delete_body">Silinən şərhi geri qaytarmaq olmur.</string>
+    <string name="feed_cancel">Ləğv et</string>
+    <string name="feed_comment_deleted_user">Silinmiş istifadəçi</string>
+    <string name="feed_unknown_user">İstifadəçi</string>
+    <string name="feed_comment_seller_badge">Satıcı</string>
+    <string name="feed_close">Bağla</string>
+
+    <string name="feed_err_network">İnternet yoxdur. Bağlantını yoxlayın və yenidən cəhd edin.</string>
+    <string name="feed_err_not_found">Bu elan artıq yoxdur.</string>
+    <string name="feed_err_rate_limited">Çox tez-tez cəhd etdiniz. Bir azdan yenidən yoxlayın.</string>
+    <string name="feed_err_contact_limit">Çox nömrə açdınız. Bir saat sonra yenidən yoxlayın.</string>
+    <string name="feed_err_translation_unavailable">Tərcümə hələ işləmir</string>
+    <string name="feed_err_same_language">Bu elan onsuz da sizin dilinizdədir.</string>
+    <string name="feed_err_blocked">Hesabınız bloklanıb.</string>
+    <string name="feed_err_not_active">Bu elana artıq şərh yazmaq olmur.</string>
+    <string name="feed_err_comment_gone">Bu şərh artıq silinib.</string>
+    <string name="feed_err_forbidden">Bunu etməyə icazəniz yoxdur.</string>
+    <string name="feed_err_invalid">Mətni yoxlayın: 1–500 hərf olmalıdır.</string>
+    <string name="feed_err_no_dialer">Telefonda zəng proqramı tapılmadı.</string>
+    <string name="feed_err_sign_in">Davam etmək üçün daxil olun.</string>
+    <string name="feed_err_unknown">Xəta baş verdi. Yenidən yoxlayın.</string>
 </resources>

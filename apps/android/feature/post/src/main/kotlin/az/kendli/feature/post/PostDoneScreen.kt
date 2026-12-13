@@ -1,0 +1,92 @@
+package az.kendli.feature.post
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ListAlt
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import az.kendli.core.designsystem.KendliColors
+import az.kendli.core.navigation.PostDoneRoute
+import az.kendli.core.navigation.ProfileRoute
+import az.kendli.core.navigation.PromoteRoute
+import az.kendli.core.ui.PrimaryButton
+import az.kendli.core.ui.SecondaryButton
+
+/** PostDoneRoute: the listing was sent to moderation. */
+@Composable
+internal fun PostDoneScreen(listingId: String, nav: NavController) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(KendliColors.Ground)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Spacer(Modifier.size(32.dp))
+        Box(Modifier.size(112.dp).background(KendliColors.FieldSoft, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(76.dp).background(KendliColors.Field, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Check, contentDescription = null, tint = KendliColors.FieldSoft, modifier = Modifier.size(48.dp))
+            }
+        }
+        Spacer(Modifier.size(24.dp))
+        Text(
+            stringResource(R.string.post_done_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = KendliColors.Ink,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.size(10.dp))
+        Text(
+            stringResource(R.string.post_done_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = KendliColors.Muted,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.size(36.dp))
+        PrimaryButton(
+            text = stringResource(R.string.post_done_promote),
+            onClick = { nav.navigate(PromoteRoute(listingId)) { popUpTo<PostDoneRoute> { inclusive = true } } },
+            icon = Icons.Outlined.RocketLaunch,
+        )
+        Spacer(Modifier.size(12.dp))
+        SecondaryButton(
+            text = stringResource(R.string.post_done_my_listings),
+            onClick = {
+                nav.navigate(ProfileRoute) {
+                    popUpTo<PostDoneRoute> { inclusive = true }
+                    launchSingleTop = true
+                }
+            },
+            icon = Icons.AutoMirrored.Outlined.ListAlt,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.size(32.dp))
+    }
+}

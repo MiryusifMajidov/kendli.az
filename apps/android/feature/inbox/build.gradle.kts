@@ -18,6 +18,8 @@ android {
 
 dependencies {
     implementation(project(":core:ui"))
+    // Android ships org.json; the jar the client pulls in would clash with it.
+    implementation(libs.socketio.client) { exclude(group = "org.json", module = "json") }
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }

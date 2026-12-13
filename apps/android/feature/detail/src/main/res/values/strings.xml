@@ -1,3 +1,219 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Errors (by API code) -->
+    <string name="detail_err_listing_not_found">Elan tapılmadı və ya silinib.</string>
+    <string name="detail_err_user_not_found">Bu istifadəçi tapılmadı.</string>
+    <string name="detail_err_comment_gone">Şərh artıq silinib.</string>
+    <string name="detail_err_sign_in">Bunun üçün daxil olmalısınız.</string>
+    <string name="detail_err_rate_limited">Çox tez-tez cəhd edirsiniz. Bir dəqiqə sonra yenidən yoxlayın.</string>
+    <string name="detail_err_contact_rate_limited">Çox nömrə açdınız. Bir saat sonra yenidən yoxlayın.</string>
+    <string name="detail_err_translation">Tərcümə hazırda işləmir. Bir az sonra yoxlayın.</string>
+    <string name="detail_err_already_reported">Siz artıq şikayət etmisiniz.</string>
+    <string name="detail_err_cannot_report_self">Özünüzdən və ya öz elanınızdan şikayət edə bilməzsiniz.</string>
+    <string name="detail_err_listing_not_active">Elan aktiv deyil. Bunu indi etmək olmur.</string>
+    <string name="detail_err_listing_unavailable">Bu elan artıq aktiv deyil.</string>
+    <string name="detail_err_account_blocked">Hesabınız bloklanıb.</string>
+    <string name="detail_err_seller_unavailable">Satıcının hesabı artıq aktiv deyil.</string>
+    <string name="detail_err_chat_blocked">Bu satıcı ilə yazışmaq mümkün deyil.</string>
+    <string name="detail_err_own_listing">Öz elanınıza mesaj yaza bilməzsiniz.</string>
+    <string name="detail_err_forbidden">Buna icazəniz yoxdur.</string>
+    <string name="detail_err_invalid">Mətndə qəbul olunmayan simvol var. Düzəldib yenidən göndərin.</string>
+    <string name="detail_err_network">İnternet bağlantısını yoxlayın və yenidən cəhd edin.</string>
+    <string name="detail_err_unknown">Nəsə alınmadı. Yenidən yoxlayın.</string>
+
+    <!-- Common -->
+    <string name="detail_back">Geri</string>
+    <string name="detail_go_back">Geri qayıt</string>
+    <string name="detail_retry">Yenidən yoxla</string>
+    <string name="detail_close">Bağla</string>
+    <string name="detail_load_more">Daha çox göstər</string>
+    <string name="detail_no_app">Bunu açmaq üçün telefonda uyğun proqram yoxdur.</string>
+    <string name="detail_yes">Bəli</string>
+    <string name="detail_no">Xeyr</string>
+    <string name="detail_has">Var</string>
+    <string name="detail_has_not">Yoxdur</string>
+
+    <!-- Listing page -->
+    <string name="detail_share">Paylaş</string>
+    <string name="detail_share_chooser">Elanı paylaş</string>
+    <string name="detail_save">Yadda saxla</string>
+    <string name="detail_unsave">Yaddaşdan çıxar</string>
+    <string name="detail_more">Daha çox</string>
+    <string name="detail_report_listing">Elandan şikayət et</string>
+    <string name="detail_photo_counter">%1$d / %2$d</string>
+    <string name="detail_photo_of">Şəkil %1$d / %2$d. Böyütmək üçün toxunun.</string>
+    <string name="detail_photo_viewer">Şəkil %1$d / %2$d</string>
+    <string name="detail_vip">VIP</string>
+    <string name="detail_sale">Satış</string>
+    <string name="detail_rent">İcarə</string>
+    <string name="detail_negotiable">Razılaşma ilə</string>
+    <string name="detail_unit_price">%1$s / %2$s</string>
+    <string name="detail_age_just_now">İndicə</string>
+    <plurals name="detail_age_hours">
+        <item quantity="one">%d saat əvvəl</item>
+        <item quantity="other">%d saat əvvəl</item>
+    </plurals>
+    <plurals name="detail_age_days">
+        <item quantity="one">%d gün əvvəl</item>
+        <item quantity="other">%d gün əvvəl</item>
+    </plurals>
+    <plurals name="detail_age_months">
+        <item quantity="one">%d ay əvvəl</item>
+        <item quantity="other">%d ay əvvəl</item>
+    </plurals>
+    <plurals name="detail_age_years">
+        <item quantity="one">%d il əvvəl</item>
+        <item quantity="other">%d il əvvəl</item>
+    </plurals>
+    <plurals name="detail_views">
+        <item quantity="one">%s baxış</item>
+        <item quantity="other">%s baxış</item>
+    </plurals>
+    <string name="detail_like">Bəyən</string>
+    <string name="detail_unlike">Bəyənməni geri al</string>
+    <plurals name="detail_likes">
+        <item quantity="one">%d bəyənmə</item>
+        <item quantity="other">%d bəyənmə</item>
+    </plurals>
+    <string name="detail_details">Məlumatlar</string>
+    <string name="detail_description">Təsvir</string>
+    <string name="detail_no_description">Satıcı təsvir yazmayıb.</string>
+    <string name="detail_translate">Tərcümə et</string>
+    <string name="detail_translating">Tərcümə olunur…</string>
+    <string name="detail_show_original">Orijinalı göstər</string>
+    <string name="detail_translated_note">Avtomatik tərcümə</string>
+    <string name="detail_location">Xəritədə yeri</string>
+    <string name="detail_seller">Satıcı</string>
+    <string name="detail_verified">Təsdiqlənmiş satıcı</string>
+    <string name="detail_member_since">Qeydiyyat ili: %1$d</string>
+    <string name="detail_all_listings">Bütün elanları</string>
+    <string name="detail_user">İstifadəçi</string>
+    <string name="detail_similar">Oxşar elanlar</string>
+    <string name="detail_safety">Malı görmədən pul köçürməyin. Görüşü adamlı yerdə təyin edin.</string>
+    <string name="detail_call">Zəng et</string>
+    <string name="detail_whatsapp">WhatsApp</string>
+    <string name="detail_write">Yaz</string>
+    <string name="detail_stats">Statistika</string>
+    <string name="detail_edit">Redaktə et</string>
+    <string name="detail_status_pending_title">Elan yoxlanılır</string>
+    <string name="detail_status_pending_body">Moderator baxandan sonra hamı görəcək. Hələlik bu elanı yalnız siz görürsünüz.</string>
+    <string name="detail_status_rejected_title">Elan rədd edilib</string>
+    <string name="detail_status_rejected_body">Elanı düzəldib yenidən göndərə bilərsiniz.</string>
+    <string name="detail_status_sold_title">Bu mal satılıb</string>
+    <string name="detail_status_sold_body">Satıcı bu elanı satılmış kimi qeyd edib.</string>
+    <string name="detail_status_archived_title">Elan arxivdədir</string>
+    <string name="detail_status_archived_body">Bu elan artıq başqalarına göstərilmir.</string>
+    <string name="detail_not_found_title">Elan tapılmadı</string>
+    <string name="detail_not_found_body">Bu elan silinib və ya artıq yoxdur.</string>
+
+    <!-- Comments -->
+    <string name="detail_comments_title">Şərhlər (%1$d)</string>
+    <string name="detail_no_comments">Hələ şərh yoxdur. İlk sualı siz verin.</string>
+    <string name="detail_comment_hint">Sualınızı yazın</string>
+    <string name="detail_comment_send">Göndər</string>
+    <string name="detail_comment_counter">%1$d / %2$d</string>
+    <string name="detail_comment_sign_in">Şərh yazmaq üçün daxil olun</string>
+    <string name="detail_comments_closed">Bu elana artıq şərh yazmaq olmur.</string>
+    <string name="detail_comment_delete">Sil</string>
+    <string name="detail_comment_delete_confirm">Bu şərh silinsin?</string>
+    <string name="detail_comment_report">Şikayət et</string>
+    <string name="detail_comments_error">Şərhləri yükləmək olmadı.</string>
+    <string name="detail_seller_tag">Satıcı</string>
+    <string name="detail_deleted_user">Silinmiş istifadəçi</string>
+
+    <!-- Specs -->
+    <string name="detail_spec_deal_type">Elanın növü</string>
+    <string name="detail_spec_type">Növ</string>
+    <string name="detail_spec_area">Sahə</string>
+    <string name="detail_spec_property_type">Torpağın növü</string>
+    <string name="detail_spec_land_category">Təyinatı</string>
+    <string name="detail_spec_water">Su</string>
+    <string name="detail_spec_document">Sənəd (kupça)</string>
+    <string name="detail_spec_road">Yola yaxın</string>
+    <string name="detail_spec_power">İşıq</string>
+    <string name="detail_spec_brand">Marka</string>
+    <string name="detail_spec_model">Model</string>
+    <string name="detail_spec_year">İli</string>
+    <string name="detail_spec_condition">Vəziyyəti</string>
+    <string name="detail_spec_engine_hours">Motor saatı</string>
+    <string name="detail_spec_with_driver">Sürücü ilə</string>
+    <string name="detail_spec_product">Məhsul</string>
+    <string name="detail_spec_breed">Cinsi</string>
+    <string name="detail_spec_age">Yaşı</string>
+    <string name="detail_spec_sex">Erkək / dişi</string>
+    <string name="detail_spec_weight">Çəkisi</string>
+    <string name="detail_spec_vaccinated">Peyvənd olunub</string>
+    <string name="detail_spec_quantity">Miqdar</string>
+    <string name="detail_spec_wholesale">Topdan satış</string>
+    <string name="detail_spec_min_order">Minimum sifariş</string>
+    <string name="detail_spec_delivery">Çatdırılma</string>
+    <string name="detail_spec_price_basis">Qiymət hesabı</string>
+    <string name="detail_spec_own_equipment">Öz texnikası ilə</string>
+    <string name="detail_cond_new">Yeni</string>
+    <string name="detail_cond_used">İşlənmiş</string>
+    <string name="detail_cond_repair">Təmir tələb edir</string>
+    <string name="detail_male">Erkək</string>
+    <string name="detail_female">Dişi</string>
+    <plurals name="detail_months">
+        <item quantity="one">%d ay</item>
+        <item quantity="other">%d ay</item>
+    </plurals>
+    <string name="detail_kg">%1$s kq</string>
+    <string name="detail_per_unit">Hər %1$s üçün</string>
+
+    <!-- Units -->
+    <string name="detail_unit_sot">sot</string>
+    <string name="detail_unit_ha">hektar</string>
+    <string name="detail_unit_kq">kq</string>
+    <string name="detail_unit_ton">ton</string>
+    <string name="detail_unit_eded">ədəd</string>
+    <string name="detail_unit_yeshik">yeşik</string>
+    <string name="detail_unit_kise">kisə</string>
+    <string name="detail_unit_bas">baş</string>
+    <string name="detail_unit_saat">saat</string>
+    <string name="detail_unit_gun">gün</string>
+    <string name="detail_unit_ay">ay</string>
+
+    <!-- Seller page -->
+    <string name="detail_seller_title">Satıcı</string>
+    <plurals name="detail_seller_active">
+        <item quantity="one">%d aktiv elan</item>
+        <item quantity="other">%d aktiv elan</item>
+    </plurals>
+    <string name="detail_seller_listings">Elanları</string>
+    <string name="detail_seller_empty">Bu satıcının hazırda aktiv elanı yoxdur.</string>
+    <string name="detail_report_user">Şikayət et</string>
+    <string name="detail_seller_not_found_title">Satıcı tapılmadı</string>
+
+    <!-- Report -->
+    <string name="detail_report_title_listing">Elandan şikayət</string>
+    <string name="detail_report_title_comment">Şərhdən şikayət</string>
+    <string name="detail_report_title_user">İstifadəçidən şikayət</string>
+    <string name="detail_report_title_message">Mesajdan şikayət</string>
+    <string name="detail_report_intro">Nə problem var? Bir səbəb seçin.</string>
+    <string name="detail_reason_fraud">Fırıldaqçılıq</string>
+    <string name="detail_reason_fraud_hint">Qabaqcadan pul istəyir, aldatmağa çalışır</string>
+    <string name="detail_reason_fake">Saxta elan</string>
+    <string name="detail_reason_fake_hint">Belə mal yoxdur və ya şəkillər başqasınındır</string>
+    <string name="detail_reason_sold">Artıq satılıb</string>
+    <string name="detail_reason_sold_hint">Mal satılıb, amma elan hələ durur</string>
+    <string name="detail_reason_wrong_price">Qiymət səhvdir</string>
+    <string name="detail_reason_wrong_price_hint">Yazılan qiymət düz deyil</string>
+    <string name="detail_reason_wrong_category">Səhv bölmədədir</string>
+    <string name="detail_reason_wrong_category_hint">Elan başqa bölməyə aiddir</string>
+    <string name="detail_reason_offensive">Təhqiramiz məzmun</string>
+    <string name="detail_reason_offensive_hint">Söyüş, təhqir və ya pis şəkil</string>
+    <string name="detail_reason_other">Başqa səbəb</string>
+    <string name="detail_reason_other_hint">Problemi aşağıda qısaca yazın</string>
+    <string name="detail_report_note">Əlavə qeyd (istəyə görə)</string>
+    <string name="detail_report_note_hint">Məsələn: qabaqcadan pul istədi</string>
+    <string name="detail_report_send">Şikayəti göndər</string>
+    <string name="detail_report_no_reason">Zəhmət olmasa bir səbəb seçin.</string>
+    <string name="detail_report_note_long">Qeyd 500 simvoldan uzun olmamalıdır.</string>
+    <string name="detail_report_done_title">Şikayətiniz qəbul olundu</string>
+    <string name="detail_report_done_body">Təşəkkürlər. Moderatorlar tezliklə baxacaq.</string>
+    <string name="detail_report_dup_title">Siz artıq şikayət etmisiniz</string>
+    <string name="detail_report_dup_body">Əvvəlki şikayətiniz moderatorlara çatıb. Yenisini göndərməyə ehtiyac yoxdur.</string>
+    <string name="detail_report_sign_in">Şikayət etmək üçün daxil olun. Bu, saxta şikayətlərin qarşısını alır.</string>
+    <string name="detail_report_target_gone">Şikayət etdiyiniz şey artıq silinib.</string>
 </resources>

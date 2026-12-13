@@ -29,6 +29,19 @@ data class ListingCard(
     val districtId: Int? = null,
     val typeId: Int? = null,
 ) {
+    /**
+     * The big price on a card. Rent and service prices are per unit with quantity 1: they read "80 ₼ / gün".
+     * Null means "Razılaşma ilə" (no price).
+     */
+    val priceMainLabel: String?
+        get() {
+            val label = unit?.let { UnitLabelAz[it] ?: it }
+            if (label != null && label != "ədəd" && quantity?.toDoubleOrNull() == 1.0) {
+                (priceUnitQ ?: priceTotalQ)?.let { return "${formatAzn(it)} / $label" }
+            }
+            return priceTotalQ?.let { formatAzn(it) }
+        }
+
     /** "425 ₼ / sot" — hidden when a single item is sold (quantity 1 or unit ədəd). */
     val unitPriceLabel: String?
         get() {

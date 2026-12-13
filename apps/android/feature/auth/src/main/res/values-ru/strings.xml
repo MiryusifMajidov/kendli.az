@@ -1,3 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="auth_title">Вход</string>
+
+    <!-- Step 1: phone -->
+    <string name="auth_phone_title">Введите ваш номер</string>
+    <string name="auth_phone_subtitle">Мы отправим на этот номер код из 4 цифр.</string>
+    <string name="auth_phone_label">Мобильный номер</string>
+    <string name="auth_phone_placeholder">50 123 45 67</string>
+    <string name="auth_phone_hint">Например: 50 123 45 67</string>
+    <string name="auth_channel_title">Как получить код?</string>
+    <string name="auth_channel_sms">По SMS</string>
+    <string name="auth_channel_whatsapp">В WhatsApp</string>
+    <string name="auth_send_sms">Отправить код по SMS</string>
+    <string name="auth_send_whatsapp">Отправить код в WhatsApp</string>
+    <string name="auth_terms">Продолжая, вы соглашаетесь с %1$s.</string>
+    <string name="auth_terms_link">правилами сайта</string>
+
+    <!-- Step 2: code -->
+    <string name="auth_code_title">Введите код</string>
+    <string name="auth_code_sent_sms">Мы отправили код по SMS на номер %1$s.</string>
+    <string name="auth_code_sent_whatsapp">Мы отправили код в WhatsApp на номер %1$s.</string>
+    <string name="auth_change_number">Изменить номер</string>
+    <string name="auth_code_label">Код из 4 цифр</string>
+    <string name="auth_code_checking">Проверяем код…</string>
+    <string name="auth_code_sending">Отправляем код…</string>
+    <string name="auth_code_paste">Вставить код</string>
+    <string name="auth_resend_in">Новый код можно получить через %1$s.</string>
+    <string name="auth_resend">Отправить код ещё раз</string>
+    <string name="auth_resend_whatsapp">Отправить код в WhatsApp</string>
+    <string name="auth_resend_sms">Отправить код по SMS</string>
+    <string name="auth_code_secret">Никому не сообщайте этот код. Сотрудники kəndli.az никогда его не спрашивают.</string>
+
+    <!-- Step 3: name -->
+    <string name="auth_name_title">Ваше имя</string>
+    <string name="auth_name_subtitle">Покупатели и продавцы будут видеть вас под этим именем.</string>
+    <string name="auth_name_placeholder">Например: Али Мамедов</string>
+    <string name="auth_name_save">Сохранить</string>
+    <string name="auth_name_skip">Укажу позже</string>
+
+    <!-- Errors -->
+    <string name="auth_error_phone_invalid">Неверный номер. Пишите так: 50 123 45 67</string>
+    <string name="auth_error_phone_prefix">Номер должен начинаться с 10, 50, 51, 55, 60, 70, 77 или 99.</string>
+    <string name="auth_error_cooldown">Код уже отправлен. Введите его или запросите новый через %1$s.</string>
+    <string name="auth_error_rate_limited">Вы запросили слишком много кодов. Попробуйте через час.</string>
+    <string name="auth_error_code_invalid">Неверный код. Попробуйте ещё раз.</string>
+    <string name="auth_error_code_invalid_left">Неверный код. Осталось попыток: %1$d.</string>
+    <string name="auth_error_code_invalid_last">Неверный код. Попытки закончились, запросите новый код.</string>
+    <string name="auth_error_code_expired">Срок действия кода истёк. Запросите новый код.</string>
+    <string name="auth_error_too_many_attempts">Слишком много неверных попыток. Запросите новый код.</string>
+    <string name="auth_error_blocked">Ваш аккаунт заблокирован. Напишите нам, и мы поможем.</string>
+    <string name="auth_error_name_invalid">Введите имя (не больше 80 букв).</string>
+    <string name="auth_error_network">Нет интернета. Проверьте подключение и попробуйте снова.</string>
+    <string name="auth_error_unknown">Что-то пошло не так. Попробуйте чуть позже.</string>
 </resources>

@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.sp
 import az.kendli.core.designsystem.KendliColors
 import az.kendli.core.model.Category
 import az.kendli.core.model.ListingCard
-import az.kendli.core.model.formatAzn
 import coil3.compose.AsyncImage
 
 /** Placeholder photo per category, for listings without photos. */
@@ -63,7 +62,7 @@ fun ListingCardView(item: ListingCard, onClick: () -> Unit, modifier: Modifier =
         }
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Text(
-                item.priceTotalQ?.let { formatAzn(it) } ?: stringResource(R.string.ui_negotiable),
+                item.priceMainLabel ?: stringResource(R.string.ui_negotiable),
                 style = MaterialTheme.typography.titleMedium, fontSize = 19.sp,
             )
             item.unitPriceLabel?.let { Text(it, color = KendliColors.Field, fontSize = 13.sp, style = MaterialTheme.typography.labelMedium) }

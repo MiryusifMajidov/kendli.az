@@ -1,3 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="feed_all">Все</string>
+    <string name="feed_cat_land">Земля</string>
+    <string name="feed_cat_machinery">Техника</string>
+    <string name="feed_cat_market">Рынок</string>
+    <string name="feed_cat_service">Услуги</string>
+    <string name="feed_search">Поиск</string>
+    <string name="feed_negotiable">Договорная</string>
+    <string name="feed_translate">Перевести</string>
+    <string name="feed_show_original">Показать оригинал</string>
+    <string name="feed_more_details">Подробнее</string>
+    <string name="feed_seller">Продавец</string>
+    <string name="feed_verified">Проверен</string>
+    <string name="feed_like">Нравится</string>
+    <string name="feed_unlike">Убрать отметку «Нравится»</string>
+    <string name="feed_comments">Комментарии</string>
+    <string name="feed_comments_count">Комментарии (%1$d)</string>
+    <string name="feed_save">Сохранить</string>
+    <string name="feed_unsave">Убрать из сохранённых</string>
+    <string name="feed_share">Поделиться</string>
+    <string name="feed_share_chooser">Поделиться объявлением</string>
+    <string name="feed_call">Позвонить</string>
+    <string name="feed_photo_n">Фото %1$d из %2$d</string>
+
+    <string name="feed_empty_title">Пока нет объявлений</string>
+    <string name="feed_empty_body">В этом разделе пока нет объявлений. Посмотрите другой раздел.</string>
+    <string name="feed_show_all">Показать все</string>
+    <string name="feed_error_title">Не удалось загрузить объявления</string>
+    <string name="feed_retry">Повторить</string>
+    <string name="feed_load_more_failed">Загрузить ещё</string>
+
+    <string name="feed_comments_empty">Комментариев пока нет. Напишите первым.</string>
+    <string name="feed_comments_more">Показать ещё</string>
+    <string name="feed_comment_hint">Напишите комментарий…</string>
+    <string name="feed_comment_send">Отправить</string>
+    <string name="feed_comment_signin">Войдите, чтобы написать комментарий.</string>
+    <string name="feed_signin">Войти</string>
+    <string name="feed_comment_actions">Действия</string>
+    <string name="feed_comment_delete">Удалить</string>
+    <string name="feed_comment_report">Пожаловаться</string>
+    <string name="feed_comment_delete_title">Удалить комментарий?</string>
+    <string name="feed_comment_delete_body">Удалённый комментарий нельзя вернуть.</string>
+    <string name="feed_cancel">Отмена</string>
+    <string name="feed_comment_deleted_user">Удалённый пользователь</string>
+    <string name="feed_unknown_user">Пользователь</string>
+    <string name="feed_comment_seller_badge">Продавец</string>
+    <string name="feed_close">Закрыть</string>
+
+    <string name="feed_err_network">Нет интернета. Проверьте подключение и попробуйте снова.</string>
+    <string name="feed_err_not_found">Этого объявления больше нет.</string>
+    <string name="feed_err_rate_limited">Слишком часто. Попробуйте чуть позже.</string>
+    <string name="feed_err_contact_limit">Вы открыли слишком много номеров. Попробуйте через час.</string>
+    <string name="feed_err_translation_unavailable">Перевод пока не работает</string>
+    <string name="feed_err_same_language">Объявление уже на вашем языке.</string>
+    <string name="feed_err_blocked">Ваш аккаунт заблокирован.</string>
+    <string name="feed_err_not_active">К этому объявлению больше нельзя писать комментарии.</string>
+    <string name="feed_err_comment_gone">Этот комментарий уже удалён.</string>
+    <string name="feed_err_forbidden">У вас нет на это права.</string>
+    <string name="feed_err_invalid">Проверьте текст: от 1 до 500 символов.</string>
+    <string name="feed_err_no_dialer">На телефоне не найдено приложение для звонков.</string>
+    <string name="feed_err_sign_in">Войдите, чтобы продолжить.</string>
+    <string name="feed_err_unknown">Что-то пошло не так. Попробуйте снова.</string>
 </resources>

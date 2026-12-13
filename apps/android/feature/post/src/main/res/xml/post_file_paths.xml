@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- PhotoProcessor.newCameraFile() writes into cacheDir/post_camera. -->
+    <cache-path name="post_camera" path="post_camera/" />
+</paths>

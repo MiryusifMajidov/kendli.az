@@ -1,0 +1,399 @@
+package az.kendli.feature.feed
+
+import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import az.kendli.core.designsystem.KendliColors
+import az.kendli.core.model.Category
+import az.kendli.core.model.ListingCard
+import az.kendli.core.model.formatAzn
+import az.kendli.core.ui.placeholderFor
+import coil3.compose.AsyncImage
+
+/** What a feed page can ask for; the screen wires each to the view model or navigation. */
+class FeedPageActions(
+    val onLike: () -> Unit,
+    val onSave: () -> Unit,
+    val onComments: () -> Unit,
+    val onShare: () -> Unit,
+    val onCall: () -> Unit,
+    val onTranslate: () -> Unit,
+    val onOpen: () -> Unit,
+    val onSeller: (String) -> Unit,
+)
+
+/** Readable white text over any photo. */
+private val OverPhoto = TextStyle(shadow = Shadow(color = Color.Black.copy(alpha = 0.6f), offset = Offset(0f, 1f), blurRadius = 6f))
+
+@Composable
+internal fun FeedPage(
+    item: ListingCard,
+    details: FeedDetails?,
+    reactions: Reactions?,
+    translation: TranslationUi?,
+    calling: Boolean,
+    actions: FeedPageActions,
+) {
+    val photos = details?.photos?.takeIf { it.isNotEmpty() } ?: listOfNotNull(largerPhoto(item.photoUrl))
+    val photoPager = rememberPagerState(pageCount = { photos.size })
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        if (photos.size > 1) {
+            HorizontalPager(state = photoPager, modifier = Modifier.fillMaxSize(), key = { photos.getOrElse(it) { "" } + it }) { p ->
+                FeedPhoto(photos.getOrNull(p), item.category)
+            }
+        } else {
+            FeedPhoto(photos.firstOrNull(), item.category)
+        }
+
+        // Scrims keep the white chips and text readable on bright photos.
+        Box(
+            Modifier.fillMaxWidth().height(170.dp)
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent))),
+        )
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.6f)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))),
+        )
+
+        Row(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 16.dp, end = 8.dp, bottom = 16.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            FeedInfo(
+                item = item,
+                details = details,
+                translation = translation,
+                photoCount = photos.size,
+                photoIndex = photoPager.currentPage,
+                actions = actions,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            FeedRail(reactions = reactions, calling = calling, actions = actions)
+        }
+    }
+}
+
+@Composable
+private fun FeedPhoto(url: String?, category: Category) {
+    AsyncImage(
+        model = url,
+        contentDescription = null,
+        placeholder = painterResource(placeholderFor(category)),
+        error = painterResource(placeholderFor(category)),
+        fallback = painterResource(placeholderFor(category)),
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
+    )
+}
+
+/** Bottom-left: seller, title, price, village, description and the two text buttons. */
+@Composable
+private fun FeedInfo(
+    item: ListingCard,
+    details: FeedDetails?,
+    translation: TranslationUi?,
+    photoCount: Int,
+    photoIndex: Int,
+    actions: FeedPageActions,
+    modifier: Modifier = Modifier,
+) {
+    val showingTranslation = translation?.showing == true && translation.text != null
+    val title = (if (showingTranslation) translation?.title else null) ?: details?.title ?: item.title
+    val description = if (showingTranslation) translation?.text.orEmpty() else details?.description.orEmpty()
+    var expanded by rememberSaveable(item.id) { mutableStateOf(false) }
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (photoCount > 1) PhotoDots(photoCount, photoIndex)
+
+        if (details != null) {
+            Row(
+                Modifier.clip(RoundedCornerShape(24.dp))
+                    .clickable(role = Role.Button) { actions.onSeller(details.sellerId) }
+                    .heightIn(min = 48.dp)
+                    .padding(end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Avatar(details.sellerAvatar, 40.dp)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    details.sellerName ?: stringResource(R.string.feed_seller),
+                    color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, style = OverPhoto,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                )
+                if (details.sellerVerified) {
+                    Spacer(Modifier.width(6.dp))
+                    Icon(
+                        Icons.Filled.Verified, contentDescription = stringResource(R.string.feed_verified),
+                        tint = KendliColors.Verify, modifier = Modifier.size(20.dp).background(Color.White, CircleShape),
+                    )
+                }
+            }
+        }
+
+        Text(
+            title, color = Color.White, fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold, style = OverPhoto,
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                item.priceTotalQ?.let { formatAzn(it) } ?: stringResource(R.string.feed_negotiable),
+                color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, style = OverPhoto,
+            )
+            item.unitPriceLabel?.let {
+                Spacer(Modifier.width(10.dp))
+                Text(it, color = KendliColors.FieldSoft, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, style = OverPhoto, modifier = Modifier.padding(bottom = 3.dp))
+            }
+        }
+
+        item.village?.takeIf { it.isNotBlank() }?.let { village ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Place, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(village, color = Color.White, fontSize = 16.sp, style = OverPhoto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+
+        if (description.isNotBlank()) {
+            val scroll = rememberScrollState()
+            Text(
+                description,
+                color = Color.White.copy(alpha = 0.92f), fontSize = 16.sp, lineHeight = 22.sp, style = OverPhoto,
+                maxLines = if (expanded) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .animateContentSize()
+                    .then(if (expanded) Modifier.heightIn(max = 220.dp).verticalScroll(scroll) else Modifier)
+                    .clickable(role = Role.Button) { expanded = !expanded },
+            )
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+            Pill(
+                text = stringResource(if (showingTranslation) R.string.feed_show_original else R.string.feed_translate),
+                icon = Icons.Outlined.Translate,
+                loading = translation?.loading == true,
+                onClick = actions.onTranslate,
+                background = Color.White.copy(alpha = 0.2f),
+                content = Color.White,
+            )
+            Pill(
+                text = stringResource(R.string.feed_more_details),
+                icon = Icons.AutoMirrored.Outlined.ArrowForward,
+                onClick = actions.onOpen,
+                background = Color.White,
+                content = KendliColors.Ink,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PhotoDots(count: Int, current: Int) {
+    val label = stringResource(R.string.feed_photo_n, current + 1, count)
+    Row(
+        Modifier.padding(bottom = 4.dp).semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        repeat(count) { i ->
+            Box(
+                Modifier.size(if (i == current) 9.dp else 7.dp)
+                    .background(if (i == current) Color.White else Color.White.copy(alpha = 0.45f), CircleShape),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Pill(text: String, icon: ImageVector, onClick: () -> Unit, background: Color, content: Color, loading: Boolean = false) {
+    Surface(onClick = onClick, enabled = !loading, shape = RoundedCornerShape(50), color = background, modifier = Modifier.heightIn(min = 48.dp)) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (loading) {
+                CircularProgressIndicator(Modifier.size(18.dp), color = content, strokeWidth = 2.dp)
+            } else {
+                Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(text, color = content, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
+}
+
+/** Right rail: like, comments, save, share, call — 52 dp circles with a count or a word under each. */
+@Composable
+private fun FeedRail(reactions: Reactions?, calling: Boolean, actions: FeedPageActions) {
+    val liked = reactions?.liked == true
+    val saved = reactions?.saved == true
+    val plain = Color.Black.copy(alpha = 0.35f)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        RailButton(
+            icon = if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            label = reactions?.let { compactCount(it.likes) },
+            description = stringResource(if (liked) R.string.feed_unlike else R.string.feed_like),
+            background = if (liked) KendliColors.Danger else plain,
+            onClick = actions.onLike,
+        )
+        RailButton(
+            icon = Icons.Outlined.ChatBubbleOutline,
+            label = reactions?.let { compactCount(it.comments) },
+            description = stringResource(R.string.feed_comments),
+            background = plain,
+            onClick = actions.onComments,
+        )
+        RailButton(
+            icon = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+            label = reactions?.let { compactCount(it.saves) },
+            description = stringResource(if (saved) R.string.feed_unsave else R.string.feed_save),
+            background = if (saved) KendliColors.Wheat else plain,
+            tint = if (saved) KendliColors.Ink else Color.White,
+            onClick = actions.onSave,
+        )
+        RailButton(
+            icon = Icons.Outlined.Share,
+            label = stringResource(R.string.feed_share),
+            description = stringResource(R.string.feed_share),
+            background = plain,
+            onClick = actions.onShare,
+        )
+        RailButton(
+            icon = Icons.Filled.Call,
+            label = stringResource(R.string.feed_call),
+            description = stringResource(R.string.feed_call),
+            background = KendliColors.Field,
+            loading = calling,
+            onClick = actions.onCall,
+        )
+    }
+}
+
+@Composable
+private fun RailButton(
+    icon: ImageVector,
+    label: String?,
+    description: String,
+    background: Color,
+    onClick: () -> Unit,
+    tint: Color = Color.White,
+    loading: Boolean = false,
+) {
+    val spoken = if (label != null && label != description) "$description, $label" else description
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
+        Surface(
+            onClick = onClick,
+            enabled = !loading,
+            shape = CircleShape,
+            color = background,
+            modifier = Modifier.size(52.dp).semantics { contentDescription = spoken },
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (loading) {
+                    CircularProgressIndicator(Modifier.size(24.dp), color = tint, strokeWidth = 2.5.dp)
+                } else {
+                    Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
+                }
+            }
+        }
+        if (label != null) {
+            Text(
+                label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, style = OverPhoto,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+    }
+}
+
+/** Round avatar, or a person icon when there is no photo. */
+@Composable
+internal fun Avatar(url: String?, size: Dp) {
+    Box(
+        Modifier.size(size).clip(CircleShape).background(KendliColors.FieldSoft),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (url.isNullOrBlank()) {
+            Icon(Icons.Outlined.Person, contentDescription = null, tint = KendliColors.FieldDark, modifier = Modifier.size(size * 0.6f))
+        } else {
+            AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
+    }
+}
+
+@StringRes
+internal fun FeedMessage.textRes(): Int = when (this) {
+    FeedMessage.Network -> R.string.feed_err_network
+    FeedMessage.NotFound -> R.string.feed_err_not_found
+    FeedMessage.RateLimited -> R.string.feed_err_rate_limited
+    FeedMessage.ContactRateLimited -> R.string.feed_err_contact_limit
+    FeedMessage.TranslationUnavailable -> R.string.feed_err_translation_unavailable
+    FeedMessage.SameLanguage -> R.string.feed_err_same_language
+    FeedMessage.Blocked -> R.string.feed_err_blocked
+    FeedMessage.NotActive -> R.string.feed_err_not_active
+    FeedMessage.CommentGone -> R.string.feed_err_comment_gone
+    FeedMessage.Forbidden -> R.string.feed_err_forbidden
+    FeedMessage.Invalid -> R.string.feed_err_invalid
+    FeedMessage.NoDialer -> R.string.feed_err_no_dialer
+    FeedMessage.SignIn -> R.string.feed_err_sign_in
+    FeedMessage.Unknown -> R.string.feed_err_unknown
+}

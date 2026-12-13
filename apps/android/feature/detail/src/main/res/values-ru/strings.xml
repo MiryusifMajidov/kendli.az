@@ -1,3 +1,235 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Errors (by API code) -->
+    <string name="detail_err_listing_not_found">Объявление не найдено или удалено.</string>
+    <string name="detail_err_user_not_found">Пользователь не найден.</string>
+    <string name="detail_err_comment_gone">Комментарий уже удалён.</string>
+    <string name="detail_err_sign_in">Для этого нужно войти.</string>
+    <string name="detail_err_rate_limited">Слишком много попыток. Попробуйте через минуту.</string>
+    <string name="detail_err_contact_rate_limited">Вы открыли слишком много номеров. Попробуйте через час.</string>
+    <string name="detail_err_translation">Перевод сейчас недоступен. Попробуйте чуть позже.</string>
+    <string name="detail_err_already_reported">Вы уже отправили жалобу.</string>
+    <string name="detail_err_cannot_report_self">Нельзя пожаловаться на себя или своё объявление.</string>
+    <string name="detail_err_listing_not_active">Объявление не активно. Сейчас это сделать нельзя.</string>
+    <string name="detail_err_listing_unavailable">Это объявление больше не активно.</string>
+    <string name="detail_err_account_blocked">Ваш аккаунт заблокирован.</string>
+    <string name="detail_err_seller_unavailable">Аккаунт продавца больше не активен.</string>
+    <string name="detail_err_chat_blocked">Переписка с этим продавцом невозможна.</string>
+    <string name="detail_err_own_listing">Нельзя написать на своё объявление.</string>
+    <string name="detail_err_forbidden">У вас нет на это прав.</string>
+    <string name="detail_err_invalid">В тексте есть недопустимые символы. Исправьте и отправьте снова.</string>
+    <string name="detail_err_network">Проверьте интернет и попробуйте снова.</string>
+    <string name="detail_err_unknown">Что-то пошло не так. Попробуйте снова.</string>
+
+    <!-- Common -->
+    <string name="detail_back">Назад</string>
+    <string name="detail_go_back">Вернуться</string>
+    <string name="detail_retry">Попробовать снова</string>
+    <string name="detail_close">Закрыть</string>
+    <string name="detail_load_more">Показать ещё</string>
+    <string name="detail_no_app">На телефоне нет приложения, чтобы это открыть.</string>
+    <string name="detail_yes">Да</string>
+    <string name="detail_no">Нет</string>
+    <string name="detail_has">Есть</string>
+    <string name="detail_has_not">Нет</string>
+
+    <!-- Listing page -->
+    <string name="detail_share">Поделиться</string>
+    <string name="detail_share_chooser">Поделиться объявлением</string>
+    <string name="detail_save">Сохранить</string>
+    <string name="detail_unsave">Убрать из сохранённых</string>
+    <string name="detail_more">Ещё</string>
+    <string name="detail_report_listing">Пожаловаться на объявление</string>
+    <string name="detail_photo_counter">%1$d / %2$d</string>
+    <string name="detail_photo_of">Фото %1$d из %2$d. Нажмите, чтобы увеличить.</string>
+    <string name="detail_photo_viewer">Фото %1$d из %2$d</string>
+    <string name="detail_vip">VIP</string>
+    <string name="detail_sale">Продажа</string>
+    <string name="detail_rent">Аренда</string>
+    <string name="detail_negotiable">Договорная</string>
+    <string name="detail_unit_price">%1$s / %2$s</string>
+    <string name="detail_age_just_now">Только что</string>
+    <plurals name="detail_age_hours">
+        <item quantity="one">%d час назад</item>
+        <item quantity="few">%d часа назад</item>
+        <item quantity="many">%d часов назад</item>
+        <item quantity="other">%d часа назад</item>
+    </plurals>
+    <plurals name="detail_age_days">
+        <item quantity="one">%d день назад</item>
+        <item quantity="few">%d дня назад</item>
+        <item quantity="many">%d дней назад</item>
+        <item quantity="other">%d дня назад</item>
+    </plurals>
+    <plurals name="detail_age_months">
+        <item quantity="one">%d месяц назад</item>
+        <item quantity="few">%d месяца назад</item>
+        <item quantity="many">%d месяцев назад</item>
+        <item quantity="other">%d месяца назад</item>
+    </plurals>
+    <plurals name="detail_age_years">
+        <item quantity="one">%d год назад</item>
+        <item quantity="few">%d года назад</item>
+        <item quantity="many">%d лет назад</item>
+        <item quantity="other">%d года назад</item>
+    </plurals>
+    <plurals name="detail_views">
+        <item quantity="one">%s просмотр</item>
+        <item quantity="few">%s просмотра</item>
+        <item quantity="many">%s просмотров</item>
+        <item quantity="other">%s просмотра</item>
+    </plurals>
+    <string name="detail_like">Нравится</string>
+    <string name="detail_unlike">Убрать отметку «Нравится»</string>
+    <plurals name="detail_likes">
+        <item quantity="one">%d отметка «Нравится»</item>
+        <item quantity="few">%d отметки «Нравится»</item>
+        <item quantity="many">%d отметок «Нравится»</item>
+        <item quantity="other">%d отметки «Нравится»</item>
+    </plurals>
+    <string name="detail_details">Характеристики</string>
+    <string name="detail_description">Описание</string>
+    <string name="detail_no_description">Продавец не добавил описание.</string>
+    <string name="detail_translate">Перевести</string>
+    <string name="detail_translating">Переводим…</string>
+    <string name="detail_show_original">Показать оригинал</string>
+    <string name="detail_translated_note">Автоматический перевод</string>
+    <string name="detail_location">На карте</string>
+    <string name="detail_seller">Продавец</string>
+    <string name="detail_verified">Проверенный продавец</string>
+    <string name="detail_member_since">На сайте с %1$d года</string>
+    <string name="detail_all_listings">Все объявления</string>
+    <string name="detail_user">Пользователь</string>
+    <string name="detail_similar">Похожие объявления</string>
+    <string name="detail_safety">Не переводите деньги, не увидев товар. Встречайтесь в людном месте.</string>
+    <string name="detail_call">Позвонить</string>
+    <string name="detail_whatsapp">WhatsApp</string>
+    <string name="detail_write">Написать</string>
+    <string name="detail_stats">Статистика</string>
+    <string name="detail_edit">Изменить</string>
+    <string name="detail_status_pending_title">Объявление на проверке</string>
+    <string name="detail_status_pending_body">После проверки его увидят все. Пока это объявление видите только вы.</string>
+    <string name="detail_status_rejected_title">Объявление отклонено</string>
+    <string name="detail_status_rejected_body">Исправьте объявление и отправьте его снова.</string>
+    <string name="detail_status_sold_title">Товар продан</string>
+    <string name="detail_status_sold_body">Продавец отметил это объявление как проданное.</string>
+    <string name="detail_status_archived_title">Объявление в архиве</string>
+    <string name="detail_status_archived_body">Другие пользователи его больше не видят.</string>
+    <string name="detail_not_found_title">Объявление не найдено</string>
+    <string name="detail_not_found_body">Объявление удалено или больше не существует.</string>
+
+    <!-- Comments -->
+    <string name="detail_comments_title">Комментарии (%1$d)</string>
+    <string name="detail_no_comments">Комментариев пока нет. Задайте первый вопрос.</string>
+    <string name="detail_comment_hint">Напишите ваш вопрос</string>
+    <string name="detail_comment_send">Отправить</string>
+    <string name="detail_comment_counter">%1$d / %2$d</string>
+    <string name="detail_comment_sign_in">Войдите, чтобы написать комментарий</string>
+    <string name="detail_comments_closed">К этому объявлению больше нельзя писать комментарии.</string>
+    <string name="detail_comment_delete">Удалить</string>
+    <string name="detail_comment_delete_confirm">Удалить этот комментарий?</string>
+    <string name="detail_comment_report">Пожаловаться</string>
+    <string name="detail_comments_error">Не удалось загрузить комментарии.</string>
+    <string name="detail_seller_tag">Продавец</string>
+    <string name="detail_deleted_user">Удалённый пользователь</string>
+
+    <!-- Specs -->
+    <string name="detail_spec_deal_type">Тип объявления</string>
+    <string name="detail_spec_type">Тип</string>
+    <string name="detail_spec_area">Площадь</string>
+    <string name="detail_spec_property_type">Тип земли</string>
+    <string name="detail_spec_land_category">Назначение</string>
+    <string name="detail_spec_water">Вода</string>
+    <string name="detail_spec_document">Документ (купча)</string>
+    <string name="detail_spec_road">Рядом дорога</string>
+    <string name="detail_spec_power">Электричество</string>
+    <string name="detail_spec_brand">Марка</string>
+    <string name="detail_spec_model">Модель</string>
+    <string name="detail_spec_year">Год</string>
+    <string name="detail_spec_condition">Состояние</string>
+    <string name="detail_spec_engine_hours">Моточасы</string>
+    <string name="detail_spec_with_driver">С водителем</string>
+    <string name="detail_spec_product">Продукт</string>
+    <string name="detail_spec_breed">Порода</string>
+    <string name="detail_spec_age">Возраст</string>
+    <string name="detail_spec_sex">Пол</string>
+    <string name="detail_spec_weight">Вес</string>
+    <string name="detail_spec_vaccinated">Привит</string>
+    <string name="detail_spec_quantity">Количество</string>
+    <string name="detail_spec_wholesale">Оптом</string>
+    <string name="detail_spec_min_order">Минимальный заказ</string>
+    <string name="detail_spec_delivery">Доставка</string>
+    <string name="detail_spec_price_basis">Цена за</string>
+    <string name="detail_spec_own_equipment">Со своей техникой</string>
+    <string name="detail_cond_new">Новое</string>
+    <string name="detail_cond_used">Б/у</string>
+    <string name="detail_cond_repair">Требует ремонта</string>
+    <string name="detail_male">Самец</string>
+    <string name="detail_female">Самка</string>
+    <plurals name="detail_months">
+        <item quantity="one">%d месяц</item>
+        <item quantity="few">%d месяца</item>
+        <item quantity="many">%d месяцев</item>
+        <item quantity="other">%d месяца</item>
+    </plurals>
+    <string name="detail_kg">%1$s кг</string>
+    <string name="detail_per_unit">За %1$s</string>
+
+    <!-- Units -->
+    <string name="detail_unit_sot">сот.</string>
+    <string name="detail_unit_ha">га</string>
+    <string name="detail_unit_kq">кг</string>
+    <string name="detail_unit_ton">т</string>
+    <string name="detail_unit_eded">шт.</string>
+    <string name="detail_unit_yeshik">ящик</string>
+    <string name="detail_unit_kise">мешок</string>
+    <string name="detail_unit_bas">гол.</string>
+    <string name="detail_unit_saat">час</string>
+    <string name="detail_unit_gun">день</string>
+    <string name="detail_unit_ay">месяц</string>
+
+    <!-- Seller page -->
+    <string name="detail_seller_title">Продавец</string>
+    <plurals name="detail_seller_active">
+        <item quantity="one">%d активное объявление</item>
+        <item quantity="few">%d активных объявления</item>
+        <item quantity="many">%d активных объявлений</item>
+        <item quantity="other">%d активного объявления</item>
+    </plurals>
+    <string name="detail_seller_listings">Объявления</string>
+    <string name="detail_seller_empty">У этого продавца сейчас нет активных объявлений.</string>
+    <string name="detail_report_user">Пожаловаться</string>
+    <string name="detail_seller_not_found_title">Продавец не найден</string>
+
+    <!-- Report -->
+    <string name="detail_report_title_listing">Жалоба на объявление</string>
+    <string name="detail_report_title_comment">Жалоба на комментарий</string>
+    <string name="detail_report_title_user">Жалоба на пользователя</string>
+    <string name="detail_report_title_message">Жалоба на сообщение</string>
+    <string name="detail_report_intro">В чём проблема? Выберите причину.</string>
+    <string name="detail_reason_fraud">Мошенничество</string>
+    <string name="detail_reason_fraud_hint">Просит деньги заранее, пытается обмануть</string>
+    <string name="detail_reason_fake">Фальшивое объявление</string>
+    <string name="detail_reason_fake_hint">Такого товара нет или фото чужие</string>
+    <string name="detail_reason_sold">Уже продано</string>
+    <string name="detail_reason_sold_hint">Товар продан, а объявление ещё висит</string>
+    <string name="detail_reason_wrong_price">Неверная цена</string>
+    <string name="detail_reason_wrong_price_hint">Указанная цена не соответствует</string>
+    <string name="detail_reason_wrong_category">Не тот раздел</string>
+    <string name="detail_reason_wrong_category_hint">Объявление относится к другому разделу</string>
+    <string name="detail_reason_offensive">Оскорбительное содержание</string>
+    <string name="detail_reason_offensive_hint">Мат, оскорбления или плохие фото</string>
+    <string name="detail_reason_other">Другая причина</string>
+    <string name="detail_reason_other_hint">Коротко опишите проблему ниже</string>
+    <string name="detail_report_note">Комментарий (необязательно)</string>
+    <string name="detail_report_note_hint">Например: просил деньги заранее</string>
+    <string name="detail_report_send">Отправить жалобу</string>
+    <string name="detail_report_no_reason">Пожалуйста, выберите причину.</string>
+    <string name="detail_report_note_long">Комментарий должен быть не длиннее 500 символов.</string>
+    <string name="detail_report_done_title">Ваша жалоба принята</string>
+    <string name="detail_report_done_body">Спасибо. Модераторы скоро её рассмотрят.</string>
+    <string name="detail_report_dup_title">Вы уже отправили жалобу</string>
+    <string name="detail_report_dup_body">Ваша прошлая жалоба уже у модераторов. Новую отправлять не нужно.</string>
+    <string name="detail_report_sign_in">Войдите, чтобы пожаловаться. Это защищает от ложных жалоб.</string>
+    <string name="detail_report_target_gone">То, на что вы жалуетесь, уже удалено.</string>
 </resources>
