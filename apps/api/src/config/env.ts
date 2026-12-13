@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  /** Release stage. 'staging' runs production builds before SMS/WhatsApp contracts exist; 'production' requires real providers. */
+  APP_ENV: z.enum(['development', 'staging', 'production']).default('development'),
   PORT: z.coerce.number().default(3000),
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url(),
@@ -21,7 +23,7 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     throw new Error(`Invalid environment:\n${issues}`);
   }
   const env = parsed.data;
-  if (env.NODE_ENV === 'production' && (env.OTP_SMS_PROVIDER === 'console' || env.OTP_WHATSAPP_PROVIDER === 'console')) {
+  if (env.APP_ENV === 'production' && (env.OTP_SMS_PROVIDER === 'console' || env.OTP_WHATSAPP_PROVIDER === 'console')) {
     throw new Error('Console OTP providers are not allowed in production');
   }
   return env;
