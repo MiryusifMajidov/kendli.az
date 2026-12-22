@@ -15,6 +15,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "sifte"
 include(":app")
+// The iPhone app: one framework with the shared screens, embedded by the Xcode project in apps/ios.
+include(":ios")
 include(":core:designsystem")
 include(":core:model")
 include(":core:network")

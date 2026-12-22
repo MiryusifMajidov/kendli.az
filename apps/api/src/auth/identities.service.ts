@@ -5,7 +5,7 @@ import { userIdentities, users } from '../database/schema/index.js';
 
 class AlreadyLinked extends Error {}
 
-/** Finds or creates the user behind a Google (later Apple) account. */
+/** Finds or creates the user behind a Google or Apple account. */
 @Injectable()
 export class IdentitiesService {
   constructor(@Inject(DB) private readonly db: Database) {}

@@ -79,7 +79,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -544,9 +543,9 @@ private fun MyListingRow(
             AsyncImage(
                 model = item.photoUrl,
                 contentDescription = null,
-                placeholder = painterResource(placeholderFor(item.category)),
-                error = painterResource(placeholderFor(item.category)),
-                fallback = painterResource(placeholderFor(item.category)),
+                placeholder = placeholderFor(item.category),
+                error = placeholderFor(item.category),
+                fallback = placeholderFor(item.category),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.size(92.dp).clip(RoundedCornerShape(12.dp)),
             )

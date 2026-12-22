@@ -94,7 +94,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -520,9 +519,9 @@ private fun ServiceCard(item: ListingCard, districtName: String?, calling: Boole
             AsyncImage(
                 model = item.photoUrl,
                 contentDescription = null,
-                placeholder = painterResource(placeholderFor(item.category)),
-                error = painterResource(placeholderFor(item.category)),
-                fallback = painterResource(placeholderFor(item.category)),
+                placeholder = placeholderFor(item.category),
+                error = placeholderFor(item.category),
+                fallback = placeholderFor(item.category),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.size(96.dp).clip(RoundedCornerShape(14.dp)).background(SifteColors.Line),
             )

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">Əsas</string>
+    <string name="tab_profile">Profil</string>
+    <string name="soon_title">Tezliklə</string>
+    <string name="soon_body">Bu bölmə iPhone tətbiqinə növbəti versiyada əlavə olunacaq.</string>
+    <string name="soon_back">Geri qayıt</string>
+    <string name="profile_reason">Bəyəndiyiniz elanları saxlamaq və satıcılara yazmaq üçün daxil olun.</string>
+    <string name="profile_signed_in">Hesabınıza daxil olmusunuz</string>
+    <string name="profile_signed_in_body">Elanları bəyənə, saxlaya və şərh yaza bilərsiniz.</string>
+    <string name="profile_sign_out">Hesabdan çıx</string>
+</resources>

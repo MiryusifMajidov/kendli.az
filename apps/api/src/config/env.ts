@@ -11,6 +11,10 @@ const EnvSchema = z.object({
   PUBLIC_WEB_URL: z.string().url().default('http://localhost:3001'),
   /** OAuth "Web application" client id. Google sign-in is offered on every client once it is set. */
   GOOGLE_WEB_CLIENT_ID: z.string().regex(/\.apps\.googleusercontent\.com$/, 'must end with .apps.googleusercontent.com').optional(),
+  /** OAuth "iOS" client id, for Google sign-in in the iPhone app. */
+  GOOGLE_IOS_CLIENT_ID: z.string().regex(/\.apps\.googleusercontent\.com$/, 'must end with .apps.googleusercontent.com').optional(),
+  /** Bundle id of the iPhone app, e.g. az.sifte.app. Sign in with Apple is offered there once it is set. */
+  APPLE_BUNDLE_ID: z.string().min(3).optional(),
   /** Login by phone number and code. Off until an SMS / WhatsApp sender exists. */
   PHONE_LOGIN: z.enum(['on', 'off']).default('off'),
   /** Who delivers login codes. `console` only logs them and is refused in production. */

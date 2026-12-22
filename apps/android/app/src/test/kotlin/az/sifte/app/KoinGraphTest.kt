@@ -1,6 +1,7 @@
 package az.sifte.app
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.lifecycle.SavedStateHandle
 import az.sifte.core.network.networkModule
 import az.sifte.core.ui.uiModule
@@ -27,6 +28,6 @@ class KoinGraphTest {
                 networkModule("http://localhost/api"), uiModule,
                 feedModule, listingsModule, detailModule, authModule, postModule, inboxModule, profileModule,
             )
-        }.verify(extraTypes = listOf(Context::class, SavedStateHandle::class, String::class, BrowseTab::class, Function1::class))
+        }.verify(extraTypes = listOf(Context::class, SavedStateHandle::class, String::class, BrowseTab::class, Function1::class, DataStore::class))
     }
 }

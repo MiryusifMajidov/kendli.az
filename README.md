@@ -7,7 +7,7 @@ Kənd təsərrüfatı elanları platforması: veb, Android (Kotlin), iOS (Swift)
 | `apps/api` | Backend — NestJS (TypeScript), PostgreSQL + PostGIS, Redis, S3 (SeaweedFS) |
 | `apps/web` | Veb — Next.js: tanıtım səhifəsi (`/`) və platforma (`/elanlar`, `/elan/[id]`) |
 | `apps/android` | Android tətbiqi — Kotlin + Jetpack Compose |
-| `apps/ios` | iOS tətbiqi — Swift + SwiftUI, Codemagic ilə yığılır (Android-dən sonra) |
+| `apps/ios` | iOS tətbiqi — Xcode qabığı; ekranlar `apps/android` ilə ortaqdır (Compose Multiplatform) |
 | `packages/shared` | Ortaq məntiq: vahid qiyməti hesablaması, vahidlər, manat formatı |
 | `infra` | Docker Compose (lokal və server), Caddy |
 

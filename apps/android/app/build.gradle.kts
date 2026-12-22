@@ -70,6 +70,7 @@ dependencies {
 dependencies {
     testImplementation(platform(libs.koin.bom))
     testImplementation(libs.koin.test)
+    testImplementation(libs.datastore.preferences)
     testImplementation(libs.koin.test.junit4)
     testImplementation(libs.junit)
 }

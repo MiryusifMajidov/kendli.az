@@ -13,6 +13,7 @@ import az.sifte.core.network.AppPrefs
 import az.sifte.core.network.SessionManager
 import az.sifte.feature.auth.forgetGoogleAccount
 import az.sifte.feature.auth.onEachSignOut
+import java.util.Locale
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
@@ -24,6 +25,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Shared screens read the process language. Before Android 13 the in-app choice only reaches this activity.
+        Locale.setDefault(resources.configuration.locales[0])
         splash.setKeepOnScreenCondition { session.signedIn.value == null }
         lifecycleScope.launch { session.restore() }
         lifecycleScope.launch { session.onEachSignOut { forgetGoogleAccount(applicationContext) } }

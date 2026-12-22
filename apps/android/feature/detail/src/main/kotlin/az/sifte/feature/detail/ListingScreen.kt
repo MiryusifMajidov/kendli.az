@@ -93,7 +93,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -407,7 +406,7 @@ private fun PhotoHeader(
     Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).background(SifteColors.Line)) {
         if (photos.isEmpty()) {
             Image(
-                painter = painterResource(placeholderFor(full.listing.category)),
+                painter = placeholderFor(full.listing.category),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
@@ -418,8 +417,8 @@ private fun PhotoHeader(
                 AsyncImage(
                     model = photos[page].medium,
                     contentDescription = null,
-                    placeholder = painterResource(placeholderFor(full.listing.category)),
-                    error = painterResource(placeholderFor(full.listing.category)),
+                    placeholder = placeholderFor(full.listing.category),
+                    error = placeholderFor(full.listing.category),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                         .semantics { contentDescription = description; role = Role.Image }

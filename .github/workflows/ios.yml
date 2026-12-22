@@ -1,0 +1,58 @@
+name: iOS
+
+# macOS minutes count ten times on a private repository, so this runs by hand and on the pilot branch only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-pilot]
+    paths: ["apps/ios/**", "apps/android/**", ".github/workflows/ios.yml"]
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        # By default only the main branch saves a cache; here every minute saved counts ten times.
+        with: { cache-read-only: false }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('apps/android/gradle/libs.versions.toml') }}
+      - run: brew install xcodegen
+      - name: Build for the simulator
+        working-directory: apps/ios
+        run: |
+          xcodegen generate
+          xcodebuild -project Sifte.xcodeproj -scheme Sifte -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- build
+      - name: Open it and take screenshots
+        working-directory: apps/ios
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$DEVICE" && xcrun simctl bootstatus "$DEVICE"
+          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/Sifte.app
+          mkdir -p shots
+          xcrun simctl launch "$DEVICE" az.sifte.app
+          sleep 25 && xcrun simctl io "$DEVICE" screenshot shots/feed-az.png
+          xcrun simctl terminate "$DEVICE" az.sifte.app
+          xcrun simctl launch "$DEVICE" az.sifte.app -AppleLanguages "(ru)"
+          sleep 15 && xcrun simctl io "$DEVICE" screenshot shots/feed-ru.png
+          # Fails here if the app has crashed meanwhile.
+          xcrun simctl spawn "$DEVICE" launchctl list | grep az.sifte.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: |
+            apps/ios/shots
+            ~/Library/Logs/DiagnosticReports/Sifte*
+          if-no-files-found: ignore
