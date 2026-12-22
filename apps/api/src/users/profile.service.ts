@@ -1,7 +1,9 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
-import { listings, userIdentities, users, verificationRequests } from '../database/schema/index.js';
+import {
+  likes, listings, notificationPrefs, notifications, pushTokens, saves, savedSearches, userIdentities, users, verificationRequests,
+} from '../database/schema/index.js';
 import { loadActiveAccount } from './account-access.js';
 import type { UpdateProfileInput } from './users.dto.js';
 import { maskPhone } from './users.rules.js';
@@ -59,12 +61,16 @@ export class ProfileService {
       const now = new Date();
       const deleted = await tx
         .update(users)
-        .set({ deletedAt: now, name: null, avatarUrl: null })
+        .set({ deletedAt: now, phone: null, name: null, avatarUrl: null })
         .where(and(eq(users.id, userId), isNull(users.deletedAt)))
         .returning({ id: users.id });
       if (deleted.length === 0) throw new NotFoundException({ code: 'user_not_found' });
-      // Forget the Google account; signing in with it again starts a new, empty account.
+      // Forget the Google account and the phone; signing in with them again starts a new, empty account.
       await tx.delete(userIdentities).where(eq(userIdentities.userId, userId));
+      // Private data nobody else needs. Messages and comments stay for the other side, without a name.
+      for (const table of [pushTokens, notificationPrefs, notifications, savedSearches, likes, saves]) {
+        await tx.delete(table).where(eq(table.userId, userId));
+      }
       await tx
         .update(listings)
         .set({ status: 'archived', updatedAt: now })
