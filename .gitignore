@@ -21,3 +21,5 @@ DerivedData/
 *.xcodeproj/
 *.xcuserstate
 
+
+.kotlin/

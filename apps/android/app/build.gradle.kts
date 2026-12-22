@@ -8,6 +8,11 @@ plugins {
 // Override with -Psifte.apiUrl=http://10.0.2.2:3000/api for a local API on the emulator.
 val debugApiUrl: String = providers.gradleProperty("sifte.apiUrl").getOrElse("http://201.58.231.39/api")
 
+// The upload key never enters git. Its four values come from ~/.gradle/gradle.properties (see docs/store/README.md);
+// without them release builds still compile, unsigned.
+fun signing(name: String): String? = providers.gradleProperty("sifte.upload.$name").orNull
+val uploadStore = signing("storeFile")
+
 android {
     namespace = "az.sifte.app"
     compileSdk {
@@ -19,12 +24,23 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
     }
 
     androidResources {
         localeFilters += listOf("az", "ru")
         generateLocaleConfig = true
+    }
+
+    signingConfigs {
+        if (uploadStore != null) {
+            create("upload") {
+                storeFile = file(uploadStore)
+                storePassword = signing("storePassword")
+                keyAlias = signing("keyAlias")
+                keyPassword = signing("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -34,6 +50,7 @@ android {
         }
         release {
             isMinifyEnabled = true
+            signingConfig = signingConfigs.findByName("upload")
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "API_URL", "\"https://sifte.az/api\"")
