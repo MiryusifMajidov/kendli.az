@@ -19,7 +19,8 @@ internal actual val platformModule: Module = module {
 internal actual fun platformEngine(): HttpClientEngine = Darwin.create()
 
 @OptIn(ExperimentalForeignApi::class)
-private fun supportDirectory(): String = requireNotNull(
+/** Application Support, where the app keeps files the user does not see. */
+fun supportDirectory(): String = requireNotNull(
     NSFileManager.defaultManager.URLForDirectory(
         directory = NSApplicationSupportDirectory,
         inDomain = NSUserDomainMask,

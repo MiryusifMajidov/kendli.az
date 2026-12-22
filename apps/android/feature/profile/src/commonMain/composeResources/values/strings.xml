@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Profile tab -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_guest_title">Hesabınıza daxil olun</string>
+    <string name="profile_guest_body">1 dəqiqədə daxil olun. Parol lazım deyil.</string>
+    <string name="profile_guest_benefit_post">Pulsuz elan yerləşdirin</string>
+    <string name="profile_guest_benefit_save">Bəyəndiyiniz elanları saxlayın</string>
+    <string name="profile_guest_benefit_chat">Satıcılara birbaşa yazın</string>
+    <string name="profile_guest_benefit_verify">Təsdiqlənmiş satıcı olun, alıcılar sizə daha çox güvənsin</string>
+    <string name="profile_sign_in">Daxil ol</string>
+    <string name="profile_sign_out">Çıxış</string>
+    <string name="profile_sign_out_title">Hesabdan çıxırsınız?</string>
+    <string name="profile_sign_out_body">Elanlarınız yerində qalacaq. İstədiyiniz vaxt yenidən daxil ola bilərsiniz.</string>
+    <string name="profile_change_photo">Profil şəklini dəyiş</string>
+    <string name="profile_edit_name">Adı dəyiş</string>
+    <string name="profile_no_name">Adınızı yazın</string>
+    <string name="profile_phone_verified">Nömrə təsdiqlənib</string>
+    <string name="profile_account_verified">Hesab təsdiqlənib</string>
+    <string name="profile_name_title">Adınız</string>
+    <string name="profile_name_hint">Alıcılar bu adı görəcək.</string>
+    <string name="profile_name_label">Ad və soyad</string>
+    <string name="profile_verified_title">Təsdiqlənmiş satıcı</string>
+    <string name="profile_verified_body">Elanlarınızın yanında mavi nişan görünür.</string>
+    <string name="profile_become_verified">Təsdiqlənmiş satıcı ol</string>
+    <string name="profile_verify_why">Mavi nişanlı satıcılara alıcılar daha çox güvənir.</string>
+    <string name="profile_verify_pending_short">Sənədləriniz yoxlanılır.</string>
+    <string name="profile_verify_progress">%1$d / %2$d şərt tamamdır</string>
+    <string name="profile_stat_listings">Elanlar</string>
+    <string name="profile_stat_views">Baxış</string>
+    <string name="profile_stat_likes">Bəyənmə</string>
+    <string name="profile_stat_calls">Zəng</string>
+    <string name="profile_post_listing">Elan yerləşdir</string>
+    <string name="profile_my_listings">Elanlarım</string>
+    <string name="profile_status_active">Aktiv</string>
+    <string name="profile_status_pending">Yoxlanılır</string>
+    <string name="profile_status_rejected">Rədd edilib</string>
+    <string name="profile_status_sold">Satılıb</string>
+    <string name="profile_status_archived">Silinib</string>
+    <string name="profile_empty_active">Hələ aktiv elanınız yoxdur.</string>
+    <string name="profile_empty_pending">Yoxlamada elan yoxdur.</string>
+    <string name="profile_empty_rejected">Rədd edilmiş elan yoxdur.</string>
+    <string name="profile_empty_sold">Satılmış elan yoxdur.</string>
+    <string name="profile_price_negotiable">Razılaşma ilə</string>
+    <string name="profile_rejected_generic">Elan qaydalara uyğun gəlmədi. Redaktə edib düzəldin, yenidən yoxlanılacaq.</string>
+    <string name="profile_rejected_reason">Səbəb: %1$s</string>
+    <string name="profile_metric_views">%1$d baxış</string>
+    <string name="profile_metric_calls">%1$d zəng</string>
+    <string name="profile_metric_calls_unknown">Zəng: —</string>
+    <string name="profile_action_stats">Statistika</string>
+    <string name="profile_action_edit">Redaktə</string>
+    <string name="profile_action_promote">İrəli çək / VIP</string>
+    <string name="profile_action_more">Daha çox</string>
+    <string name="profile_action_sold">Satıldı</string>
+    <string name="profile_action_delete">Sil</string>
+    <string name="profile_sold_title">Satıldı kimi qeyd edilsin?</string>
+    <string name="profile_sold_body">Elan "Satılıb" bölməsinə keçəcək və alıcılar daha sizi narahat etməyəcək.</string>
+    <string name="profile_delete_title">Elan silinsin?</string>
+    <string name="profile_delete_body">Elan artıq heç kimə görünməyəcək.</string>
+    <string name="profile_load_more">Daha çox göstər</string>
+    <string name="profile_retry">Yenidən cəhd et</string>
+    <string name="profile_menu_saved">Saxlanılanlar</string>
+    <string name="profile_menu_liked">Bəyəndiklərim</string>
+    <string name="profile_menu_inbox">Gələnlər</string>
+    <string name="profile_menu_settings">Ayarlar</string>
+    <string name="profile_menu_help">Kömək</string>
+    <string name="profile_menu_privacy">Məxfilik siyasəti</string>
+    <string name="profile_notice_sold">Elan satılmış kimi qeyd edildi.</string>
+    <string name="profile_notice_deleted">Elan silindi.</string>
+    <string name="profile_notice_name">Adınız yadda saxlanıldı.</string>
+    <string name="profile_notice_avatar">Profil şəkli yeniləndi.</string>
+
+    <!-- Common -->
+    <string name="profile_cancel">İmtina</string>
+    <string name="profile_save">Yadda saxla</string>
+    <string name="profile_back">Geri qayıt</string>
+    <string name="profile_done">Hazır</string>
+    <string name="profile_continue">Davam et</string>
+    <string name="profile_counter">%1$d / %2$d</string>
+
+    <!-- Listing stats -->
+    <string name="profile_stats_title">Statistika</string>
+    <string name="profile_stats_views">Baxış</string>
+    <string name="profile_stats_calls">Zəng</string>
+    <string name="profile_stats_whatsapp">WhatsApp</string>
+    <string name="profile_stats_messages">Mesaj</string>
+    <string name="profile_stats_private_note">Baxış sayını hamı görür. Zəng, WhatsApp və mesaj sayını yalnız siz görürsünüz.</string>
+    <string name="profile_stats_week">Son 7 gün</string>
+    <string name="profile_stats_today">Bu gün: %1$d baxış</string>
+    <string name="profile_stats_week_none">Son 7 gündə baxış olmayıb.</string>
+    <string name="profile_stats_week_summary">Son 7 gündə %1$d baxış. Ən çox %2$s tarixində: %3$d baxış.</string>
+
+    <!-- Edit listing -->
+    <string name="profile_edit_title">Elanı redaktə et</string>
+    <string name="profile_edit_sold_locked">Satılmış elanın başlığı və təsviri dəyişmir. Qiyməti dəyişə bilərsiniz.</string>
+    <string name="profile_edit_field_title">Başlıq</string>
+    <string name="profile_edit_field_description">Təsvir</string>
+    <string name="profile_edit_title_short">Başlıq ən azı %1$d hərf olmalıdır</string>
+    <string name="profile_edit_title_long">Başlıq ən çox %1$d hərf ola bilər</string>
+    <string name="profile_edit_price">Qiymət</string>
+    <string name="profile_edit_price_total">Ümumi qiymət</string>
+    <string name="profile_edit_price_unit">1 %1$s qiyməti</string>
+    <string name="profile_edit_price_hint">Yalnız rəqəm yazın, məsələn 1500</string>
+    <string name="profile_edit_quantity">Miqdar: %1$s %2$s</string>
+    <string name="profile_edit_preview_total">Cəmi: %1$s</string>
+    <string name="profile_edit_preview_unit">%1$s / %2$s</string>
+    <string name="profile_edit_deal">Elanın növü</string>
+    <string name="profile_edit_deal_sale">Satış</string>
+    <string name="profile_edit_deal_rent">İcarə</string>
+    <string name="profile_edit_nothing">Heç nə dəyişməyib.</string>
+
+    <!-- Promote -->
+    <string name="profile_promote_title">İrəli çək / VIP</string>
+    <string name="profile_promote_intro">Elanınızı daha çox adam görsün. Birini seçin:</string>
+    <string name="profile_promote_free_title">Hazırda bütün elanlar pulsuzdur</string>
+    <string name="profile_promote_free_body">İrəli çəkmə və VIP hələlik yoxdur. Elanınız onsuz da hamıya görünür.</string>
+    <string name="profile_promo_bump">İrəli çək</string>
+    <string name="profile_promo_bump_body">Elan bir dəfə siyahının ən yuxarısına qalxır.</string>
+    <string name="profile_promo_vip7">VIP 7 gün</string>
+    <string name="profile_promo_vip7_body">7 gün sarı VIP nişanı ilə ən yuxarıda görünür.</string>
+    <string name="profile_promo_vip30">VIP 30 gün</string>
+    <string name="profile_promo_vip30_body">30 gün VIP, hər həftə özü yenidən irəli çəkilir.</string>
+    <string name="profile_promote_pay">Ödə: %1$s</string>
+    <string name="profile_promote_choose">Birini seçin</string>
+    <string name="profile_promote_note">Ödəniş bankın səhifəsində olur. Ödəyəndən sonra bu səhifəyə qayıdın.</string>
+    <string name="profile_promote_only_active">Yalnız yoxlanılmış, aktiv elanı irəli çəkmək olar.</string>
+    <string name="profile_promote_return">Ödənişdən sonra bu səhifəyə qayıdın</string>
+    <string name="profile_promote_return_body">Ödəniş səhifəsi açıldı. Ödəyib qayıdandan sonra "Yoxla" düyməsini basın.</string>
+    <string name="profile_promote_still_waiting">Ödəniş hələ tamamlanmayıb. Bir az gözləyib yenidən yoxlayın.</string>
+    <string name="profile_promote_check">Yoxla</string>
+    <string name="profile_promote_reopen">Ödəniş səhifəsini yenidən aç</string>
+    <string name="profile_promote_other">Başqa seçim et</string>
+    <string name="profile_promote_done">Hazırdır!</string>
+    <string name="profile_promote_done_bump">Elanınız siyahının ən yuxarısına qalxdı.</string>
+    <string name="profile_promote_done_vip">Elanınız artıq VIP-dir və yuxarıda görünür.</string>
+
+    <!-- Settings -->
+    <string name="profile_settings_title">Ayarlar</string>
+    <string name="profile_settings_language">Dil</string>
+    <string name="profile_settings_text_size">Yazı ölçüsü</string>
+    <string name="profile_text_normal">Adi</string>
+    <string name="profile_text_large">Böyük</string>
+    <string name="profile_text_huge">Çox böyük</string>
+    <string name="profile_text_sample_label">Nümunə</string>
+    <string name="profile_text_sample_title">Torpaq satılır, 12 sot</string>
+    <string name="profile_text_sample_body">5 100 ₼ · 425 ₼ / sot · Şamaxı rayonu</string>
+    <string name="profile_settings_notifications">Bildirişlər</string>
+    <string name="profile_notif_message">Yeni mesaj</string>
+    <string name="profile_notif_comment">Elanıma şərh</string>
+    <string name="profile_notif_approved">Elanım təsdiqləndi</string>
+    <string name="profile_notif_rejected">Elanım rədd edildi</string>
+    <string name="profile_notif_moved">Elanım başqa bölməyə keçirildi</string>
+    <string name="profile_notif_price">Saxladığım elanın qiyməti düşdü</string>
+    <string name="profile_notif_saved_search">Axtarışıma uyğun yeni elan</string>
+    <string name="profile_notif_promotion">VIP müddəti bitir</string>
+    <string name="profile_notif_payment">Ödəniş qəbul edildi</string>
+    <string name="profile_notif_verification">Təsdiq nəticəsi</string>
+    <string name="profile_settings_account">Hesab</string>
+    <string name="profile_delete_account">Hesabı sil</string>
+    <string name="profile_delete_account_title">Hesabı silmək istəyirsiniz?</string>
+    <string name="profile_delete_account_body">Adınız, şəkliniz və bütün aktiv elanlarınız silinəcək.</string>
+    <string name="profile_delete_account_sure_title">Əminsiniz?</string>
+    <string name="profile_delete_account_sure_body">Bunu geri qaytarmaq olmur. Hesab birdəfəlik silinəcək.</string>
+    <string name="profile_delete_account_confirm">Bəli, hesabı sil</string>
+    <string name="profile_app_version">Versiya %1$s</string>
+
+    <!-- Verification -->
+    <string name="profile_verify_title">Təsdiqlənmiş satıcı</string>
+    <string name="profile_verify_intro">Mavi nişan alıcılara sizin real adam olduğunuzu göstərir.</string>
+    <string name="profile_verify_conditions">3 şərt</string>
+    <string name="profile_verify_cond_account">Hesab təsdiqlənib</string>
+    <string name="profile_verify_cond_age">30 gündür platformadasınız və təsdiqlənmiş şikayət yoxdur</string>
+    <string name="profile_verify_cond_id">Şəxsiyyət vəsiqəsi yoxlanılıb</string>
+    <string name="profile_verify_done_label">Tamam</string>
+    <string name="profile_verify_todo_label">Hələ yox</string>
+    <string name="profile_verify_not_yet">İlk iki şərt tamam olanda vəsiqənin şəkillərini göndərə biləcəksiniz.</string>
+    <string name="profile_verify_front">Şəxsiyyət vəsiqəsi (ön üzü)</string>
+    <string name="profile_verify_front_hint">Vəsiqə tam görünsün, yazılar oxunsun.</string>
+    <string name="profile_verify_selfie">Selfi</string>
+    <string name="profile_verify_selfie_hint">Üzünüz aydın görünsün. Eynək və papaq olmasın.</string>
+    <string name="profile_verify_photo_ready">Şəkil hazırdır</string>
+    <string name="profile_verify_privacy">Şəkillər yalnız yoxlama üçündür və 30 gün ərzində silinir.</string>
+    <string name="profile_verify_submit">Yoxlamaya göndər</string>
+    <string name="profile_verify_pending">Yoxlanılır</string>
+    <string name="profile_verify_pending_body">Sənədləriniz yoxlanılır. Adətən 1–2 gün çəkir. Nəticəni bildirişlə göndərəcəyik.</string>
+    <string name="profile_verify_approved">Siz təsdiqlənmiş satıcısınız</string>
+    <string name="profile_verify_approved_body">Elanlarınızın yanında mavi nişan görünür.</string>
+    <string name="profile_verify_rejected">Əvvəlki sorğu qəbul olunmadı. Şəkilləri yenidən, aydın çəkib göndərin.</string>
+    <string name="profile_verify_rejected_reason">Əvvəlki sorğu qəbul olunmadı. Səbəb: %1$s</string>
+    <string name="profile_take_photo">Şəkil çək</string>
+    <string name="profile_pick_photo">Qalereyadan seç</string>
+    <string name="profile_camera_why_title">Kameraya icazə</string>
+    <string name="profile_camera_why_body">Vəsiqənin və üzünüzün şəklini çəkmək üçün kamera lazımdır. Növbəti pəncərədə "İcazə ver" düyməsini basın.</string>
+    <string name="profile_camera_denied">Kameraya icazə verilmədi. Şəkli qalereyadan seçə bilərsiniz.</string>
+
+    <!-- Saved / liked -->
+    <string name="profile_saved_empty">Saxlanılan elan yoxdur</string>
+    <string name="profile_saved_empty_body">Elanda saxla düyməsini basın, burada görünəcək.</string>
+    <string name="profile_liked_empty">Bəyəndiyiniz elan yoxdur</string>
+    <string name="profile_liked_empty_body">Elanda ürək düyməsini basın, burada görünəcək.</string>
+    <string name="profile_browse">Elanlara bax</string>
+    <string name="profile_unsave">Saxlanılanlardan çıxar</string>
+    <string name="profile_unlike">Bəyənməni götür</string>
+
+    <!-- Errors -->
+    <string name="profile_err_network">İnternet yoxdur. Bağlantını yoxlayıb yenidən cəhd edin.</string>
+    <string name="profile_err_not_found">Elan tapılmadı.</string>
+    <string name="profile_err_not_owner">Bu elan sizə aid deyil.</string>
+    <string name="profile_err_archived">Bu elan silinib.</string>
+    <string name="profile_err_sold_text">Satılmış elanın başlığı və təsviri dəyişdirilə bilməz.</string>
+    <string name="profile_err_not_active">Bu, yalnız aktiv elan üçündür.</string>
+    <string name="profile_err_price">Qiyməti düzgün yazın, məsələn 1500 və ya 12,50.</string>
+    <string name="profile_err_title">Yazdıqlarınızı yoxlayın: başlıq 3–60 hərf olmalıdır.</string>
+    <string name="profile_err_blocked">Hesabınız bloklanıb. Kömək bölməsinə müraciət edin.</string>
+    <string name="profile_err_rate">Çox tez-tez cəhd edirsiniz. Bir az sonra yenidən yoxlayın.</string>
+    <string name="profile_err_image_type">Bu şəkli oxumaq olmadı. Başqa şəkil seçin.</string>
+    <string name="profile_err_image_large">Şəkil çox böyükdür. Başqa şəkil seçin.</string>
+    <string name="profile_err_verify_pending">Sorğunuz artıq yoxlanılır.</string>
+    <string name="profile_err_verify_done">Siz artıq təsdiqlənmiş satıcısınız.</string>
+    <string name="profile_err_verify_new">Hesabınız ən azı 30 gün əvvəl açılmalıdır.</string>
+    <string name="profile_err_verify_reports">Hesabınıza qarşı təsdiqlənmiş şikayət var.</string>
+    <string name="profile_err_payment">Ödəniş indi mümkün deyil. Bir az sonra yenidən cəhd edin.</string>
+    <string name="profile_err_payment_failed">Ödəniş alınmadı. Yenidən cəhd edə bilərsiniz.</string>
+    <string name="profile_err_session">Yenidən daxil olun.</string>
+    <string name="profile_err_unknown">Xəta baş verdi. Yenidən cəhd edin.</string>
+
+    <string name="profile_signin_reason">Bu səhifəni görmək üçün hesabınıza daxil olun.</string>
+    <string name="profile_lang_az" translatable="false">Azərbaycanca</string>
+    <string name="profile_lang_ru" translatable="false">Русский</string>
+    <string name="profile_notice_sold_stats">Elan satılıb kimi qeyd olundu.</string>
+    <string name="profile_unit_sot">sot</string>
+    <string name="profile_unit_ha">hektar</string>
+    <string name="profile_unit_kq">kq</string>
+    <string name="profile_unit_ton">ton</string>
+    <string name="profile_unit_eded">ədəd</string>
+    <string name="profile_unit_yeshik">yeşik</string>
+    <string name="profile_unit_kise">kisə</string>
+    <string name="profile_unit_bas">baş</string>
+    <string name="profile_unit_saat">saat</string>
+    <string name="profile_unit_gun">gün</string>
+    <string name="profile_unit_ay">ay</string>
+    <string name="profile_lang_in_settings">Dil iPhone ayarlarında dəyişir: dili seçin, açılan səhifədə “Dil” sətrinə toxunun.</string>
+</resources>

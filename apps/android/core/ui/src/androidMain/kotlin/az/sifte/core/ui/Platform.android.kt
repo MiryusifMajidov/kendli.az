@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.LocalContext
 private class AndroidActions(private val context: Context) : PlatformActions {
     override fun dial(phone: String) = open(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
 
+    override fun openUrl(url: String) = open(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+
     override fun shareText(text: String, title: String): Boolean {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"

@@ -31,6 +31,12 @@
 	<array>
 		<string>tel</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Elan üçün və satıcı təsdiqi üçün şəkil çəkmək lazımdır.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Satıcıya səsli mesaj yazmaq üçün lazımdır.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Elan verəndə olduğunuz yeri xəritədə tapmaq üçün lazımdır.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
