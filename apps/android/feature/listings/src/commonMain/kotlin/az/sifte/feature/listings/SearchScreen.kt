@@ -65,6 +65,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -105,6 +106,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /** Search across every category, opened from the feed's search icon and "Hamısında axtar" in the browse tabs. */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun SearchScreen(initialQuery: String, nav: NavController) {
     val vm: SearchViewModel = koinViewModel(key = "search-$initialQuery", parameters = { parametersOf(initialQuery) })

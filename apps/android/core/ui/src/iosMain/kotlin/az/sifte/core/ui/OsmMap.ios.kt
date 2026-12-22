@@ -52,6 +52,8 @@ import platform.UIKit.UIScreen
 import platform.UIKit.UITapGestureRecognizer
 import platform.UIKit.UITouch
 import platform.UIKit.UIView
+import platform.UIKit.setAccessibilityLabel
+import platform.UIKit.setIsAccessibilityElement
 import platform.darwin.NSObject
 
 private val AZERBAIJAN = LatLng(40.4, 47.8)
@@ -185,8 +187,8 @@ private class MapController(start: LatLng, startZoom: Double) :
             addSubview(pill)
             centerOffset = CGPointMake(0.0, -h / 2)
             canShowCallout = false
-            isAccessibilityElement = true
-            accessibilityLabel = label
+            setIsAccessibilityElement(true)
+            setAccessibilityLabel(label)
         }
     }
 

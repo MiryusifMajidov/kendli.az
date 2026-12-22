@@ -128,16 +128,16 @@ class LoginViewModel(
         val clientId = s.googleClientId ?: return
         if (s.busy) return
         _state.update { it.copy(googleSigningIn = true, googleError = null, error = null) }
-        signInWithAccount(AuthError.GoogleFailed, pick = { picker.pick(clientId) }, exchange = api::signInWithGoogle)
+        signInWithAccount(AuthError.GoogleFailed, pick = { picker.pick(clientId) }, exchange = { api.signInWithGoogle(it.idToken) })
     }
 
     fun signInWithApple(picker: AppleAccountPicker) {
         if (_state.value.busy) return
         _state.update { it.copy(appleSigningIn = true, googleError = null, error = null) }
-        signInWithAccount(AuthError.AppleFailed, pick = picker::pick, exchange = api::signInWithApple)
+        signInWithAccount(AuthError.AppleFailed, pick = picker::pick, exchange = { api.signInWithApple(it.idToken, it.authorizationCode) })
     }
 
-    private fun signInWithAccount(failed: AuthError, pick: suspend () -> AccountResult, exchange: suspend (String) -> AccountSignedIn) {
+    private fun signInWithAccount(failed: AuthError, pick: suspend () -> AccountResult, exchange: suspend (AccountResult.Token) -> AccountSignedIn) {
         viewModelScope.launch {
             try {
                 val account = when (val picked = pick()) {
@@ -148,7 +148,7 @@ class LoginViewModel(
                     AccountResult.Failed -> return@launch accountStopped(failed)
                 }
                 account.name?.let { givenName = it }
-                val result = exchange(account.idToken)
+                val result = exchange(account)
                 session.signIn(Tokens(result.accessToken, result.refreshToken))
                 _state.update {
                     val ended = it.copy(googleSigningIn = false, appleSigningIn = false)

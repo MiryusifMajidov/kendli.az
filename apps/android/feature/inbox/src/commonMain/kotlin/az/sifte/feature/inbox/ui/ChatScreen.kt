@@ -105,7 +105,6 @@ import az.sifte.core.ui.LoadingState
 import az.sifte.core.ui.clientConfig
 import az.sifte.core.ui.MessageState
 import az.sifte.core.ui.RequireSignIn
-import az.sifte.feature.inbox.R
 import az.sifte.feature.inbox.logic.ChatItem
 import az.sifte.feature.inbox.logic.ChatMessage
 import az.sifte.feature.inbox.logic.InboxError

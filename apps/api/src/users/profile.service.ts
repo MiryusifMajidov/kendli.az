@@ -1,5 +1,6 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { AppleTokensService } from '../auth/apple-tokens.service.js';
 import { DB, type Database } from '../database/database.module.js';
 import {
   likes, listings, notificationPrefs, notifications, pushTokens, saves, savedSearches, userIdentities, users, verificationRequests,
@@ -10,7 +11,10 @@ import { maskPhone } from './users.rules.js';
 
 @Injectable()
 export class ProfileService {
-  constructor(@Inject(DB) private readonly db: Database) {}
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    private readonly appleTokens: AppleTokensService,
+  ) {}
 
   async me(userId: string) {
     const [user] = await this.db.select().from(users).where(and(eq(users.id, userId), isNull(users.deletedAt)));
@@ -57,7 +61,7 @@ export class ProfileService {
    * closed so moderators never review documents of an account that no longer exists.
    */
   async remove(userId: string) {
-    await this.db.transaction(async (tx) => {
+    const identities = await this.db.transaction(async (tx) => {
       const now = new Date();
       const deleted = await tx
         .update(users)
@@ -66,7 +70,7 @@ export class ProfileService {
         .returning({ id: users.id });
       if (deleted.length === 0) throw new NotFoundException({ code: 'user_not_found' });
       // Forget the Google account and the phone; signing in with them again starts a new, empty account.
-      await tx.delete(userIdentities).where(eq(userIdentities.userId, userId));
+      const forgotten = await tx.delete(userIdentities).where(eq(userIdentities.userId, userId)).returning({ refreshToken: userIdentities.refreshToken });
       // Private data nobody else needs. Messages and comments stay for the other side, without a name.
       for (const table of [pushTokens, notificationPrefs, notifications, savedSearches, likes, saves]) {
         await tx.delete(table).where(eq(table.userId, userId));
@@ -79,7 +83,9 @@ export class ProfileService {
         .update(verificationRequests)
         .set({ status: 'rejected', reason: 'account_deleted', decidedAt: now })
         .where(and(eq(verificationRequests.userId, userId), eq(verificationRequests.status, 'pending')));
+      return forgotten;
     });
+    for (const { refreshToken } of identities) if (refreshToken) await this.appleTokens.revoke(refreshToken);
   }
 
   /** Public seller card. Deleted and blocked sellers look the same as unknown ids. */

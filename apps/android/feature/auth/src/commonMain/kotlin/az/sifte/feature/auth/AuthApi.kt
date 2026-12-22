@@ -22,7 +22,7 @@ enum class OtpChannel(val api: String) { Sms("sms"), WhatsApp("whatsapp") }
 
 @Serializable private data class OtpRequestBody(val phone: String, val channel: String)
 @Serializable private data class OtpVerifyBody(val phone: String, val code: String)
-@Serializable private data class IdTokenBody(val idToken: String)
+@Serializable private data class IdTokenBody(val idToken: String, val authorizationCode: String? = null)
 @Serializable private data class NameBody(val name: String)
 
 /** POST /auth/otp/request → seconds until the code expires and until a new one may be sent. */
@@ -48,14 +48,15 @@ enum class OtpChannel(val api: String) { Sms("sms"), WhatsApp("whatsapp") }
 /** The calls of the sign-in flow (apps/api/src/auth/auth.controller.ts, users.controller.ts). */
 class AuthApi(private val http: SifteHttp) {
 
-    suspend fun signInWithGoogle(idToken: String): AccountSignedIn = signInWith("google", idToken)
+    suspend fun signInWithGoogle(idToken: String): AccountSignedIn = signInWith("google", IdTokenBody(idToken))
 
-    suspend fun signInWithApple(idToken: String): AccountSignedIn = signInWith("apple", idToken)
+    suspend fun signInWithApple(idToken: String, authorizationCode: String?): AccountSignedIn =
+        signInWith("apple", IdTokenBody(idToken, authorizationCode))
 
-    private suspend fun signInWith(provider: String, idToken: String): AccountSignedIn = call {
+    private suspend fun signInWith(provider: String, body: IdTokenBody): AccountSignedIn = call {
         http.client.post("auth/$provider") {
             contentType(ContentType.Application.Json)
-            setBody(IdTokenBody(idToken))
+            setBody(body)
         }.body()
     }
 

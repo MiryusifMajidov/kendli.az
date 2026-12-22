@@ -78,6 +78,13 @@
       "when": 1797968451072,
       "tag": "0010_google_login",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797979212715,
+      "tag": "0011_apple_refresh_token",
+      "breakpoints": true
     }
   ]
 }

@@ -101,7 +101,7 @@ class KtorChatSocket(origin: String, engine: HttpClientEngine) : ChatSocket {
     override val connected: StateFlow<Boolean> = _connected.asStateFlow()
     private val _events = MutableSharedFlow<ChatEvent>(extraBufferCapacity = 64)
     override val events: SharedFlow<ChatEvent> = _events.asSharedFlow()
-    private val outgoing = Channel<String>(capacity = 8)
+    private val toSend = Channel<String>(capacity = 8)
     private var token = ""
     private var loop: Job? = null
 
@@ -113,7 +113,7 @@ class KtorChatSocket(origin: String, engine: HttpClientEngine) : ChatSocket {
     }
 
     override fun sendTyping(conversationId: String) {
-        if (_connected.value) outgoing.trySend(typingPacket(conversationId))
+        if (_connected.value) toSend.trySend(typingPacket(conversationId))
     }
 
     override fun close() {
@@ -150,7 +150,7 @@ class KtorChatSocket(origin: String, engine: HttpClientEngine) : ChatSocket {
         var refused = false
         client.webSocket(url) {
             var silence = CONNECT_TIMEOUT_MS
-            val sender = launch { for (text in outgoing) send(Frame.Text(text)) }
+            val sender = launch { for (text in toSend) send(Frame.Text(text)) }
             while (!refused) {
                 val frame = withTimeout(silence) { incoming.receive() } as? Frame.Text ?: continue
                 when (val packet = parsePacket(frame.readText())) {

@@ -52,6 +52,9 @@ import platform.posix.memcpy
 
 private const val IMAGE_TYPE = "public.image"
 
+/** Reads as an unreadable photo, so the screen says that one of them failed. */
+private const val UNREADABLE = "file:///unreadable"
+
 private fun cachesDir(): String = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String
 
 private fun newFile(dir: String, extension: String = "jpg"): String {
@@ -108,11 +111,6 @@ private class PickerDelegate : NSObject(), PHPickerViewControllerDelegateProtoco
             onMain { done(if (ok) "file://$target" else null) }
         }
     }
-
-    private companion object {
-        /** Reads as an unreadable photo, so the screen says that one of them failed. */
-        const val UNREADABLE = "file:///unreadable"
-    }
 }
 
 @Composable
@@ -125,10 +123,12 @@ actual fun rememberCamera(owner: String, onTaken: (String) -> Unit, onProblem: (
     return camera
 }
 
-private class IosCamera(private val owner: String) :
-    NSObject(), Camera, UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
+private class IosCamera(private val owner: String) : Camera {
     var onTaken: (String) -> Unit = {}
     var onProblem: (CameraProblem) -> Unit = {}
+
+    /** Kept here because the picker holds it weakly. */
+    private val delegate = CameraDelegate(::taken)
 
     private fun hasCamera() = UIImagePickerController.isSourceTypeAvailable(UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypeCamera)
 
@@ -151,16 +151,23 @@ private class IosCamera(private val owner: String) :
         if (!hasCamera() || host == null) { onProblem(CameraProblem.Unavailable); return }
         val picker = UIImagePickerController()
         picker.sourceType = UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypeCamera
-        picker.delegate = this
+        picker.delegate = delegate
         host.presentViewController(picker, animated = true, completion = null)
     }
 
-    override fun imagePickerController(picker: UIImagePickerController, didFinishPickingMediaWithInfo: Map<Any?, *>) {
-        picker.dismissViewControllerAnimated(true, completion = null)
-        val image = didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage
+    private fun taken(image: UIImage?) {
         val file = newFile("${cachesDir()}/camera/$owner")
         val saved = image?.let { UIImageJPEGRepresentation(it, 0.95) }?.writeToFile(file, atomically = true) == true
         if (saved) onTaken("file://$file") else onProblem(CameraProblem.Unavailable)
+    }
+}
+
+private class CameraDelegate(private val onImage: (UIImage?) -> Unit) :
+    NSObject(), UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
+
+    override fun imagePickerController(picker: UIImagePickerController, didFinishPickingMediaWithInfo: Map<Any?, *>) {
+        picker.dismissViewControllerAnimated(true, completion = null)
+        onImage(didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage)
     }
 
     override fun imagePickerControllerDidCancel(picker: UIImagePickerController) {

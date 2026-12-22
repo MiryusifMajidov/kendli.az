@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
+import { AppleTokensService } from './apple-tokens.service.js';
 import { AuthController } from './auth.controller.js';
 import { AuthGuard } from './auth.guard.js';
 import { IdentitiesService } from './identities.service.js';
@@ -24,6 +25,7 @@ import { TokensService } from './tokens.service.js';
   controllers: [AuthController],
   providers: [
     OtpService,
+    AppleTokensService,
     IdentitiesService,
     TokensService,
     AuthGuard,
@@ -39,6 +41,6 @@ import { TokensService } from './tokens.service.js';
         }),
     },
   ],
-  exports: [AuthGuard, JwtModule],
+  exports: [AppleTokensService, AuthGuard, JwtModule],
 })
 export class AuthModule {}

@@ -154,7 +154,7 @@ fun SettingsScreen(nav: NavController) {
                 }
 
                 Text(
-                    stringResource(Res.string.profile_app_version, remember { appVersion() }),
+                    stringResource(Res.string.profile_app_version, appVersion()),
                     style = MaterialTheme.typography.bodyLarge, color = SifteColors.Muted, textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                 )

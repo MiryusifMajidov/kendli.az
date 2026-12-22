@@ -87,7 +87,6 @@ import az.sifte.core.ui.LoadingState
 import az.sifte.core.ui.MessageState
 import az.sifte.core.ui.RequireSignIn
 import az.sifte.core.ui.Segmented
-import az.sifte.feature.inbox.R
 import az.sifte.feature.inbox.data.ConversationDto
 import az.sifte.feature.inbox.data.NotificationDto
 import az.sifte.feature.inbox.logic.NotificationKind

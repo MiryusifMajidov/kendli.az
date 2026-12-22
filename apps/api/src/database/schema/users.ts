@@ -34,6 +34,8 @@ export const userIdentities = pgTable(
     userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     /** Shown to the owner and used by staff to find an account; only stored when the provider verified it. */
     email: varchar('email', { length: 320 }),
+    /** Apple only: kept for one purpose, to be revoked when the account is deleted. */
+    refreshToken: varchar('refresh_token', { length: 1024 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.provider, t.subject] }), index('user_identities_user_idx').on(t.userId)],

@@ -32,6 +32,14 @@ export class IdentitiesService {
     }
   }
 
+  /** Remembered so that deleting the account can revoke it. */
+  async keepRefreshToken(provider: 'apple', subject: string, refreshToken: string): Promise<void> {
+    await this.db
+      .update(userIdentities)
+      .set({ refreshToken })
+      .where(and(eq(userIdentities.provider, provider), eq(userIdentities.subject, subject)));
+  }
+
   private async find(provider: 'google' | 'apple', subject: string) {
     const [row] = await this.db
       .select({ userId: users.id, blockedAt: users.blockedAt })

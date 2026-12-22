@@ -121,11 +121,14 @@ private class IosVoicePlayer : VoicePlayer {
 @Composable
 internal actual fun rememberVoiceRecorder(): VoiceRecorder = remember { IosVoiceRecorder() }
 
-private class IosVoiceRecorder : NSObject(), VoiceRecorder, AVAudioRecorderDelegateProtocol {
+private class IosVoiceRecorder : VoiceRecorder {
     private var recorder: AVAudioRecorder? = null
     private var path = ""
     private var startedAt = 0.0
     private var maxReached: () -> Unit = {}
+
+    /** Reached 60 s (or the system interrupted us): what was recorded so far is complete. */
+    private val delegate = RecorderDelegate { finished -> if (recorder === finished) maxReached() }
 
     override fun elapsedMs(): Long =
         if (recorder == null) 0L else ((NSProcessInfo.processInfo.systemUptime - startedAt) * 1000).toLong()
@@ -142,7 +145,7 @@ private class IosVoiceRecorder : NSObject(), VoiceRecorder, AVAudioRecorderDeleg
             AVEncoderBitRateKey to 64_000,
         )
         val r = AVAudioRecorder(uRL = NSURL.fileURLWithPath(file), settings = settings, error = null)
-        r.delegate = this
+        r.delegate = delegate
         maxReached = onMaxReached
         if (!r.recordForDuration(MAX_VOICE_SECONDS.toDouble())) {
             session.setActive(false, error = null)
@@ -168,12 +171,11 @@ private class IosVoiceRecorder : NSObject(), VoiceRecorder, AVAudioRecorderDeleg
     override fun cancel() {
         stop()?.let { NSFileManager.defaultManager.removeItemAtPath(it.path, error = null) }
     }
+}
 
-    /** Reached 60 s (or the system interrupted us): what was recorded so far is complete. */
+private class RecorderDelegate(private val onFinished: (AVAudioRecorder) -> Unit) : NSObject(), AVAudioRecorderDelegateProtocol {
     @ObjCSignatureOverride
-    override fun audioRecorderDidFinishRecording(recorder: AVAudioRecorder, successfully: Boolean) {
-        if (this.recorder === recorder) maxReached()
-    }
+    override fun audioRecorderDidFinishRecording(recorder: AVAudioRecorder, successfully: Boolean) = onFinished(recorder)
 }
 
 @Composable

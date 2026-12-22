@@ -15,6 +15,11 @@ const EnvSchema = z.object({
   GOOGLE_IOS_CLIENT_ID: z.string().regex(/\.apps\.googleusercontent\.com$/, 'must end with .apps.googleusercontent.com').optional(),
   /** Bundle id of the iPhone app, e.g. az.sifte.app. Sign in with Apple is offered there once it is set. */
   APPLE_BUNDLE_ID: z.string().min(3).optional(),
+  /** Key for Sign in with Apple (developer.apple.com → Keys): needed to revoke Apple tokens when an account is deleted. */
+  APPLE_TEAM_ID: z.string().length(10).optional(),
+  APPLE_KEY_ID: z.string().length(10).optional(),
+  /** Contents of the .p8 file on one line, with \\n for line breaks. */
+  APPLE_PRIVATE_KEY: z.string().includes('PRIVATE KEY').optional(),
   /** Login by phone number and code. Off until an SMS / WhatsApp sender exists. */
   PHONE_LOGIN: z.enum(['on', 'off']).default('off'),
   /** Who delivers login codes. `console` only logs them and is refused in production. */

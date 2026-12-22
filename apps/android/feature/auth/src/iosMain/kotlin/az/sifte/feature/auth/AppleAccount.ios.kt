@@ -53,8 +53,9 @@ private object NativeApplePicker : AppleAccountPicker {
         override fun authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization: ASAuthorization) {
             val credential = didCompleteWithAuthorization.credential as? ASAuthorizationAppleIDCredential
             val token = credential?.identityToken?.let { NSString.create(it, NSUTF8StringEncoding)?.toString() }
+            val code = credential?.authorizationCode?.let { NSString.create(it, NSUTF8StringEncoding)?.toString() }
             val name = credential?.fullName?.let { NSPersonNameComponentsFormatter().stringFromPersonNameComponents(it) }
-            onResult(if (token == null) AccountResult.Failed else AccountResult.Token(token, name?.takeIf { it.isNotBlank() }))
+            onResult(if (token == null) AccountResult.Failed else AccountResult.Token(token, name?.takeIf { it.isNotBlank() }, code))
         }
 
         override fun authorizationController(controller: ASAuthorizationController, didCompleteWithError: NSError) {
