@@ -13,6 +13,7 @@ export async function MarketingFooter() {
     about: s.navAbout,
     rules: s.footerRules,
     privacy: s.footerPrivacy,
+    deletion: s.footerDeletion,
     help: s.navHelp,
   };
   const credits = [

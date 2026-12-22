@@ -50,6 +50,9 @@ export const marketing = {
     footerListings: "Elanlar",
     footerRules: "Qaydalar",
     footerPrivacy: "Məxfilik",
+    footerDeletion: "Hesabın silinməsi",
+    contactTitle: "Əlaqə",
+    contactText: "Məlumatlarınız və ya hesabınız haqqında sualınız varsa, bizə yazın:",
     languageLabel: "Dil",
     switchLanguage: "Русский",
     switchLanguageHint: "Saytı rus dilində göstər",
@@ -120,6 +123,9 @@ export const marketing = {
     footerListings: "Объявления",
     footerRules: "Правила",
     footerPrivacy: "Конфиденциальность",
+    footerDeletion: "Удаление аккаунта",
+    contactTitle: "Контакты",
+    contactText: "Если у вас есть вопрос о ваших данных или аккаунте, напишите нам:",
     languageLabel: "Язык",
     switchLanguage: "Azərbaycanca",
     switchLanguageHint: "Показать сайт на азербайджанском",
@@ -194,6 +200,7 @@ export interface InfoPages {
   about: InfoPage;
   rules: InfoPage;
   privacy: InfoPage;
+  deletion: InfoPage;
   help: FaqPage;
 }
 
@@ -327,7 +334,8 @@ export const infoPages: Record<Lang, InfoPages> = {
             "elanlarınız: mətn, qiymət, şəkillər və səsli təsvir;",
             "saytda yazdığınız mesajlar və şərhlər;",
             "elan üçün özünüzün xəritədə seçdiyiniz yer (kənd və ya təxmini nöqtə);",
-            "satıcı təsdiqi üçün göndərdiyiniz şəxsiyyət vəsiqəsinin şəkilləri.",
+            "satıcı təsdiqi üçün göndərdiyiniz şəxsiyyət vəsiqəsinin şəkilləri və selfi;",
+            "bəyəndiyiniz, saxladığınız elanlar və yadda saxladığınız axtarışlar.",
           ],
         },
         {
@@ -348,6 +356,15 @@ export const infoPages: Record<Lang, InfoPages> = {
           ],
         },
         {
+          heading: "Telefonun icazələri",
+          paragraphs: ["Tətbiq icazəni yalnız siz həmin funksiyanı açanda istəyir. İcazə verməsəniz də, tətbiqin qalan hissəsi işləyir."],
+          list: [
+            "yer — elan verəndə olduğunuz yeri xəritədə tapmaq üçün; yalnız elan üçün seçdiyiniz nöqtə saxlanılır;",
+            "mikrofon — səsli mesaj yazmaq üçün;",
+            "kamera — satıcı təsdiqi üçün şəkil çəkmək üçün.",
+          ],
+        },
+        {
           heading: "Harada saxlanılır",
           paragraphs: [
             "Məlumatlar Avropada yerləşən serverlərdə saxlanılır.",
@@ -362,7 +379,39 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Sizin hüquqlarınız",
           paragraphs: [
-            "Elanlarınızı istənilən vaxt dəyişə və silə bilərsiniz. Hesabınızı “Ayarlar” səhifəsində “Hesabı sil” düyməsi ilə silə bilərsiniz: adınız, şəkliniz, e-poçt ünvanınız və Google hesabınızla əlaqə silinir, elanlarınız saytdan götürülür.",
+            "Elanlarınızı istənilən vaxt dəyişə və silə bilərsiniz. Hesabınızı “Ayarlar” səhifəsində “Hesabı sil” düyməsi ilə silə bilərsiniz. Nəyin silindiyi “Hesabın silinməsi” səhifəsində (sifte.az/hesab-silme) yazılıb.",
+          ],
+        },
+      ],
+    },
+    deletion: {
+      title: "Hesabın silinməsi",
+      lead: "siftə.az hesabınızı istənilən vaxt özünüz silə bilərsiniz. Hesab dərhal silinir, bunu geri qaytarmaq olmur.",
+      sections: [
+        {
+          heading: "Tətbiqdə",
+          paragraphs: ["“Profil” bölməsini, sonra “Ayarlar” səhifəsini açın, “Hesabı sil” düyməsinə basın və təsdiqləyin."],
+        },
+        {
+          heading: "Saytda",
+          paragraphs: ["sifte.az saytına həmin hesabla daxil olun, “Ayarlar” səhifəsini açın (sifte.az/ayarlar), “Hesabı sil” düyməsinə basın və təsdiqləyin. Tətbiqi telefondan silmisinizsə, bu yol da kifayətdir."],
+        },
+        {
+          heading: "Nə silinir",
+          paragraphs: [],
+          list: [
+            "adınız, telefon nömrəniz və e-poçt ünvanınız;",
+            "Google hesabınızla əlaqə;",
+            "bildirişləriniz, bəyəndiyiniz və saxladığınız elanlar, yadda saxladığınız axtarışlar.",
+          ],
+        },
+        {
+          heading: "Nə qalır",
+          paragraphs: [],
+          list: [
+            "elanlarınız saytdan götürülür və başqalarına görünmür, amma fırıldaq və şikayətləri araşdırmaq üçün arxivdə qalır;",
+            "göndərdiyiniz mesajlar qarşı tərəfdə, şərhləriniz elanın altında adınız olmadan qalır;",
+            "satıcı təsdiqi üçün göndərdiyiniz şəkillər qərardan və ya hesab silinəndən sonra 30 gün ərzində silinir.",
           ],
         },
       ],
@@ -556,7 +605,8 @@ export const infoPages: Record<Lang, InfoPages> = {
             "ваши объявления: текст, цена, фотографии и голосовое описание;",
             "сообщения и комментарии, которые вы пишете на сайте;",
             "место, которое вы сами выбрали на карте для объявления (село или примерная точка);",
-            "фотографии удостоверения личности, которые вы отправили для проверки продавца.",
+            "фотографии удостоверения личности и селфи, которые вы отправили для проверки продавца;",
+            "объявления, которые вам понравились или которые вы сохранили, и сохранённые поиски.",
           ],
         },
         {
@@ -577,6 +627,15 @@ export const infoPages: Record<Lang, InfoPages> = {
           ],
         },
         {
+          heading: "Разрешения телефона",
+          paragraphs: ["Приложение просит разрешение только тогда, когда вы открываете нужную функцию. Без разрешения остальная часть приложения работает."],
+          list: [
+            "местоположение — чтобы найти вас на карте при подаче объявления; сохраняется только точка, которую вы выбрали для объявления;",
+            "микрофон — чтобы записать голосовое сообщение;",
+            "камера — чтобы сделать фото для проверки продавца.",
+          ],
+        },
+        {
           heading: "Где хранятся данные",
           paragraphs: [
             "Данные хранятся на серверах, расположенных в Европе.",
@@ -591,7 +650,39 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Ваши права",
           paragraphs: [
-            "Вы можете в любое время изменить или удалить свои объявления. Аккаунт можно удалить на странице «Настройки» кнопкой «Удалить аккаунт»: имя, фото, адрес эл. почты и связь с аккаунтом Google удаляются, объявления снимаются с сайта.",
+            "Вы можете в любое время изменить или удалить свои объявления. Аккаунт можно удалить на странице «Настройки» кнопкой «Удалить аккаунт». Что именно удаляется, написано на странице «Удаление аккаунта» (sifte.az/hesab-silme).",
+          ],
+        },
+      ],
+    },
+    deletion: {
+      title: "Удаление аккаунта",
+      lead: "Вы можете сами удалить аккаунт siftə.az в любое время. Он удаляется сразу, отменить это нельзя.",
+      sections: [
+        {
+          heading: "В приложении",
+          paragraphs: ["Откройте раздел «Профиль», затем «Настройки», нажмите «Удалить аккаунт» и подтвердите."],
+        },
+        {
+          heading: "На сайте",
+          paragraphs: ["Войдите на sifte.az с тем же аккаунтом, откройте «Настройки» (sifte.az/ayarlar), нажмите «Удалить аккаунт» и подтвердите. Этого достаточно, даже если приложение уже удалено с телефона."],
+        },
+        {
+          heading: "Что удаляется",
+          paragraphs: [],
+          list: [
+            "ваше имя, номер телефона и адрес эл. почты;",
+            "связь с аккаунтом Google;",
+            "ваши уведомления, понравившиеся и сохранённые объявления, сохранённые поиски.",
+          ],
+        },
+        {
+          heading: "Что остаётся",
+          paragraphs: [],
+          list: [
+            "объявления снимаются с сайта и не видны другим, но остаются в архиве для разбора мошенничества и жалоб;",
+            "отправленные сообщения остаются у собеседника, а комментарии под объявлением — без вашего имени;",
+            "фото для проверки продавца удаляются в течение 30 дней после решения или удаления аккаунта.",
           ],
         },
       ],

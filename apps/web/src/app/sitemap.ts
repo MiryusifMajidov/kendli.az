@@ -14,6 +14,7 @@ const STATIC_PAGES: { path: string; changeFrequency: "daily" | "monthly"; priori
   { path: "/komek", changeFrequency: "monthly", priority: 0.4 },
   { path: "/qaydalar", changeFrequency: "monthly", priority: 0.3 },
   { path: "/mexfilik", changeFrequency: "monthly", priority: 0.3 },
+  { path: "/hesab-silme", changeFrequency: "monthly", priority: 0.2 },
 ];
 
 /** The search API caps a page at 40 items; 13 pages cover the newest 500 active listings. */
