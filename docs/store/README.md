@@ -1,6 +1,6 @@
 # Mağazalara yerləşdirmə
 
-Google Play üçün mətnlər, formaların cavabları və imza açarı. App Store bölməsi iOS ekranları bitəndən sonra tamamlanacaq.
+Google Play üçün mətnlər, formaların cavabları və imza açarı. App Store hissəsi sondadır.
 
 ## İmza açarı (bir dəfə)
 
@@ -95,4 +95,16 @@ silinməni istəyə bilər: bəli. Hamısının məqsədi *App functionality*:
 - [ ] Google client id-ləri yaradılıb, release versiyada giriş yoxlanılıb
 - [ ] Sınaq elanları silinib (`scripts/demo/README.md`)
 - [ ] Telefonda ən azı 2 ekran şəkli, 512×512 ikon, 1024×500 örtük şəkli
-- [ ] Yeni şəxsi Play hesabıdırsa, Google production-dan əvvəl qapalı test tələb edir
+- [ ] Google qapalı testi: ən azı 12 testçi, 14 gün. Ondan sonra production üçün müraciət edilir
+
+## Vəziyyət (23 dekabr 2026)
+
+**Google Play** — tətbiq yaradılıb (`az.sifte.app`), 1.0.0 daxili test üçün qaralamadır, mağaza səhifəsi qaralamadır.
+Qalıb: App content formaları (cavablar yuxarıdadır; Google məxfilik səhifəsini yoxlayır, ona görə sayt açılandan
+sonra), testçilər, qapalı test.
+
+**App Store** — `az.sifte.app` qeydə alınıb, "siftə.az: kənd elanları" yaradılıb (Apple ID 6850894694). Mətnlər,
+yaş reytinqi (13+), qiymət (pulsuz), ölkə (Azərbaycan) və App Privacy doldurulub. Buraxılış əl ilədir.
+Qalıb: yığım (Codemagic `ios-release`), iPhone ekran şəkilləri, App Review üçün əlaqə məlumatı, göndərmək.
+
+Codemagic-də ayda 250 pulsuz dəqiqə var; yoxlama üçün GitHub-dakı pulsuz `iOS` iş axınından istifadə edin.
