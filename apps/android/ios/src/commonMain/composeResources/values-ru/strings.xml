@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tab_home">Главная</string>
+    <string name="tab_land">Хозяйство</string>
+    <string name="tab_market">Базар</string>
+    <string name="tab_services">Услуги</string>
     <string name="tab_profile">Профиль</string>
-    <string name="soon_title">Скоро</string>
-    <string name="soon_body">Этот раздел появится в следующей версии приложения для iPhone.</string>
-    <string name="soon_back">Вернуться</string>
-    <string name="profile_reason">Войдите, чтобы сохранять объявления и писать продавцам.</string>
-    <string name="profile_signed_in">Вы вошли в аккаунт</string>
-    <string name="profile_signed_in_body">Вы можете отмечать и сохранять объявления и оставлять комментарии.</string>
-    <string name="profile_sign_out">Выйти из аккаунта</string>
 </resources>

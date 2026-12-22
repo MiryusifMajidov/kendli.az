@@ -15,6 +15,7 @@ kotlin {
         minSdk = 24
         compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }
         androidResources { enable = true }
+        withHostTest {}
     }
     iosArm64()
     iosSimulatorArm64()
@@ -38,6 +39,9 @@ kotlin {
             api(libs.koin.compose)
             api(libs.koin.compose.navigation)
             api(libs.osmdroid)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
         }
     }
 }

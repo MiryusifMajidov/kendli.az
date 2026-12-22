@@ -19,6 +19,11 @@ kotlin {
             implementation(project(":core:ui"))
             implementation(project(":feature:feed"))
             implementation(project(":feature:auth"))
+            implementation(project(":feature:listings"))
+            implementation(project(":feature:detail"))
+            implementation(project(":feature:post"))
+            implementation(project(":feature:inbox"))
+            implementation(project(":feature:profile"))
             implementation(libs.ktor.client.core)
             implementation(libs.coil.network)
         }

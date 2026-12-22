@@ -34,6 +34,13 @@ private object IosActions : PlatformActions {
         return true
     }
 
+    override fun openUrl(url: String): Boolean {
+        val target = NSURL.URLWithString(url) ?: return false
+        // https links always open; asking first would need every scheme listed in Info.plist.
+        UIApplication.sharedApplication.openURL(target, options = emptyMap<Any?, Any>(), completionHandler = null)
+        return true
+    }
+
     @OptIn(ExperimentalForeignApi::class)
     override fun shareText(text: String, title: String): Boolean {
         val host = topViewController() ?: return false

@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Нужно, чтобы сделать фото для объявления и для проверки продавца.";
+"NSMicrophoneUsageDescription" = "Нужно, чтобы записать голосовое сообщение продавцу.";
+"NSLocationWhenInUseUsageDescription" = "Нужно, чтобы найти вас на карте при подаче объявления.";
