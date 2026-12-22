@@ -9,6 +9,10 @@ const EnvSchema = z.object({
   REDIS_URL: z.string().url(),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   PUBLIC_WEB_URL: z.string().url().default('http://localhost:3001'),
+  /** OAuth "Web application" client id. Google sign-in is offered on every client once it is set. */
+  GOOGLE_WEB_CLIENT_ID: z.string().regex(/\.apps\.googleusercontent\.com$/, 'must end with .apps.googleusercontent.com').optional(),
+  /** Login by phone number and code. Off until an SMS / WhatsApp sender exists. */
+  PHONE_LOGIN: z.enum(['on', 'off']).default('off'),
   /** Who delivers login codes. `console` only logs them and is refused in production. */
   OTP_SMS_PROVIDER: z.enum(['console', 'http']).default('console'),
   OTP_WHATSAPP_PROVIDER: z.enum(['console', 'meta']).default('console'),
@@ -19,15 +23,17 @@ const EnvSchema = z.object({
   OTP_FIXED_CODE: z.union([z.string().regex(/^\d{4}$/), z.literal('off')]).optional(),
   /** S3-compatible object storage (SeaweedFS). Public objects are served by Caddy under S3_PUBLIC_BASE. */
   S3_ENDPOINT: z.string().url().default('http://localhost:8333'),
-  S3_BUCKET: z.string().default('kendli-media'),
-  S3_ACCESS_KEY: z.string().default('kendli_dev'),
-  S3_SECRET_KEY: z.string().default('kendli_dev_secret'),
-  S3_PUBLIC_BASE: z.string().default('/media/kendli-media'),
+  S3_BUCKET: z.string().default('sifte-media'),
+  S3_ACCESS_KEY: z.string().default('sifte_dev'),
+  S3_SECRET_KEY: z.string().default('sifte_dev_secret'),
+  /** Defaults to /media/<S3_BUCKET>, which is where Caddy serves it. */
+  S3_PUBLIC_BASE: z.string().default(''),
   TRANSLATE_PROVIDER: z.enum(['none', 'google']).default('none'),
   GOOGLE_TRANSLATE_KEY: z.string().optional(),
   /** Firebase service account JSON (one line). Without it pushes are only logged. */
   FCM_SERVICE_ACCOUNT_JSON: z.string().optional(),
-  PAYMENT_PROVIDER: z.enum(['test', 'bank']).default('test'),
+  /** 'off': the site is free, VIP and bump are hidden and cannot be bought. */
+  PAYMENT_PROVIDER: z.enum(['off', 'test', 'bank']).default('off'),
   PAYMENT_WEBHOOK_SECRET: z.string().default('dev-webhook-secret-change-me'),
   /**
    * 'post' (default): listings go live the moment they are posted, automatic checks only flag them and
@@ -49,7 +55,11 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     throw new Error(`Invalid environment:\n${issues}`);
   }
   const env = parsed.data;
-  if (env.APP_ENV === 'production' && (env.OTP_SMS_PROVIDER === 'console' || env.OTP_WHATSAPP_PROVIDER === 'console')) {
+  env.S3_PUBLIC_BASE ||= `/media/${env.S3_BUCKET}`;
+  if (env.APP_ENV === 'production' && env.PHONE_LOGIN === 'off' && !env.GOOGLE_WEB_CLIENT_ID) {
+    throw new Error('Nobody could sign in: set GOOGLE_WEB_CLIENT_ID or PHONE_LOGIN=on');
+  }
+  if (env.APP_ENV === 'production' && env.PHONE_LOGIN === 'on' && (env.OTP_SMS_PROVIDER === 'console' || env.OTP_WHATSAPP_PROVIDER === 'console')) {
     throw new Error('Console OTP providers are not allowed in production');
   }
   if (env.APP_ENV === 'production' && env.OTP_FIXED_CODE && env.OTP_FIXED_CODE !== 'off') {
@@ -58,7 +68,7 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   // No SMS/WhatsApp contract yet: outside production every number logs in with 1234 unless set to 'off'.
   if (env.OTP_FIXED_CODE === 'off') env.OTP_FIXED_CODE = undefined;
   else if (env.APP_ENV !== 'production') env.OTP_FIXED_CODE ??= DEFAULT_OTP_FIXED_CODE;
-  if (env.APP_ENV !== 'development' && (env.PAYMENT_WEBHOOK_SECRET.length < 32 || env.PAYMENT_WEBHOOK_SECRET.startsWith('dev-'))) {
+  if (env.PAYMENT_PROVIDER !== 'off' && env.APP_ENV !== 'development' && (env.PAYMENT_WEBHOOK_SECRET.length < 32 || env.PAYMENT_WEBHOOK_SECRET.startsWith('dev-'))) {
     throw new Error('PAYMENT_WEBHOOK_SECRET must be a real secret of at least 32 characters outside development');
   }
   if (env.APP_ENV === 'production' && env.PAYMENT_PROVIDER === 'test') {

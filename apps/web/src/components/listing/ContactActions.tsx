@@ -10,9 +10,11 @@ const BIG = "inline-flex h-14 w-full items-center justify-center gap-2 rounded-2
 
 /**
  * "Nömrəni göstər", WhatsApp and "Mesaj yaz". The phone is fetched only on tap; when the API does not
- * offer phone reveal yet the buttons turn into a disabled "Tezliklə" state.
+ * offer phone reveal yet the buttons turn into a disabled "Tezliklə" state. A seller without a number is
+ * reached by chat only, so "Mesaj yaz" becomes the main button.
  */
-export function ContactActions({ listingId, s }: { listingId: string; s: ListingStrings }) {
+export function ContactActions({ listingId, hasPhone, s }: { listingId: string; hasPhone: boolean; s: ListingStrings }) {
+  const [canCall, setCanCall] = useState(hasPhone);
   const [contact, setContact] = useState<{ phone: string; whatsappUrl: string } | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +29,10 @@ export function ContactActions({ listingId, s }: { listingId: string; s: Listing
         setContact({ phone: r.phone, whatsappUrl: r.whatsappUrl });
         if (channel === "whatsapp") window.open(r.whatsappUrl, "_blank", "noopener,noreferrer");
       } else if (r.code === "unavailable") setUnavailable(true);
-      else setError(errorText(s, r.code));
+      else {
+        if (r.code === "no_phone") setCanCall(false);
+        setError(errorText(s, r.code));
+      }
     });
   }
 
@@ -35,7 +40,7 @@ export function ContactActions({ listingId, s }: { listingId: string; s: Listing
 
   return (
     <div className="flex flex-col gap-2.5">
-      {contact ? (
+      {!canCall ? null : contact ? (
         <a href={`tel:${contact.phone}`} className={`${BIG} bg-field text-white hover:bg-field-dark`}>
           <PhoneIcon size={22} />
           <span dir="ltr">{pretty}</span>
@@ -46,7 +51,7 @@ export function ContactActions({ listingId, s }: { listingId: string; s: Listing
           {unavailable ? `${s.showPhone} · ${s.soon}` : s.showPhone}
         </button>
       )}
-      {contact ? (
+      {!canCall ? null : contact ? (
         <a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className={`${BIG} bg-[#1f8f4e] text-white hover:brightness-95`}>
           <WhatsAppIcon size={22} />
           {s.whatsapp}
@@ -58,7 +63,7 @@ export function ContactActions({ listingId, s }: { listingId: string; s: Listing
         </button>
       )}
       <form action={msgAction}>
-        <button type="submit" disabled={msgPending} className={`${BIG} border-[1.5px] border-line-strong bg-white text-ink hover:bg-ground disabled:opacity-60`}>
+        <button type="submit" disabled={msgPending} className={`${BIG} ${canCall ? "border-[1.5px] border-line-strong bg-white text-ink hover:bg-ground" : "bg-field text-white hover:bg-field-dark"} disabled:opacity-60`}>
           <MessageIcon size={22} />
           {s.writeMessage}
         </button>

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "az.kendli.feature.auth"
+    namespace = "az.sifte.feature.auth"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
@@ -18,6 +18,10 @@ android {
 
 dependencies {
     implementation(project(":core:ui"))
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
 }

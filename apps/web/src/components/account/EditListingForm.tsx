@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useMemo, useState, useTransition } from "react";
-import { derivePrice, formatAzn } from "@kendli/shared";
+import { derivePrice, formatAzn } from "@sifte/shared";
 import { editListing, type EditListingInput } from "@/lib/actions/account";
 import { listingChanged } from "@/components/post/actions";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -117,7 +117,7 @@ export function EditListingForm({
         submit();
       }}
     >
-      {textLocked && <p className="rounded-2xl bg-[#ece9e1] p-4 text-base font-semibold text-ink-2">{s.soldLocked}</p>}
+      {textLocked && <p className="rounded-2xl bg-[#e8ede5] p-4 text-base font-semibold text-ink-2">{s.soldLocked}</p>}
 
       <Field label={s.fieldTitle} htmlFor={`${ids}-title`} hint={`${s.fieldTitleHint} · ${title.trim().length}/60`} error={fieldErrors.title}>
         <Input id={`${ids}-title`} value={title} maxLength={60} disabled={textLocked} invalid={!!fieldErrors.title} onChange={(e) => setTitle(e.target.value)} />

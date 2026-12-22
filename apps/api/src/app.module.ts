@@ -8,6 +8,7 @@ import { RedisModule } from './redis/redis.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ListingsModule } from './listings/listings.module.js';
 import { HealthController } from './health/health.controller.js';
+import { ClientConfigController } from './client-config/client-config.controller.js';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { MediaModule } from './media/media.module.js';
@@ -43,7 +44,7 @@ import { GeoModule } from './geo/geo.module.js';
     TranslationModule,
     GeoModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, ClientConfigController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

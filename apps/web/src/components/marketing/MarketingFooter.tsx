@@ -21,7 +21,6 @@ export async function MarketingFooter() {
     `${s.creditGreenhouse}: Shixart1985 (CC BY 2.0)`,
     `${s.creditField}: Nick Pitsas, CSIRO (CC BY 3.0)`,
     `${s.creditCarrots}: Stephen Ausmus, USDA (${s.publicDomain})`,
-    `${s.creditSheep}: Ninifora (CC BY 4.0)`,
   ];
 
   return (
@@ -47,7 +46,7 @@ export async function MarketingFooter() {
           </nav>
         </div>
         <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[15px] text-muted">© 2026 kəndli.az</p>
+          <p className="text-[15px] text-muted">© 2026 siftə.az</p>
           <p className="text-[13px] text-muted">
             Xəritə və kənd siyahısı: <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
           </p>

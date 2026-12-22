@@ -25,7 +25,7 @@ const ICONS = {
 };
 
 /**
- * Verification steps done, out of 3: (1) phone verified, (2) 30 days on the platform AND no upheld report,
+ * Verification steps done, out of 3: (1) account confirmed (phone or Google), (2) 30 days on the platform AND no upheld report,
  * (3) ID checked (level 2). A brand-new account is 1 / 3.
  */
 export function verificationDone(v: VerificationDto | null, level: number): number {
@@ -72,10 +72,10 @@ export function AccountSidebar({
           {me.name ?? <Link href="/ayarlar" className="text-field underline underline-offset-4">{s.noName}</Link>}
           {level >= 2 && <VerifiedMark label={s.sellerVerified} />}
         </p>
-        <p className="text-base tabular-nums text-ink-2">{me.phoneDisplay}</p>
+        {(me.phoneDisplay || me.email) && <p className="max-w-full break-all text-base tabular-nums text-ink-2">{me.phoneDisplay ?? me.email}</p>}
         <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-field-soft px-3 py-1 text-sm font-bold text-field-dark">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-          {s.phoneVerified}
+          {me.phoneDisplay ? s.phoneVerified : s.accountConfirmed}
         </p>
         <p className="mt-1 text-sm text-muted">{s.memberSince} {since}</p>
       </section>

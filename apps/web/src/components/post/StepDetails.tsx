@@ -1,6 +1,6 @@
 "use client";
 
-import { formatAzn, UNITS } from "@kendli/shared";
+import { formatAzn, UNITS } from "@sifte/shared";
 import { Chip, Segmented } from "@/components/ui/Choice";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import type { PostStrings } from "@/i18n/post";

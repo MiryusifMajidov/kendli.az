@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getClientConfig } from "@/lib/server/config";
 import { requireSession } from "@/lib/server/session";
 import { serverApi } from "@/lib/server/api";
 import { t } from "@/i18n";
@@ -19,6 +20,8 @@ type PromoType = "bump" | "vip7" | "vip30";
 async function Promote({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await requireSession(`/kabinet/elan/${id}/one-cixar`);
+  // The free version sells nothing: an old link leads to the listing's own page.
+  if (!(await getClientConfig()).promotions) redirect(`/kabinet/elan/${encodeURIComponent(id)}`);
   const [s, errors, full, prices] = await Promise.all([
     t(account),
     t(accountErrors),

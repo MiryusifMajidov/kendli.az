@@ -13,7 +13,7 @@ interface VerificationRequest {
   status: string;
   reason: string | null;
   createdAt: string;
-  user: { id: string; name: string | null; phone: string; verifiedLevel: number };
+  user: { id: string; name: string | null; phone: string | null; verifiedLevel: number };
 }
 
 async function Requests({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -43,7 +43,7 @@ async function Requests({ searchParams }: { searchParams: Promise<Record<string,
                       {v.user.verifiedLevel >= 2 && <VerifiedMark label={s.verified} />}
                     </h2>
                     <p className="text-base text-ink-2">
-                      <a href={`tel:${v.user.phone}`} className="font-semibold text-field hover:underline">{v.user.phone}</a>
+                      {v.user.phone ? <a href={`tel:${v.user.phone}`} className="font-semibold text-field hover:underline">{v.user.phone}</a> : s.noPhone}
                       {" · "}
                       {s.currentLevel}: {v.user.verifiedLevel}
                     </p>

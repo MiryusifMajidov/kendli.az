@@ -1,4 +1,4 @@
-# kəndli.az
+# siftə.az
 
 Kənd təsərrüfatı elanları platforması: veb, Android (Kotlin), iOS (Swift).
 
@@ -6,7 +6,7 @@ Kənd təsərrüfatı elanları platforması: veb, Android (Kotlin), iOS (Swift)
 | --- | --- |
 | `apps/api` | Backend — NestJS (TypeScript), PostgreSQL + PostGIS, Redis, S3 (SeaweedFS) |
 | `apps/web` | Veb — Next.js: tanıtım səhifəsi (`/`) və platforma (`/elanlar`, `/elan/[id]`) |
-| `apps/android` | Android tətbiqi — Kotlin + Jetpack Compose (növbəti mərhələ) |
+| `apps/android` | Android tətbiqi — Kotlin + Jetpack Compose |
 | `apps/ios` | iOS tətbiqi — Swift + SwiftUI, Codemagic ilə yığılır (Android-dən sonra) |
 | `packages/shared` | Ortaq məntiq: vahid qiyməti hesablaması, vahidlər, manat formatı |
 | `infra` | Docker Compose (lokal və server), Caddy |
@@ -17,8 +17,8 @@ Kənd təsərrüfatı elanları platforması: veb, Android (Kotlin), iOS (Swift)
 npm install
 npm run infra:up                      # Postgres (55432), Redis, SeaweedFS
 cp apps/api/.env.example apps/api/.env
-npm run build -w @kendli/shared
-npm run db:migrate -w @kendli/api
+npm run build -w @sifte/shared
+npm run db:migrate -w @sifte/api
 npm run dev:api                       # http://localhost:3000/api/docs
 npm run dev:web -- -p 3001            # http://localhost:3001
 ```

@@ -28,7 +28,7 @@ describe('OTP_FIXED_CODE', () => {
   });
   it('is refused in production even with real providers', () => {
     expect(() =>
-      validateEnv({ ...base, APP_ENV: 'production', OTP_SMS_PROVIDER: 'http', OTP_WHATSAPP_PROVIDER: 'meta', PAYMENT_PROVIDER: 'bank', OTP_FIXED_CODE: '1234' }),
+      validateEnv({ ...base, APP_ENV: 'production', PHONE_LOGIN: 'on', OTP_SMS_PROVIDER: 'http', OTP_WHATSAPP_PROVIDER: 'meta', PAYMENT_PROVIDER: 'bank', OTP_FIXED_CODE: '1234' }),
     ).toThrow(/OTP_FIXED_CODE/);
   });
   it('defaults to 1234 outside production', () => {
@@ -39,10 +39,27 @@ describe('OTP_FIXED_CODE', () => {
     expect(validateEnv({ ...base, APP_ENV: 'staging', OTP_FIXED_CODE: 'off' }).OTP_FIXED_CODE).toBeUndefined();
   });
   it('has no default in production', () => {
-    const env = validateEnv({ ...base, APP_ENV: 'production', OTP_SMS_PROVIDER: 'http', OTP_WHATSAPP_PROVIDER: 'meta', PAYMENT_PROVIDER: 'bank' });
+    const env = validateEnv({ ...base, APP_ENV: 'production', PHONE_LOGIN: 'on', OTP_SMS_PROVIDER: 'http', OTP_WHATSAPP_PROVIDER: 'meta', PAYMENT_PROVIDER: 'bank' });
     expect(env.OTP_FIXED_CODE).toBeUndefined();
   });
   it('must be four digits', () => {
     expect(() => validateEnv({ ...base, OTP_FIXED_CODE: '12a4' })).toThrow();
+  });
+});
+
+describe('free first version', () => {
+  const google = { GOOGLE_WEB_CLIENT_ID: '1-a.apps.googleusercontent.com' };
+  it('starts in production with only Google login and no payments', () => {
+    const { PAYMENT_WEBHOOK_SECRET: _unused, ...withoutPayments } = base;
+    const env = validateEnv({ ...withoutPayments, ...google, APP_ENV: 'production' });
+    expect(env).toMatchObject({ PHONE_LOGIN: 'off', PAYMENT_PROVIDER: 'off' });
+    expect(env.OTP_FIXED_CODE).toBeUndefined();
+  });
+  it('refuses production without any way to sign in', () => {
+    expect(() => validateEnv({ ...base, APP_ENV: 'production' })).toThrow(/Nobody could sign in/);
+  });
+  it('still wants a webhook secret and real OTP providers once those features are on', () => {
+    expect(() => validateEnv({ ...base, ...google, APP_ENV: 'production', PAYMENT_PROVIDER: 'bank', PAYMENT_WEBHOOK_SECRET: 'short' })).toThrow(/PAYMENT_WEBHOOK_SECRET/);
+    expect(() => validateEnv({ ...base, ...google, APP_ENV: 'production', PHONE_LOGIN: 'on' })).toThrow(/Console OTP/);
   });
 });

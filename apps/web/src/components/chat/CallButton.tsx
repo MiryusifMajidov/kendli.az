@@ -5,10 +5,11 @@ import { inboxError, type InboxStrings } from "@/i18n/inbox";
 import { callSellerPhone } from "./actions";
 import type { Lang } from "./format";
 
-const TEXT: Record<Lang, Record<"calling" | "not_seller" | "unavailable" | "listing_not_found" | "contact_rate_limited" | "demo_listing" | "auth", string>> = {
+const TEXT: Record<Lang, Record<"calling" | "not_seller" | "no_phone" | "unavailable" | "listing_not_found" | "contact_rate_limited" | "demo_listing" | "auth", string>> = {
   az: {
     calling: "Nömrə alınır…",
     not_seller: "Alıcının nömrəsi göstərilmir. Ona mesajla yazın.",
+    no_phone: "Satıcı nömrəsini yazmayıb. Mesajla yazın.",
     unavailable: "Satıcının nömrəsi hələ göstərilmir. Mesajla yazın.",
     listing_not_found: "Elan artıq aktiv deyil, nömrə göstərilmir.",
     contact_rate_limited: "Çox nömrə açdınız. Bir saat sonra yenidən yoxlayın.",
@@ -18,6 +19,7 @@ const TEXT: Record<Lang, Record<"calling" | "not_seller" | "unavailable" | "list
   ru: {
     calling: "Получаем номер…",
     not_seller: "Номер покупателя не показывается. Напишите ему сообщение.",
+    no_phone: "Продавец не указал номер. Напишите сообщение.",
     unavailable: "Номер продавца пока не показывается. Напишите сообщение.",
     listing_not_found: "Объявление больше не активно, номер не показывается.",
     contact_rate_limited: "Вы открыли слишком много номеров. Попробуйте через час.",

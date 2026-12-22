@@ -15,7 +15,7 @@ async function bootstrap() {
 
   const doc = SwaggerModule.createDocument(
     app,
-    new DocumentBuilder().setTitle('kəndli.az API').setVersion('0.1.0').addBearerAuth().build(),
+    new DocumentBuilder().setTitle('siftə.az API').setVersion('0.1.0').addBearerAuth().build(),
   );
   SwaggerModule.setup('api/docs', app, doc, { jsonDocumentUrl: 'api/openapi.json' });
 

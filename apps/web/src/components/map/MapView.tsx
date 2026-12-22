@@ -42,7 +42,7 @@ export interface LatLng {
 }
 
 const AZ_CENTER = { lat: 40.4, lng: 47.8 };
-const FIELD = "#146b3a";
+const FIELD = "#0f4a35";
 
 const vertexIcon = L.divIcon({
   className: "",
@@ -54,8 +54,8 @@ function pinIcon(label?: string) {
   return L.divIcon({
     className: "",
     html: label
-      ? `<span style="display:inline-block;white-space:nowrap;padding:4px 10px;border-radius:999px;background:#fff;border:2px solid #146b3a;font:800 13px Onest,system-ui,sans-serif;color:#161a16;box-shadow:0 2px 8px rgba(0,0,0,.2);transform:translate(-50%,-100%)">${label.replace(/[<>&]/g, "")}</span>`
-      : `<span style="display:block;width:28px;height:28px;border-radius:50% 50% 50% 4px;background:#146b3a;transform:translate(-50%,-100%) rotate(-45deg);box-shadow:0 3px 8px rgba(0,0,0,.25)"></span>`,
+      ? `<span style="display:inline-block;white-space:nowrap;padding:4px 10px;border-radius:999px;background:#fff;border:2px solid #0f4a35;font:800 13px Onest,system-ui,sans-serif;color:#161a16;box-shadow:0 2px 8px rgba(0,0,0,.2);transform:translate(-50%,-100%)">${label.replace(/[<>&]/g, "")}</span>`
+      : `<span style="display:block;width:28px;height:28px;border-radius:50% 50% 50% 4px;background:#0f4a35;transform:translate(-50%,-100%) rotate(-45deg);box-shadow:0 3px 8px rgba(0,0,0,.25)"></span>`,
     iconSize: [0, 0],
   });
 }

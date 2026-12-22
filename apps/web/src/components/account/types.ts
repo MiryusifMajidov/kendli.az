@@ -2,7 +2,10 @@ import type { ListingStatus } from "./StatusBadge";
 
 export interface MeDto {
   id: string;
-  phoneDisplay: string;
+  /** Null for accounts that signed up with Google. */
+  phoneDisplay: string | null;
+  /** Google email, shown only to the account owner. */
+  email: string | null;
   name: string | null;
   avatarUrl: string | null;
   lang: "az" | "ru";
@@ -56,4 +59,5 @@ export interface ListingFullDto {
     isVip: boolean;
   };
   isOwner: boolean;
+  seller: { hasPhone: boolean };
 }

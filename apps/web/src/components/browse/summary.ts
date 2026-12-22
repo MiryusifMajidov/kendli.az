@@ -1,4 +1,4 @@
-import { formatAzn } from "@kendli/shared";
+import { formatAzn } from "@sifte/shared";
 import type { BrowseStrings } from "@/i18n/browse";
 import { unitFor, type Category, type FilterUnit, type Filters } from "./params";
 

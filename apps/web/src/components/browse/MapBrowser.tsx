@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { formatAzn } from "@kendli/shared";
+import { formatAzn } from "@sifte/shared";
 import { Map, type MapMarker } from "@/components/map";
 import { unitPriceLabel } from "@/components/ListingCard";
 import { buttonClass } from "@/components/ui/Button";

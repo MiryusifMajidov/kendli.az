@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { getLang } from "@/i18n";
 import { marketing } from "@/i18n/marketing";
+import { searchDicts } from "@/i18n/search";
+import { SearchCombobox } from "@/components/search/SearchCombobox";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -19,13 +21,24 @@ export default function LandingPage() {
   );
 }
 
-/** Hero photo with an empty text block while the language cookie is read. */
+/**
+ * The photo's top-left corner repeats the curve of the leaf in the logo. It sits flush with the right and bottom
+ * edges, so the yellow reads as the sky above the field.
+ */
+function HeroPhoto() {
+  return (
+    <div className="relative min-h-[300px] overflow-hidden rounded-tl-[55%] sm:min-h-[380px] lg:min-h-[620px]">
+      <Image src={HERO_IMAGE} alt="" fill preload sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+    </div>
+  );
+}
+
+/** Same hero with an empty text block while the language cookie is read. */
 function LandingFallback() {
   return (
-    <section className="relative isolate overflow-hidden" aria-hidden="true">
-      <Image src={HERO_IMAGE} alt="" fill preload sizes="100vw" className="-z-10 object-cover" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/45 to-black/10" />
-      <div className="mx-auto min-h-[78vh] max-w-[1200px] px-5 py-20" />
+    <section className="grid bg-wheat lg:grid-cols-2" aria-hidden="true">
+      <div className="min-h-[420px]" />
+      <HeroPhoto />
     </section>
   );
 }
@@ -53,83 +66,91 @@ async function Landing() {
 
   return (
     <div lang={lang}>
-      <section className="relative isolate overflow-hidden">
-        <Image src={HERO_IMAGE} alt="" fill preload sizes="100vw" className="-z-10 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/45 to-black/10" />
-        <div className="mx-auto flex min-h-[78vh] max-w-[1200px] flex-col justify-center gap-6 px-5 py-20 text-white">
-          <h1 className="max-w-[16ch] text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl">{s.heroTitle}</h1>
-          <p className="max-w-[46ch] text-lg leading-relaxed text-white/90 sm:text-xl">{s.heroText}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/elanlar" className="inline-flex h-14 items-center rounded-2xl bg-white px-7 text-lg font-bold text-ink hover:bg-field-soft">
+      <section className="grid grid-cols-1 bg-wheat lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col justify-center gap-6 px-5 py-12 sm:py-16 lg:py-20 lg:pl-[max(1.25rem,calc(100%-600px+1.25rem))] lg:pr-12">
+          <h1 className="text-balance text-[clamp(2.4rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-field-dark">{s.heroTitle}</h1>
+          <p className="max-w-[44ch] text-lg leading-relaxed text-ink sm:text-xl">{s.heroText}</p>
+          <div className="max-w-[560px]">
+            <SearchCombobox
+              s={searchDicts[lang]}
+              lang={lang}
+              variant="page"
+              categoryLabels={{ land: s.catLandTitle, machinery: s.catMachineryTitle, market: s.catMarketTitle, service: s.catServiceTitle }}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/elanlar" className="inline-flex h-14 items-center rounded-2xl bg-field px-7 text-lg font-bold text-white hover:bg-field-dark">
               {s.browse}
             </Link>
-            <span className="inline-flex min-h-14 items-center rounded-2xl border border-white/50 px-6 py-2 text-base font-semibold text-white/90">
-              {s.appSoon}
-            </span>
+            <span className="text-base font-semibold text-ink">{s.appSoon}</span>
           </div>
         </div>
+        <HeroPhoto />
       </section>
 
-      <section id="kateqoriyalar" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{s.catTitle}</h2>
+      <section id="kateqoriyalar" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-16 sm:py-24">
+        <h2 className="text-3xl font-extrabold tracking-tight sm:text-[44px] sm:leading-tight">{s.catTitle}</h2>
         <p className="mt-3 max-w-[60ch] text-lg text-muted">{s.catText}</p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((c) => (
-            <Link key={c.href} href={c.href} className="group overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-lg">
-              <Image src={c.img} alt="" width={800} height={600} sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
-              <div className="p-5">
-                <h3 className="text-xl font-bold">{c.title}</h3>
-                <p className="mt-2 text-base leading-relaxed text-muted">{c.text}</p>
-              </div>
+        <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-6">
+          {categories.map((c, i) => (
+            <Link key={c.href} href={c.href} className={`group block ${i < 2 ? "lg:col-span-3" : i === 2 ? "lg:col-span-2" : "lg:col-span-4"}`}>
+              <Image
+                src={c.img}
+                alt=""
+                width={1200}
+                height={800}
+                sizes="(min-width: 1024px) 600px, (min-width: 640px) 50vw, 100vw"
+                className="h-60 w-full rounded-[var(--radius-card)] object-cover lg:h-[300px]"
+              />
+              <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-field underline-offset-4 group-hover:underline">{c.title}</h3>
+              <p className="mt-1.5 max-w-[48ch] text-base leading-relaxed text-ink-2">{c.text}</p>
             </Link>
           ))}
         </div>
       </section>
 
-      <section id="nece" className="scroll-mt-24 bg-white py-20">
+      <section id="nece" className="scroll-mt-24 bg-field py-16 text-white sm:py-24">
         <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 lg:grid-cols-2">
           <div>
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{s.stepsTitle}</h2>
-            <ol className="mt-8 flex flex-col gap-6">
+            <ol className="mt-10 flex flex-col gap-9">
               {steps.map((step) => (
-                <li key={step.n} className="flex gap-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-field text-lg font-extrabold text-white" aria-hidden="true">{step.n}</span>
+                <li key={step.n} className="grid grid-cols-[52px_1fr] gap-4">
+                  <span className="text-[56px] font-extrabold leading-[0.8] tracking-tighter text-wheat" aria-hidden="true">{step.n}</span>
                   <span>
-                    <span className="block text-lg font-bold">{step.title}</span>
-                    <span className="mt-1 block text-base leading-relaxed text-muted">{step.text}</span>
+                    <span className="block text-xl font-bold">{step.title}</span>
+                    <span className="mt-1 block text-base leading-relaxed text-white/85">{step.text}</span>
                   </span>
                 </li>
               ))}
             </ol>
           </div>
-          <Image src="/images/combine.webp" alt={s.combineAlt} width={800} height={1000} sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[4/5] w-full rounded-3xl object-cover lg:max-h-[560px]" />
+          <Image src="/images/combine.webp" alt={s.combineAlt} width={800} height={1000} sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[4/5] w-full rounded-[var(--radius-card)] object-cover lg:max-h-[600px]" />
         </div>
       </section>
 
       <section id="etibar" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20">
         <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{s.trustTitle}</h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-3">
           {trust.map((item) => (
-            <div key={item.title} className="rounded-[var(--radius-card)] border border-line bg-white p-6">
-              <h3 className="text-lg font-bold">{item.title}</h3>
+            <div key={item.title} className="border-t-[3px] border-field pt-5">
+              <h3 className="text-xl font-bold">{item.title}</h3>
               <p className="mt-2 text-base leading-relaxed text-muted">{item.text}</p>
             </div>
           ))}
         </div>
         <p className="mt-6 text-base">
           <Link href="/qaydalar" className="inline-flex min-h-11 items-center font-semibold text-field underline-offset-4 hover:underline">
-            {s.footerRules} →
+            {s.footerRules}
           </Link>
         </p>
       </section>
 
-      <section className="relative isolate overflow-hidden">
-        <Image src="/images/sheep.webp" alt="" fill sizes="100vw" className="-z-10 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-field/85" />
-        <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-5 px-5 py-20 text-white">
-          <h2 className="max-w-[20ch] text-3xl font-extrabold tracking-tight sm:text-4xl">{s.ctaTitle}</h2>
-          <p className="max-w-[50ch] text-lg text-white/90">{s.ctaText}</p>
-          <Link href="/elanlar" className="inline-flex h-14 items-center rounded-2xl bg-white px-7 text-lg font-bold text-field-dark hover:bg-field-soft">{s.browse}</Link>
+      <section className="bg-wheat">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-5 py-16 sm:py-24">
+          <h2 className="text-balance text-[clamp(2.25rem,6vw,5rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-field-dark">{s.ctaTitle}</h2>
+          <p className="max-w-[54ch] text-lg leading-relaxed text-ink">{s.ctaText}</p>
+          <Link href="/elan-yerlesdir" className="inline-flex h-14 items-center rounded-2xl bg-field px-7 text-lg font-bold text-white hover:bg-field-dark">{s.post}</Link>
         </div>
       </section>
     </div>

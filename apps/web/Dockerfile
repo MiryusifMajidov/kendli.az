@@ -5,11 +5,12 @@ COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
-RUN npm ci --workspace @kendli/web --workspace @kendli/shared --include-workspace-root
+RUN npm ci --workspace @sifte/web --workspace @sifte/shared --include-workspace-root
 COPY packages/shared packages/shared
 COPY apps/web apps/web
-ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build -w @kendli/shared && npm run build -w @kendli/web
+ARG PUBLIC_WEB_URL=http://localhost:3001
+ENV NEXT_TELEMETRY_DISABLED=1 PUBLIC_WEB_URL=$PUBLIC_WEB_URL
+RUN npm run build -w @sifte/shared && npm run build -w @sifte/web
 
 FROM node:22-alpine
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0

@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { getLang } from "@/i18n";
 import { post, type PostStrings } from "@/i18n/post";
 import { serverApi } from "@/lib/server/api";
+import { getClientConfig } from "@/lib/server/config";
 import { requireSession } from "@/lib/server/session";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -23,7 +24,10 @@ async function Done({ searchParams }: { searchParams: SearchParams }) {
   await requireSession(id ? `/elan-yerlesdir/hazir?id=${id}` : "/elan-yerlesdir");
   const s: PostStrings = post[await getLang()];
 
-  const full = id ? await serverApi<FullListing>(`/listings/${id}/full`).catch(() => null) : null;
+  const [full, { promotions }] = await Promise.all([
+    id ? serverApi<FullListing>(`/listings/${id}/full`).catch(() => null) : null,
+    getClientConfig(),
+  ]);
 
   if (!id || !full) {
     return (
@@ -69,17 +73,19 @@ async function Done({ searchParams }: { searchParams: SearchParams }) {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-3 sm:flex-row">
               <ButtonLink href={`/elan/${l.id}`} size="lg">{s.viewListing}</ButtonLink>
-              <ButtonLink href={`/kabinet/elan/${l.id}/one-cixar`} variant="wheat" size="lg">{s.promote}</ButtonLink>
+              {promotions && <ButtonLink href={`/kabinet/elan/${l.id}/one-cixar`} variant="wheat" size="lg">{s.promote}</ButtonLink>}
             </div>
-            <p className="text-base text-ink-2">{s.promoteText}</p>
+            {promotions && <p className="text-base text-ink-2">{s.promoteText}</p>}
           </div>
         ) : (
           <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-white p-5">
             <ButtonLink href="/kabinet" size="lg" className="self-start">{s.myListings}</ButtonLink>
-            <p role="note" className="flex items-start gap-2 rounded-2xl bg-field-soft p-4 text-base text-ink-2">
-              <svg className="mt-0.5 shrink-0 text-field" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
-              <span>{s.promoteLater}</span>
-            </p>
+            {promotions && (
+              <p role="note" className="flex items-start gap-2 rounded-2xl bg-field-soft p-4 text-base text-ink-2">
+                <svg className="mt-0.5 shrink-0 text-field" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
+                <span>{s.promoteLater}</span>
+              </p>
+            )}
           </div>
         )}
         <div className="flex flex-wrap gap-3">

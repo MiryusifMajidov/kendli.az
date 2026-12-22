@@ -21,6 +21,8 @@
     <string name="feed_share">Поделиться</string>
     <string name="feed_share_chooser">Поделиться объявлением</string>
     <string name="feed_call">Позвонить</string>
+    <string name="feed_write">Написать</string>
+    <string name="feed_write_seller">Написать продавцу</string>
     <string name="feed_photo_n">Фото %1$d из %2$d</string>
 
     <string name="feed_empty_title">Пока нет объявлений</string>
@@ -51,6 +53,7 @@
     <string name="feed_err_not_found">Этого объявления больше нет.</string>
     <string name="feed_err_rate_limited">Слишком часто. Попробуйте чуть позже.</string>
     <string name="feed_err_contact_limit">Вы открыли слишком много номеров. Попробуйте через час.</string>
+    <string name="feed_err_no_phone">У этого продавца нет номера. Напишите ему сообщение.</string>
     <string name="feed_err_demo_listing">Это пример объявления, у продавца нет номера.</string>
     <string name="feed_err_translation_unavailable">Перевод пока не работает</string>
     <string name="feed_err_same_language">Объявление уже на вашем языке.</string>

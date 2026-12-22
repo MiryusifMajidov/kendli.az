@@ -4,7 +4,7 @@ import { InfoPageSkeleton, InfoPageView } from "@/components/marketing/InfoPageV
 
 export const metadata: Metadata = {
   title: "Məxfilik",
-  description: "kəndli.az hansı məlumatları toplayır, nə üçün istifadə edir və necə saxlayır.",
+  description: "siftə.az hansı məlumatları toplayır, nə üçün istifadə edir və necə saxlayır.",
   alternates: { canonical: "/mexfilik" },
 };
 

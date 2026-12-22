@@ -1,5 +1,5 @@
 {
-  "name": "@kendli/web",
+  "name": "@sifte/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@kendli/shared": "^0.1.0",
+    "@sifte/shared": "^0.1.0",
     "leaflet": "^1.9.4",
     "next": "16.5.1",
     "react": "19.3.1",

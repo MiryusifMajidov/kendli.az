@@ -2,6 +2,13 @@
 <resources>
     <string name="auth_title">Вход</string>
 
+    <!-- Step 1: Google, phone or both -->
+    <string name="auth_start_title">Войдите в аккаунт</string>
+    <string name="auth_google_subtitle">Войдите через аккаунт Google. Придумывать пароль не нужно.</string>
+    <string name="auth_google_button">Продолжить с Google</string>
+    <string name="auth_or">или</string>
+    <string name="auth_retry">Попробовать снова</string>
+
     <!-- Step 1: phone -->
     <string name="auth_phone_title">Введите ваш номер</string>
     <string name="auth_phone_subtitle">Мы отправим на этот номер код из 4 цифр.</string>
@@ -13,8 +20,9 @@
     <string name="auth_channel_whatsapp">В WhatsApp</string>
     <string name="auth_send_sms">Отправить код по SMS</string>
     <string name="auth_send_whatsapp">Отправить код в WhatsApp</string>
-    <string name="auth_terms">Продолжая, вы соглашаетесь с %1$s.</string>
+    <string name="auth_terms">Продолжая, вы соглашаетесь с %1$s и %2$s.</string>
     <string name="auth_terms_link">правилами сайта</string>
+    <string name="auth_privacy_link">политикой конфиденциальности</string>
 
     <!-- Step 2: code -->
     <string name="auth_code_title">Введите код</string>
@@ -29,7 +37,7 @@
     <string name="auth_resend">Отправить код ещё раз</string>
     <string name="auth_resend_whatsapp">Отправить код в WhatsApp</string>
     <string name="auth_resend_sms">Отправить код по SMS</string>
-    <string name="auth_code_secret">Никому не сообщайте этот код. Сотрудники kəndli.az никогда его не спрашивают.</string>
+    <string name="auth_code_secret">Никому не сообщайте этот код. Сотрудники siftə.az никогда его не спрашивают.</string>
 
     <!-- Step 3: name -->
     <string name="auth_name_title">Ваше имя</string>
@@ -50,6 +58,12 @@
     <string name="auth_error_too_many_attempts">Слишком много неверных попыток. Запросите новый код.</string>
     <string name="auth_error_blocked">Ваш аккаунт заблокирован. Напишите нам, и мы поможем.</string>
     <string name="auth_error_name_invalid">Введите имя (не больше 80 букв).</string>
+    <string name="auth_error_options">Не удалось открыть вход. Проверьте интернет и попробуйте снова.</string>
+    <string name="auth_error_login_disabled">Вход пока не работает. Попробуйте чуть позже.</string>
+    <string name="auth_error_google_no_account">На телефоне нет аккаунта Google. Добавьте его в настройках телефона и попробуйте снова.</string>
+    <string name="auth_error_google_unavailable">На этом телефоне нет сервисов Google или они устарели. Обновите сервисы Google Play и попробуйте снова.</string>
+    <string name="auth_error_google_failed">Не удалось войти через Google. Проверьте интернет и попробуйте снова.</string>
+    <string name="auth_error_google_rate_limited">Слишком много попыток. Попробуйте чуть позже.</string>
     <string name="auth_error_network">Нет интернета. Проверьте подключение и попробуйте снова.</string>
     <string name="auth_error_unknown">Что-то пошло не так. Попробуйте чуть позже.</string>
 </resources>

@@ -258,7 +258,7 @@ export function PostWizard({ s, lang, types, districts }: Props) {
         </div>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <form
           noValidate
           onSubmit={(e) => {

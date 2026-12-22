@@ -16,9 +16,9 @@ function InfoFrame({ lang, current, title, lead, children, navTitles, navLabel, 
   footer: ReactNode;
 }) {
   return (
-    <div lang={lang} className="mx-auto grid max-w-[1200px] gap-10 px-5 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_260px]">
+    <div lang={lang} className="mx-auto grid grid-cols-1 max-w-[1200px] gap-10 px-5 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_260px]">
       <article className="min-w-0 max-w-[760px]">
-        <h1 className="text-[32px] font-extrabold leading-tight tracking-tight sm:text-4xl">{title}</h1>
+        <h1 className="hyphens-auto break-words text-[32px] font-extrabold leading-tight tracking-tight sm:text-4xl">{title}</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-2 sm:text-xl">{lead}</p>
         <div className="mt-10 flex flex-col gap-10">{children}</div>
         {footer}

@@ -21,6 +21,8 @@
     <string name="feed_share">Paylaş</string>
     <string name="feed_share_chooser">Elanı paylaş</string>
     <string name="feed_call">Zəng et</string>
+    <string name="feed_write">Yaz</string>
+    <string name="feed_write_seller">Satıcıya yaz</string>
     <string name="feed_photo_n">Şəkil %1$d / %2$d</string>
 
     <string name="feed_empty_title">Hələ elan yoxdur</string>
@@ -51,6 +53,7 @@
     <string name="feed_err_not_found">Bu elan artıq yoxdur.</string>
     <string name="feed_err_rate_limited">Çox tez-tez cəhd etdiniz. Bir azdan yenidən yoxlayın.</string>
     <string name="feed_err_contact_limit">Çox nömrə açdınız. Bir saat sonra yenidən yoxlayın.</string>
+    <string name="feed_err_no_phone">Bu satıcının nömrəsi yoxdur. Ona mesaj yazın.</string>
     <string name="feed_err_demo_listing">Bu nümunə elandır, satıcının nömrəsi yoxdur.</string>
     <string name="feed_err_translation_unavailable">Tərcümə hələ işləmir</string>
     <string name="feed_err_same_language">Bu elan onsuz da sizin dilinizdədir.</string>

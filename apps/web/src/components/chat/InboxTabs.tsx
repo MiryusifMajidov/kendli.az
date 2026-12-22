@@ -12,7 +12,7 @@ export function InboxTabs({ counts, labels }: { counts: InboxCounts; labels: { m
     { href: "/gelenler/bildirisler", label: labels.notifications, count: counts.notifications, active: onNotifications },
   ];
   return (
-    <nav aria-label={labels.nav} className="grid grid-cols-2 gap-1 rounded-2xl bg-[#e9e5dc] p-1 sm:inline-grid sm:min-w-[400px]">
+    <nav aria-label={labels.nav} className="grid grid-cols-2 gap-1 rounded-2xl bg-[#e3e9df] p-1 sm:inline-grid sm:min-w-[400px]">
       {tabs.map((t) => (
         <Link
           key={t.href}

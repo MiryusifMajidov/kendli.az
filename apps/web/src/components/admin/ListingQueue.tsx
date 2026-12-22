@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- listing photos are already resized WebP renditions served by Caddy. */
-import { formatAzn, UNIT_LABEL_AZ, type Unit } from "@kendli/shared";
+import { formatAzn, UNIT_LABEL_AZ, type Unit } from "@sifte/shared";
 import { serverApi } from "@/lib/server/api";
 import { getLang, t } from "@/i18n";
 import { admin, type AdminStrings } from "@/i18n/admin";
@@ -24,7 +24,7 @@ interface QueueListing {
   districtId: number | null;
   village: string | null;
   createdAt: string;
-  seller: { id: string; name: string | null; phone: string; verifiedLevel: number; blockedAt: string | null; createdAt: string };
+  seller: { id: string; name: string | null; phone: string | null; verifiedLevel: number; blockedAt: string | null; createdAt: string };
   flags: { code: string; detail: string | null }[];
 }
 
@@ -150,7 +150,7 @@ export async function ListingQueue({ searchParams, source, basePath }: {
                     <p className="rounded-xl bg-ground p-4 text-base text-muted">{s.noPhotos}</p>
                   )}
 
-                  <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
                     <div className="flex flex-col gap-4">
                       <dl className="grid gap-4 sm:grid-cols-2">
                         {l.quantity && <Row label={s.quantity}>{l.quantity} {unit ?? ""}</Row>}
@@ -173,7 +173,7 @@ export async function ListingQueue({ searchParams, source, basePath }: {
                       </p>
                       <dl className="mt-3 flex flex-col gap-3">
                         <Row label={s.phone}>
-                          <a href={`tel:${l.seller.phone}`} className="font-semibold text-field underline-offset-2 hover:underline">{l.seller.phone}</a>
+                          {l.seller.phone ? <a href={`tel:${l.seller.phone}`} className="font-semibold text-field underline-offset-2 hover:underline">{l.seller.phone}</a> : s.noPhone}
                         </Row>
                         <Row label={s.memberSince}>{formatDate(l.seller.createdAt, lang)}</Row>
                         <Row label={s.verified}>{l.seller.verifiedLevel >= 2 ? s.verified : s.notVerified}</Row>

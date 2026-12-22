@@ -17,7 +17,7 @@
 
     <application>
         <provider
-            android:name="az.kendli.feature.post.PostFileProvider"
+            android:name="az.sifte.feature.post.PostFileProvider"
             android:authorities="${applicationId}.post.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">

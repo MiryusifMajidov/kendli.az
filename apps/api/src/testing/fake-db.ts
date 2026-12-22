@@ -62,5 +62,5 @@ export function fakeDb(results: unknown[]) {
   return { db: db as never, calls, callsOf, arg, executed };
 }
 
-export const PUBLIC_BASE = 'https://media.kendli.test';
+export const PUBLIC_BASE = 'https://media.sifte.test';
 export const fakeConfig = { get: () => PUBLIC_BASE } as never;

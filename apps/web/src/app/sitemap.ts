@@ -28,7 +28,7 @@ interface SitemapListing {
 type SearchPage = { items: SitemapListing[]; total: number };
 
 function searchPage(page: number): Promise<SearchPage> {
-  return serverApi<SearchPage>(`/search/listings?sort=newest&limit=${PAGE_SIZE}&page=${page}`, { auth: false });
+  return serverApi<SearchPage>(`/search/listings?sort=newest&limit=${PAGE_SIZE}&page=${page}`, { auth: false, visitor: false });
 }
 
 async function newestListings(): Promise<SitemapListing[]> {

@@ -96,7 +96,7 @@ export function NotificationList({ initial, s, lang }: { initial: NotificationsP
                 onClick={() => open(n)}
                 className={`flex min-h-[76px] gap-3 px-4 py-3.5 outline-none transition focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-field/30 ${isUnread ? "bg-field-soft/50 hover:bg-field-soft" : "hover:bg-ground"}`}
               >
-                <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full ${isUnread ? "bg-field text-white" : "bg-[#ece9e1] text-ink-2"}`}>
+                <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full ${isUnread ? "bg-field text-white" : "bg-[#e8ede5] text-ink-2"}`}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[n.type] ?? DEFAULT_ICON} /></svg>
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">

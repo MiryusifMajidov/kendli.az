@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { formatAzn } from "@kendli/shared";
+import { formatAzn } from "@sifte/shared";
+import { getClientConfig } from "@/lib/server/config";
 import { requireSession } from "@/lib/server/session";
 import { serverApi, ServerApiError } from "@/lib/server/api";
 import { t } from "@/i18n";
@@ -50,7 +51,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
     serverApi<Page<MyListingDto>>(`/me/listings?status=${st}&limit=50`)
       .then((p): number | string => (p.nextCursor ? "50+" : p.items.length))
       .catch(() => "–");
-  const [{ s, errors, lang, me, verification }, c, page, pendingCount, soldCount] = await Promise.all([
+  const [{ s, errors, lang, me, verification }, c, page, pendingCount, soldCount, { promotions }] = await Promise.all([
     loadAccount(),
     t(common),
     serverApi<Page<MyListingDto>>(`/me/listings?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`).catch((e: unknown) => {
@@ -60,6 +61,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
     }),
     countStatus("pending"),
     countStatus("sold"),
+    getClientConfig(),
   ]);
   const items = page.items;
   const labels = {
@@ -69,7 +71,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
       <AccountSidebar me={me} verification={verification} active="listings" s={s} errors={errors} lang={lang} />
 
       <div className="flex min-w-0 flex-col gap-6">
@@ -133,7 +135,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
                           {vip && <Badge tone="vip">VIP</Badge>}
                         </span>
                       </div>
-                      <ListingRowActions id={l.id} title={l.title} status={l.status} labels={labels} errors={errors} />
+                      <ListingRowActions id={l.id} title={l.title} status={l.status} canPromote={promotions} labels={labels} errors={errors} />
                     </li>
                   );
                 })}

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "az.kendli.feature.inbox"
+    namespace = "az.sifte.feature.inbox"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

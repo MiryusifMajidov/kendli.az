@@ -196,7 +196,7 @@ describe('logRejection', () => {
     ['traktor 0505551234', 'phone_like'],
     ['https://example.com/x', 'url'],
     ['www.traktor', 'url'],
-    ['kendli.az', 'url'],
+    ['sifte.az', 'url'],
     ['me@mail', 'url'],
     ['karta köçürün', 'banned'],
     ['предоплата', 'banned'],

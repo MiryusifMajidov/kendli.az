@@ -1,12 +1,14 @@
 # Production on the VPS. Only Caddy publishes ports (80/443); everything else
 # stays on the internal network, because Docker-published ports bypass ufw.
 # Images are built on the server from the checked-out source (../).
-name: kendli
+name: sifte
 services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -14,7 +16,7 @@ services:
     depends_on: [api, web]
 
   migrate:
-    image: kendli/api:${TAG:-local}
+    image: sifte/api:${TAG:-local}
     build: { context: .., dockerfile: apps/api/Dockerfile }
     command: ["node", "dist/migrate.js"]
     env_file: .env
@@ -23,7 +25,7 @@ services:
       postgres: { condition: service_healthy }
 
   api:
-    image: kendli/api:${TAG:-local}
+    image: sifte/api:${TAG:-local}
     restart: unless-stopped
     env_file: .env
     depends_on:
@@ -31,8 +33,12 @@ services:
       redis: { condition: service_started }
 
   web:
-    image: kendli/web:${TAG:-local}
-    build: { context: .., dockerfile: apps/web/Dockerfile }
+    image: sifte/web:${TAG:-local}
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      # Prerendered pages, robots.txt and share images contain absolute links.
+      args: { PUBLIC_WEB_URL: "${PUBLIC_WEB_URL}" }
     restart: unless-stopped
     env_file: .env
     depends_on: [api]

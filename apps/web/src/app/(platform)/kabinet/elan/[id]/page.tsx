@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getClientConfig } from "@/lib/server/config";
 import { requireSession } from "@/lib/server/session";
 import { serverApi } from "@/lib/server/api";
 import { getLang, t } from "@/i18n";
@@ -28,7 +29,7 @@ function Tile({ label, value, today, scope, isPublic }: { label: string; value: 
       <p className="text-base font-semibold text-muted">{label}</p>
       <p className="text-[30px] font-extrabold tabular-nums leading-tight tracking-tight">{value.toLocaleString("az-AZ")}</p>
       <p className="text-sm font-semibold text-field">{today}</p>
-      <p className={`mt-1 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-sm font-bold ${isPublic ? "bg-field-soft text-field-dark" : "bg-[#ece9e1] text-ink-2"}`}>
+      <p className={`mt-1 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-sm font-bold ${isPublic ? "bg-field-soft text-field-dark" : "bg-[#e8ede5] text-ink-2"}`}>
         {scope}
       </p>
     </div>
@@ -38,11 +39,12 @@ function Tile({ label, value, today, scope, isPublic }: { label: string; value: 
 async function Stats({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await requireSession(`/kabinet/elan/${id}`);
-  const [s, lang, stats, full] = await Promise.all([
+  const [s, lang, stats, full, { promotions }] = await Promise.all([
     t(account),
     getLang(),
     serverApi<StatsDto>(`/listings/${encodeURIComponent(id)}/stats`).catch(notFoundOn),
     serverApi<ListingFullDto>(`/listings/${encodeURIComponent(id)}/full`).catch(notFoundOn),
+    getClientConfig(),
   ]);
   const l = full.listing;
   const locale = lang === "ru" ? "ru-RU" : "az-AZ";
@@ -54,8 +56,13 @@ async function Stats({ params }: { params: Promise<{ id: string }> }) {
   const max = Math.max(0, ...series.map((d) => d.value));
   const tiles: { key: keyof Counts; label: string; isPublic: boolean }[] = [
     { key: "views", label: s.statsViews, isPublic: true },
-    { key: "phoneClicks", label: s.statsPhone, isPublic: false },
-    { key: "whatsappClicks", label: s.statsWhatsapp, isPublic: false },
+    // Without a number nobody can call, so these would always stay at zero.
+    ...(full.seller.hasPhone
+      ? [
+          { key: "phoneClicks" as const, label: s.statsPhone, isPublic: false },
+          { key: "whatsappClicks" as const, label: s.statsWhatsapp, isPublic: false },
+        ]
+      : []),
     { key: "messages", label: s.statsMessages, isPublic: false },
     { key: "saves", label: s.statsSaves, isPublic: false },
   ];
@@ -98,13 +105,13 @@ async function Stats({ params }: { params: Promise<{ id: string }> }) {
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-0.5 shrink-0">
           <circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" />
         </svg>
-        {s.statsNote}
+        {full.seller.hasPhone ? s.statsNote : s.statsNoteNoPhone}
       </p>
 
       <div className="flex flex-wrap gap-3">
         <ButtonLink href={`/elan/${l.id}`} variant="secondary">{s.openListing}</ButtonLink>
         {l.status !== "archived" && <ButtonLink href={`/kabinet/elan/${l.id}/redakte`} variant="secondary">{s.actEdit}</ButtonLink>}
-        {l.status === "active" && <ButtonLink href={`/kabinet/elan/${l.id}/one-cixar`} variant="wheat">{s.actPromote}</ButtonLink>}
+        {promotions && l.status === "active" && <ButtonLink href={`/kabinet/elan/${l.id}/one-cixar`} variant="wheat">{s.actPromote}</ButtonLink>}
       </div>
     </div>
   );

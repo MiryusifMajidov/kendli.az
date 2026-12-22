@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 
 export const ACCESS_COOKIE = "kd_at";
 export const REFRESH_COOKIE = "kd_rt";
+/** Google name of a brand-new user, kept only until the name step (/giris/ad) is done. */
+export const SUGGESTED_NAME_COOKIE = "kd_sn";
 
 export interface Session {
   accessToken: string;

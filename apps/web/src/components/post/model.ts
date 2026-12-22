@@ -1,4 +1,4 @@
-import { derivePrice, UNITS } from "@kendli/shared";
+import { derivePrice, UNITS } from "@sifte/shared";
 import type { PostStrings } from "@/i18n/post";
 import { approxAreaSqM, checkOutline, cleanOutline, sotFromSqM, type BoundaryReason } from "@/components/map/geometry";
 

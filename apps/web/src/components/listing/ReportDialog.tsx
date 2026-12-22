@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useId, useRef, useState, useTransition } from "react";
 import { errorText, type ListingStrings } from "@/i18n/listing";
-import { reportListing } from "./actions";
+import { reportTarget } from "./actions";
 import { FlagIcon } from "./Icons";
 import { REPORT_REASONS, type ReportReason } from "./types";
 
-/** "Elandan şikayət et" link that opens a native modal dialog with the moderation reasons. */
-export function ReportDialog({ listingId, signedIn, s }: { listingId: string; signedIn: boolean; s: ListingStrings }) {
+const COMMENT_REASONS = ["fraud", "offensive", "other"] as const satisfies readonly ReportReason[];
+
+/** "Şikayət et" button for a listing, or for one of its comments, that opens a native modal with the reasons. */
+export function ReportDialog({ listingId, commentId, signedIn, s }: { listingId: string; commentId?: string; signedIn: boolean; s: ListingStrings }) {
+  const reasons = commentId ? COMMENT_REASONS : REPORT_REASONS;
   const ref = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [note, setNote] = useState("");
@@ -27,28 +30,41 @@ export function ReportDialog({ listingId, signedIn, s }: { listingId: string; si
     ref.current?.close();
   }
 
+  /** The shared texts for these two codes speak of a listing. */
+  function message(code: string) {
+    if (commentId && code === "already_reported") return s.reportCommentAlready;
+    if (commentId && code === "cannot_report_self") return s.reportCommentSelf;
+    return errorText(s, code);
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!reason) return setError(errorText(s, "reason_required"));
     setError(null);
     startTransition(async () => {
-      const r = await reportListing(listingId, reason, note);
+      const r = await reportTarget(commentId ? "comment" : "listing", commentId ?? listingId, reason, note);
       if (r.ok || r.code === "already_reported") {
         setDone(true);
-        if (!r.ok) setError(errorText(s, r.code));
-      } else setError(errorText(s, r.code));
+        if (!r.ok) setError(message(r.code));
+      } else setError(message(r.code));
     });
   }
 
   return (
     <>
-      <button type="button" onClick={open} className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-muted underline-offset-4 hover:text-danger hover:underline">
-        <FlagIcon size={18} />
-        {s.report}
-      </button>
+      {commentId ? (
+        <button type="button" onClick={open} aria-label={s.reportComment} className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-ground hover:text-danger">
+          <FlagIcon size={18} />
+        </button>
+      ) : (
+        <button type="button" onClick={open} className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-muted underline-offset-4 hover:text-danger hover:underline">
+          <FlagIcon size={18} />
+          {s.report}
+        </button>
+      )}
       <dialog ref={ref} aria-labelledby={titleId} className="m-auto w-[min(92vw,480px)] rounded-3xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50">
         <div className="flex flex-col gap-4 p-5 sm:p-6">
-          <h2 id={titleId} className="text-2xl font-extrabold tracking-tight">{s.reportTitle}</h2>
+          <h2 id={titleId} className="text-2xl font-extrabold tracking-tight">{commentId ? s.reportComment : s.reportTitle}</h2>
           {!signedIn ? (
             <>
               <p className="text-ink-2">{s.reportSignIn}</p>
@@ -66,9 +82,9 @@ export function ReportDialog({ listingId, signedIn, s }: { listingId: string; si
             <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
               <fieldset className="flex flex-col gap-2" aria-describedby={error ? errId : undefined}>
                 <legend className="mb-2 text-ink-2">{s.reportIntro}</legend>
-                {REPORT_REASONS.map((r) => (
+                {reasons.map((r) => (
                   <label key={r} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-line-strong px-4 text-base font-semibold has-[:checked]:border-field has-[:checked]:bg-field-soft">
-                    <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="size-5 accent-[#146b3a]" />
+                    <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="size-5 accent-[#0f4a35]" />
                     {s[`reason_${r}`]}
                   </label>
                 ))}

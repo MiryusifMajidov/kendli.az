@@ -32,7 +32,7 @@ export async function ReactionsPage({ kind, cursor, basePath }: { kind: "saves" 
   ]);
   const title = kind === "saves" ? s.savedTitle : s.likedTitle;
   return (
-    <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
       <div className="max-lg:order-2">
         <AccountSidebar me={me} verification={verification} active={kind === "saves" ? "saved" : "liked"} s={s} errors={errors} lang={lang} />
       </div>

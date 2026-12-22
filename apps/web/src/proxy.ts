@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { visitorIp } from "@/lib/visitor-ip";
 
 const INTERNAL = process.env.INTERNAL_API_URL ?? "http://localhost:3000/api";
 const ACCESS = "kd_at";
@@ -20,9 +21,10 @@ export async function proxy(request: NextRequest) {
   const refresh = request.cookies.get(REFRESH)?.value;
   if (!refresh || !expiresSoon(access)) return NextResponse.next();
 
+  const ip = visitorIp(request.headers);
   const res = await fetch(`${INTERNAL}/auth/refresh`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...(ip ? { "x-forwarded-for": ip } : {}) },
     body: JSON.stringify({ refreshToken: refresh }),
   }).catch(() => null);
 
@@ -43,5 +45,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|images/|media/|api/|socket.io/|favicon.ico|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!_next/|images/|icons/|media/|api/|socket.io/|favicon.ico|icon.svg|apple-icon.png|manifest.webmanifest|robots.txt|sitemap.xml).*)"],
 };

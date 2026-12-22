@@ -6,13 +6,13 @@ const onest = Onest({ variable: "--font-onest", subsets: ["latin", "latin-ext", 
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.PUBLIC_WEB_URL ?? "http://localhost:3001"),
-  title: { default: "kəndli.az — torpaq, texnika, bazar və xidmət elanları", template: "%s · kəndli.az" },
-  description: "Kənd təsərrüfatı elanları: torpaq sahələri, texnika, məhsul, heyvan və xidmətlər. Satıcıya birbaşa zəng edin.",
-  openGraph: { siteName: "kəndli.az", locale: "az_AZ", alternateLocale: ["ru_RU"], type: "website" },
+  title: { default: "siftə.az — torpaq, texnika, bazar və xidmət elanları", template: "%s · siftə.az" },
+  description: "Kənd təsərrüfatı elanları: torpaq sahələri, texnika, məhsul, heyvan və xidmətlər. Satıcıya birbaşa yazın.",
+  openGraph: { siteName: "siftə.az", locale: "az_AZ", alternateLocale: ["ru_RU"], type: "website" },
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#146b3a" };
+export const viewport: Viewport = { themeColor: "#0f4a35" };
 
 /**
  * The server HTML stays static (lang="az", 100% font) so pages can still be prerendered; reading cookies

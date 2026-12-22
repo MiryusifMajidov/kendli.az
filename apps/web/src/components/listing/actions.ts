@@ -20,15 +20,10 @@ function fail(e: unknown): { ok: false; code: string } {
   return { ok: false, code: "network" };
 }
 
-/** The API rate-limits anonymous visitors per IP, so pass on the visitor's address and browser, not ours. */
+/** The API tells anonymous visitors apart by address (sent by serverApi) and browser, so pass on theirs, not ours. */
 async function visitorHeaders(): Promise<Record<string, string>> {
-  const h = await headers();
-  const out: Record<string, string> = {};
-  const ip = h.get("x-forwarded-for")?.split(",").at(-1)?.trim() || h.get("x-real-ip") || "";
-  if (ip) out["x-forwarded-for"] = ip;
-  const ua = h.get("user-agent");
-  if (ua) out["user-agent"] = ua.slice(0, 256);
-  return out;
+  const ua = (await headers()).get("user-agent");
+  return ua ? { "user-agent": ua.slice(0, 256) } : {};
 }
 
 /** Counts a view when a listing is actually shown in a browser. Crawlers are skipped. */
@@ -156,15 +151,15 @@ export async function deleteComment(commentId: string): Promise<Result> {
   }
 }
 
-export async function reportListing(listingId: string, reason: string, note: string): Promise<Result> {
-  if (!UUID_RE.test(listingId)) return { ok: false, code: "unknown" };
+export async function reportTarget(targetType: "listing" | "comment", targetId: string, reason: string, note: string): Promise<Result> {
+  if ((targetType !== "listing" && targetType !== "comment") || !UUID_RE.test(targetId)) return { ok: false, code: "unknown" };
   if (!(REPORT_REASONS as readonly string[]).includes(reason)) return { ok: false, code: "reason_required" };
   const trimmed = typeof note === "string" ? note.trim().slice(0, 500) : "";
   if (!(await getSession())) return { ok: false, code: "auth" };
   try {
     await serverApi("/reports", {
       method: "POST",
-      body: JSON.stringify({ targetType: "listing", targetId: listingId, reason, ...(trimmed ? { note: trimmed } : {}) }),
+      body: JSON.stringify({ targetType, targetId, reason, ...(trimmed ? { note: trimmed } : {}) }),
     });
     return { ok: true };
   } catch (e) {

@@ -2,7 +2,7 @@
 <resources>
     <!-- Wizard -->
     <string name="post_title">Подать объявление</string>
-    <string name="post_signin_reason">Чтобы подать объявление, войдите по номеру телефона.</string>
+    <string name="post_signin_reason">Чтобы подать объявление, войдите в аккаунт.</string>
     <string name="post_step_of">Шаг %1$d / %2$d</string>
     <string name="post_step_category">Категория</string>
     <string name="post_step_photos">Фото</string>
@@ -125,7 +125,7 @@
     <string name="post_rent_basis">За что указываете цену?</string>
     <string name="post_service_basis">За что указываете цену?</string>
     <string name="post_service_negotiable">Цена по договорённости</string>
-    <string name="post_service_negotiable_note">Цена не будет указана. Покупатель позвонит вам и договорится о цене.</string>
+    <string name="post_service_negotiable_note">Цена не будет указана. Покупатель свяжется с вами и договорится о цене.</string>
     <string name="post_example_saat">Например: 8 часов = %1$s</string>
     <string name="post_example_gun">Например: 7 дней = %1$s</string>
     <string name="post_example_ay">Например: 3 месяца = %1$s</string>

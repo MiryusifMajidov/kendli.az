@@ -6,6 +6,7 @@ import { VerifiedMark } from "@/components/ui/Badge";
 import { errorText, fmt, type ListingStrings } from "@/i18n/listing";
 import { addComment, deleteComment, loadComments } from "./actions";
 import { TrashIcon } from "./Icons";
+import { ReportDialog } from "./ReportDialog";
 import type { CommentItem, CommentPage } from "./types";
 
 const MAX = 500;
@@ -124,7 +125,7 @@ export function Comments({
             const name = c.author.deleted ? s.deletedUser : c.author.name || (c.author.isSeller ? s.seller : s.user);
             return (
               <li key={c.id} className={`flex gap-3 py-4 ${c.parentId ? "pl-6 sm:pl-10" : ""}`}>
-                <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#e9dec7] font-extrabold text-ink-2">
+                <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#dce8dc] font-extrabold text-ink-2">
                   {c.author.avatarUrl ? <img src={c.author.avatarUrl} alt="" className="size-full object-cover" /> : name.charAt(0).toUpperCase()}
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -136,6 +137,7 @@ export function Comments({
                   </div>
                   <p className="whitespace-pre-line break-words text-base leading-relaxed">{c.body}</p>
                 </div>
+                {!mine && !c.author.deleted && <ReportDialog listingId={listingId} commentId={c.id} signedIn={viewerId !== null} s={s} />}
                 {(mine || isOwner) && (
                   <button type="button" onClick={() => remove(c.id)} disabled={pending} aria-label={s.commentDelete} className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-ground hover:text-danger">
                     <TrashIcon size={20} />

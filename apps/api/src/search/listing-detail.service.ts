@@ -64,6 +64,8 @@ export class ListingDetailService {
           avatarUrl: users.avatarUrl,
           verifiedLevel: users.verifiedLevel,
           memberSince: users.createdAt,
+          /** Whether calling is possible at all; the number itself is only given out by POST /listings/:id/contact. */
+          hasPhone: sql<boolean>`${users.phone} is not null`,
           deletedAt: users.deletedAt,
           blockedAt: users.blockedAt,
         },

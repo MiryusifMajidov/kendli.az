@@ -44,9 +44,9 @@ async function Seller({ params, searchParams }: { params: Promise<{ id: string }
   const isSelf = session?.userId === seller.id;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
       <aside className="flex h-fit flex-col items-center gap-2 rounded-[var(--radius-card)] border border-line bg-white p-6 text-center lg:sticky lg:top-[150px]">
-        <div className="size-24 overflow-hidden rounded-full bg-[#e9dec7]">
+        <div className="size-24 overflow-hidden rounded-full bg-[#dce8dc]">
           {seller.avatarUrl ? (
             <img src={seller.avatarUrl} alt="" className="size-full object-cover" />
           ) : (

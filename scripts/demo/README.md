@@ -1,6 +1,6 @@
 # Demo data (temporary)
 
-Realistic sample listings so kəndli.az does not look empty before launch. Everything here is
+Realistic sample listings so siftə.az does not look empty before launch. Everything here is
 **fake** and must be removed before the public launch (see "Removing the demo data").
 
 - 89 listings in Azerbaijani: 28 land, 16 machinery, 29 market (17 products, 12 animals),
@@ -90,7 +90,7 @@ node scripts/demo/remove-demo.mjs keys > demo-object-keys.txt
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/demo/remove-demo.sql
 
 # 3. delete the objects (on the server, where the S3 endpoint is reachable)
-S3_ENDPOINT=http://localhost:8333 S3_BUCKET=kendli-media S3_ACCESS_KEY=... S3_SECRET_KEY=... \
+S3_ENDPOINT=http://localhost:8333 S3_BUCKET=sifte-media S3_ACCESS_KEY=... S3_SECRET_KEY=... \
   node scripts/demo/remove-demo.mjs delete demo-object-keys.txt            # preview
 S3_ENDPOINT=... node scripts/demo/remove-demo.mjs delete demo-object-keys.txt --execute
 ```
@@ -98,7 +98,7 @@ S3_ENDPOINT=... node scripts/demo/remove-demo.mjs delete demo-object-keys.txt --
 `remove-demo.mjs delete` only accepts keys shaped like `listings/<uuid>/<uuid>/{1600,960,400}.webp`
 or `avatars/<uuid>/<uuid>.webp`. Manual alternative for step 3: delete the prefixes
 `listings/<listingId>/` of the ids in `seeded.json` with any S3 client (for example
-`aws s3 rm --recursive s3://kendli-media/listings/<id>/ --endpoint-url ...`). Redis keeps nothing that needs cleaning: refresh tokens
+`aws s3 rm --recursive s3://sifte-media/listings/<id>/ --endpoint-url ...`). Redis keeps nothing that needs cleaning: refresh tokens
 expire on their own.
 
 Then delete this folder, or keep it out of the deploy.

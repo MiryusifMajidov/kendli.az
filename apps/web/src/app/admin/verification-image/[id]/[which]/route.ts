@@ -1,4 +1,5 @@
 import { getSession } from "@/lib/server/session";
+import { visitorIp } from "@/lib/visitor-ip";
 
 const INTERNAL = process.env.INTERNAL_API_URL ?? "http://localhost:3000/api";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,15 +14,16 @@ const PRIVATE_HEADERS = {
  * Same-origin proxy for private ID photos. The browser sends only its httpOnly cookie; the access token
  * is attached here on the server and never reaches page code. The API checks the moderator role.
  */
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string; which: string }> }) {
+export async function GET(req: Request, ctx: { params: Promise<{ id: string; which: string }> }) {
   const { id, which } = await ctx.params;
   if (!UUID.test(id) || !SIDES.has(which)) return new Response(null, { status: 404, headers: PRIVATE_HEADERS });
 
   const session = await getSession();
   if (!session) return new Response(null, { status: 401, headers: PRIVATE_HEADERS });
 
+  const ip = visitorIp(req.headers);
   const upstream = await fetch(`${INTERNAL}/admin/verifications/${id}/images/${which}`, {
-    headers: { authorization: `Bearer ${session.accessToken}` },
+    headers: { authorization: `Bearer ${session.accessToken}`, ...(ip ? { "x-forwarded-for": ip } : {}) },
     cache: "no-store",
   }).catch(() => null);
 

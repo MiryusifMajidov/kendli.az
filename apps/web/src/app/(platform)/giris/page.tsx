@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { getClientConfig } from "@/lib/server/config";
 import { getSession } from "@/lib/server/session";
-import { t } from "@/i18n";
+import { safeNext } from "@/lib/safe-next";
+import { getLang, t } from "@/i18n";
 import { account, accountErrors } from "@/i18n/account";
+import { GoogleLogin, LoginProblem } from "@/components/account/GoogleLogin";
 import { LoginForm } from "@/components/account/LoginForm";
 
 export const metadata: Metadata = { title: "Giriş · Вход", robots: { index: false } };
@@ -11,28 +14,33 @@ export const metadata: Metadata = { title: "Giriş · Вход", robots: { index
 type SearchParams = Record<string, string | string[] | undefined>;
 type Props = { searchParams: Promise<SearchParams> };
 
-/**
- * Only same-site paths: "/x" but not "//evil.com", "/\evil.com" or "/\t/evil.com" (browsers drop tabs and
- * newlines, turning that into "//evil.com"). The login page itself is refused so a signed-in visitor
- * is not redirected back here in a loop.
- */
-function safeNext(raw: string | string[] | undefined): string {
-  const v = Array.isArray(raw) ? raw[0] : raw;
-  if (!v || v.length > 300 || !/^\/(?![/\\])[^\s\\\x00-\x1f\x7f]*$/.test(v) || /^\/giris(?:[/?#]|$)/.test(v)) return "/kabinet";
-  // searchParams arrive decoded: re-encode non-ASCII (e.g. "/kabinet/elan/…/one-cixar") so the redirect
-  // Location header stays valid ASCII. Existing %-escapes are left as they are.
-  return v.replace(/[^\x20-\x7e]+/g, (m) => encodeURIComponent(m));
-}
-
 async function Login({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const next = safeNext((await searchParams).next);
   if (await getSession()) redirect(next);
-  const [s, errors] = await Promise.all([t(account), t(accountErrors)]);
+  const [s, errors, lang, { login }] = await Promise.all([t(account), t(accountErrors), getLang(), getClientConfig()]);
+  const { googleClientId, phone } = login;
   return (
     <>
       <h1 className="text-[28px] font-extrabold tracking-tight sm:text-[32px]">{s.loginTitle}</h1>
-      <p className="mb-6 mt-2 text-[17px] leading-relaxed text-ink-2">{s.loginLead}</p>
-      <LoginForm s={s} errors={errors} next={next} />
+      {googleClientId ? (
+        <>
+          <p className="mb-6 mt-2 text-[17px] leading-relaxed text-ink-2">{s.loginGoogleLead}</p>
+          <GoogleLogin clientId={googleClientId} next={next} lang={lang} s={s} errors={errors} />
+          <p className="mt-4 text-center text-sm text-muted">{s.googleDataNote}</p>
+        </>
+      ) : phone ? (
+        <p className="mb-6 mt-2 text-[17px] leading-relaxed text-ink-2">{s.loginLead}</p>
+      ) : (
+        <div className="mt-6"><LoginProblem text={s.loginUnavailable} retry={s.tryAgain} /></div>
+      )}
+      {googleClientId && phone && (
+        <p className="my-6 flex items-center gap-3 text-base font-semibold text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{s.loginOr}</p>
+      )}
+      {phone ? (
+        <LoginForm s={s} errors={errors} next={next} />
+      ) : googleClientId ? (
+        <p className="mt-2 text-center text-sm text-muted">{s.termsNote}</p>
+      ) : null}
     </>
   );
 }
@@ -41,7 +49,7 @@ export default function LoginPage({ searchParams }: Props) {
   return (
     <div className="mx-auto w-full max-w-[520px] py-4 sm:py-10">
       <div className="rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-8">
-        <Suspense fallback={<div className="h-[480px] animate-pulse rounded-2xl bg-ground" />}>
+        <Suspense fallback={<div className="h-[240px] animate-pulse rounded-2xl bg-ground" />}>
           <Login searchParams={searchParams} />
         </Suspense>
       </div>

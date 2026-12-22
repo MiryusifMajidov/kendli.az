@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Seeds the demo listings (scripts/demo/listings.json) into a kəndli.az API through its public HTTP
+// Seeds the demo listings (scripts/demo/listings.json) into a siftə.az API through its public HTTP
 // endpoints, exactly as a real seller would post them. Node 20+, no dependencies.
 //
 //   node scripts/demo/seed.mjs --api http://HOST/api --code 1234 [--moderator-phone +994500000099]

@@ -4,7 +4,7 @@ import { InfoPageSkeleton, InfoPageView } from "@/components/marketing/InfoPageV
 
 export const metadata: Metadata = {
   title: "Qaydalar",
-  description: "kəndli.az-da elan qaydaları: nə olar, nə olmaz, düzgün qiymət, real şəkillər, VIP.",
+  description: "siftə.az-da elan qaydaları: nə olar, nə olmaz, düzgün qiymət, real şəkillər.",
   alternates: { canonical: "/qaydalar" },
 };
 

@@ -1,11 +1,11 @@
 <resources>
-    <style name="Theme.Kendli" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="android:windowBackground">#F7F5F0</item>
+    <style name="Theme.Sifte" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">#F4F6F1</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
-    <style name="Theme.Kendli.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#146B3A</item>
+    <style name="Theme.Sifte.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#FFC52E</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
-        <item name="postSplashScreenTheme">@style/Theme.Kendli</item>
+        <item name="postSplashScreenTheme">@style/Theme.Sifte</item>
     </style>
 </resources>

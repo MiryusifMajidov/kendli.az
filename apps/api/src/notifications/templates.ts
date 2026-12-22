@@ -1,4 +1,4 @@
-import { formatAzn } from '@kendli/shared';
+import { formatAzn } from '@sifte/shared';
 
 export type Lang = 'az' | 'ru';
 

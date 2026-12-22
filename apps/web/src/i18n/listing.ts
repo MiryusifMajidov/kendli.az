@@ -92,7 +92,7 @@ export const listing = {
     similar: "Oxşar elanlar",
     allListings: "Bütün elanlar",
     breadcrumb: "Yol",
-    memberSince: "{year}-ci ildən kəndli.az-da",
+    memberSince: "{year}-ci ildən siftə.az-da",
     sellerProfile: "Satıcının bütün elanları",
     safetyTitle: "Təhlükəsizlik məsləhəti",
     safetyText: "Malı görmədən pul köçürməyin. Görüşü açıq və adamlı yerdə təyin edin.",
@@ -107,7 +107,8 @@ export const listing = {
     statusSold: "Satılıb",
     statusArchived: "Arxivdədir",
     notVisibleNote: "Bu elanı hələ yalnız siz görürsünüz.",
-    contactHint: "Zəng edəndə “kəndli.az-da elanınızı gördüm” deyin.",
+    contactHint: "Zəng edəndə “siftə.az-da elanınızı gördüm” deyin.",
+    contactHintChat: "Satıcı ilə saytda yazışırsınız. Nə qədər lazım olduğunu və nə vaxt baxmaq istədiyinizi yazın.",
 
     // Specs
     spec_area: "Sahə",
@@ -165,6 +166,9 @@ export const listing = {
 
     // Report dialog
     reportTitle: "Elandan şikayət",
+    reportComment: "Şərhdən şikayət et",
+    reportCommentAlready: "Bu şərhdən artıq şikayət etmisiniz.",
+    reportCommentSelf: "Öz şərhinizdən şikayət edə bilməzsiniz.",
     reportIntro: "Nə problem var? Bir səbəb seçin.",
     reason_fraud: "Fırıldaqçılıq",
     reason_fake: "Saxta elan",
@@ -184,6 +188,7 @@ export const listing = {
     err_auth: "Bunun üçün daxil olmalısınız.",
     err_rate_limited: "Çox tez-tez cəhd edirsiniz. Bir dəqiqə sonra yenidən yoxlayın.",
     err_contact_rate_limited: "Çox nömrə açdınız. Bir saat sonra yenidən yoxlayın.",
+    err_no_phone: "Satıcı nömrəsini yazmayıb. Ona mesaj yazın.",
     err_demo_listing: "Bu nümunə elandır, satıcının nömrəsi yoxdur.",
     err_translation_unavailable: "Tərcümə hazırda işləmir. Bir az sonra yoxlayın.",
     err_already_reported: "Bu elandan artıq şikayət etmisiniz.",
@@ -294,7 +299,7 @@ export const listing = {
     similar: "Похожие объявления",
     allListings: "Все объявления",
     breadcrumb: "Навигация",
-    memberSince: "На kəndli.az с {year} года",
+    memberSince: "На siftə.az с {year} года",
     sellerProfile: "Все объявления продавца",
     safetyTitle: "Совет по безопасности",
     safetyText: "Не переводите деньги, не увидев товар. Встречайтесь в открытом и людном месте.",
@@ -309,7 +314,8 @@ export const listing = {
     statusSold: "Продано",
     statusArchived: "В архиве",
     notVisibleNote: "Пока это объявление видите только вы.",
-    contactHint: "При звонке скажите, что нашли объявление на kəndli.az.",
+    contactHint: "При звонке скажите, что нашли объявление на siftə.az.",
+    contactHintChat: "Вы переписываетесь с продавцом на сайте. Напишите, сколько вам нужно и когда хотите посмотреть.",
 
     spec_area: "Площадь",
     spec_quantity: "Количество",
@@ -364,6 +370,9 @@ export const listing = {
     deletedUser: "Удалённый пользователь",
 
     reportTitle: "Жалоба на объявление",
+    reportComment: "Пожаловаться на комментарий",
+    reportCommentAlready: "Вы уже жаловались на этот комментарий.",
+    reportCommentSelf: "Нельзя пожаловаться на свой комментарий.",
     reportIntro: "В чём проблема? Выберите причину.",
     reason_fraud: "Мошенничество",
     reason_fake: "Фальшивое объявление",
@@ -382,6 +391,7 @@ export const listing = {
     err_auth: "Для этого нужно войти.",
     err_rate_limited: "Слишком много попыток. Попробуйте через минуту.",
     err_contact_rate_limited: "Вы открыли слишком много номеров. Попробуйте через час.",
+    err_no_phone: "Продавец не указал номер. Напишите ему сообщение.",
     err_demo_listing: "Это пример объявления, у продавца нет номера.",
     err_translation_unavailable: "Перевод сейчас недоступен. Попробуйте чуть позже.",
     err_already_reported: "Вы уже жаловались на это объявление.",

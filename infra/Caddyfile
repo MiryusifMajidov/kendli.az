@@ -1,6 +1,6 @@
-# Until the kendli.az domain points here, the site answers on the IP over HTTP.
-# After DNS: replace ":80" with "kendli.az, www.kendli.az" and Caddy fetches HTTPS certificates itself.
-:80 {
+# SITE_ADDRESS comes from infra/.env. Unset, the site answers on the server's IP over HTTP. Once DNS for the
+# domain points here, set SITE_ADDRESS="sifte.az, www.sifte.az" and Caddy fetches HTTPS certificates itself.
+{$SITE_ADDRESS::80} {
   encode zstd gzip
 
   handle /api/* {

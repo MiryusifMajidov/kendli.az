@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { VerifiedMark } from "@/components/ui/Badge";
 import { errorText, fmt, type ListingStrings } from "@/i18n/listing";
-import { loadFeedExtras, loadFeedPage, recordView, revealContact, translateListing, type FeedExtras } from "./actions";
+import { loadFeedExtras, loadFeedPage, recordView, revealContact, startConversation, translateListing, type FeedExtras } from "./actions";
 import { CATEGORY_FALLBACK_PHOTO, countText, priceText, quantityText, unitPriceText } from "./format";
-import { ChevronDown, ChevronUp, CommentIcon, EyeIcon, LanguagesIcon, PhoneIcon, PinIcon } from "./Icons";
+import { ChevronDown, ChevronUp, CommentIcon, EyeIcon, LanguagesIcon, MessageIcon, PhoneIcon, PinIcon } from "./Icons";
 import { RAIL_ICON, ReactionButtons, ShareButton } from "./Reactions";
-import type { SearchItem } from "./types";
+import type { Result, SearchItem } from "./types";
 
 const PAGE_LIMIT = 20;
 
@@ -160,7 +160,13 @@ export function Feed({
             <span className="max-w-16 text-center text-[13px] font-bold leading-tight text-ink-2" aria-hidden="true">{countText(x?.engagement?.comments ?? 0, lang)}</span>
           </div>
           <ShareButton listingId={current.id} title={current.title} s={s} look="rail" />
-          <CallButton key={`${current.id}-c`} listingId={current.id} s={s} />
+          {!x ? (
+            <span className="size-[52px] animate-pulse rounded-full bg-line" />
+          ) : x.seller?.hasPhone ? (
+            <CallButton key={`${current.id}-c`} listingId={current.id} s={s} />
+          ) : (
+            <ChatButton key={`${current.id}-m`} listingId={current.id} s={s} />
+          )}
         </div>
         <div className="mt-auto hidden flex-col items-center gap-2 pt-3 sm:flex">
           <p className="hidden max-w-[7rem] text-center text-[13px] text-muted [@media(min-height:900px)]:block">{s.feedKeyboardHint}</p>
@@ -237,7 +243,7 @@ function FeedCard({
         <div className="flex min-h-7 items-center gap-2">
           {seller ? (
             <Link href={`/satici/${seller.id}`} className="inline-flex min-h-11 items-center gap-2 font-bold hover:underline">
-              <span aria-hidden="true" className="grid size-8 place-items-center overflow-hidden rounded-full bg-[#e9dec7] text-sm font-extrabold text-ink-2">
+              <span aria-hidden="true" className="grid size-8 place-items-center overflow-hidden rounded-full bg-[#dce8dc] text-sm font-extrabold text-ink-2">
                 {seller.avatarUrl ? <img src={seller.avatarUrl} alt="" className="size-full object-cover" /> : sellerName!.charAt(0).toUpperCase()}
               </span>
               {sellerName}
@@ -272,11 +278,30 @@ function FeedCard({
   );
 }
 
+const RAIL_MAIN = "grid size-[52px] place-items-center rounded-full bg-field text-white shadow-sm hover:bg-field-dark disabled:bg-line-strong disabled:text-muted";
+const RAIL_NOTE = "absolute right-0 top-full z-10 mt-2 w-56 rounded-xl border border-line bg-white p-3 text-sm font-semibold text-danger shadow-lg";
+
+/** Opens a chat with the seller: the main action when there is no number to call. */
+function ChatButton({ listingId, note, s }: { listingId: string; note?: string; s: ListingStrings }) {
+  const [state, action, pending] = useActionState<Result | null, FormData>(startConversation.bind(null, listingId), null);
+  const message = state && !state.ok ? errorText(s, state.code) : note;
+  return (
+    <form action={action} className="relative flex flex-col items-center gap-1">
+      <button type="submit" disabled={pending} aria-label={s.writeMessage} aria-busy={pending || undefined} className={RAIL_MAIN}>
+        <MessageIcon size={RAIL_ICON} />
+      </button>
+      <span className="max-w-16 text-center text-[13px] font-bold leading-tight text-ink-2" aria-hidden="true">{s.writeMessage}</span>
+      {message && <p role="alert" className={RAIL_NOTE}>{message}</p>}
+    </form>
+  );
+}
+
 /** Reveals the seller's number on tap and opens the dialer; "Tezliklə" when the API has no phone reveal yet. */
 function CallButton({ listingId, s }: { listingId: string; s: ListingStrings }) {
   const [phone, setPhone] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [unavailable, setUnavailable] = useState(false);
+  const [noPhone, setNoPhone] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function call() {
@@ -287,22 +312,24 @@ function CallButton({ listingId, s }: { listingId: string; s: ListingStrings }) 
         setPhone(r.phone);
         window.location.href = `tel:${r.phone}`;
       } else if (r.code === "unavailable") setUnavailable(true);
+      else if (r.code === "no_phone") setNoPhone(true);
       else setNote(errorText(s, r.code));
     });
   }
 
-  const cls = "grid size-[52px] place-items-center rounded-full bg-field text-white shadow-sm hover:bg-field-dark disabled:bg-line-strong disabled:text-muted";
+  if (noPhone) return <ChatButton listingId={listingId} note={errorText(s, "no_phone")} s={s} />;
+
   return (
     <div className="relative flex flex-col items-center gap-1">
       {phone ? (
-        <a href={`tel:${phone}`} aria-label={`${s.call}: ${phone}`} className={cls}><PhoneIcon size={RAIL_ICON} /></a>
+        <a href={`tel:${phone}`} aria-label={`${s.call}: ${phone}`} className={RAIL_MAIN}><PhoneIcon size={RAIL_ICON} /></a>
       ) : (
-        <button type="button" onClick={call} disabled={pending || unavailable} aria-label={unavailable ? `${s.call} — ${s.soon}` : s.call} className={cls}>
+        <button type="button" onClick={call} disabled={pending || unavailable} aria-label={unavailable ? `${s.call} — ${s.soon}` : s.call} className={RAIL_MAIN}>
           <PhoneIcon size={RAIL_ICON} />
         </button>
       )}
       <span className="max-w-16 text-center text-[13px] font-bold leading-tight text-ink-2" aria-hidden="true">{unavailable ? s.soon : s.call}</span>
-      {note && <p role="alert" className="absolute right-0 top-full z-10 mt-2 w-56 rounded-xl border border-line bg-white p-3 text-sm font-semibold text-danger shadow-lg">{note}</p>}
+      {note && <p role="alert" className={RAIL_NOTE}>{note}</p>}
     </div>
   );
 }

@@ -7,6 +7,7 @@
     <string name="detail_err_sign_in">Bunun üçün daxil olmalısınız.</string>
     <string name="detail_err_rate_limited">Çox tez-tez cəhd edirsiniz. Bir dəqiqə sonra yenidən yoxlayın.</string>
     <string name="detail_err_contact_rate_limited">Çox nömrə açdınız. Bir saat sonra yenidən yoxlayın.</string>
+    <string name="detail_err_no_phone">Bu satıcının nömrəsi yoxdur. Ona mesaj yazın.</string>
     <string name="detail_err_demo_listing">Bu nümunə elandır, satıcının nömrəsi yoxdur.</string>
     <string name="detail_err_translation">Tərcümə hazırda işləmir. Bir az sonra yoxlayın.</string>
     <string name="detail_err_already_reported">Siz artıq şikayət etmisiniz.</string>
@@ -94,6 +95,7 @@
     <string name="detail_call">Zəng et</string>
     <string name="detail_whatsapp">WhatsApp</string>
     <string name="detail_write">Yaz</string>
+    <string name="detail_write_seller">Satıcıya yaz</string>
     <string name="detail_stats">Statistika</string>
     <string name="detail_edit">Redaktə et</string>
     <string name="detail_status_pending_title">Elan yoxlanılır</string>

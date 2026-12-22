@@ -28,12 +28,15 @@ export function ListingRowActions({
   id,
   title,
   status,
+  canPromote,
   labels,
   errors,
 }: {
   id: string;
   title: string;
   status: ListingStatus;
+  /** False while the server sells no promotions. */
+  canPromote: boolean;
   labels: RowActionLabels;
   errors: AccountErrorStrings;
 }) {
@@ -58,7 +61,7 @@ export function ListingRowActions({
       {status !== "archived" && (
         <Link href={`/kabinet/elan/${id}/redakte`} className={buttonClass("secondary", "md")}>{labels.edit}</Link>
       )}
-      {status === "active" && (
+      {canPromote && status === "active" && (
         <Link href={`/kabinet/elan/${id}/one-cixar`} className={buttonClass("wheat", "md")}>{labels.promote}</Link>
       )}
       {status === "active" && (

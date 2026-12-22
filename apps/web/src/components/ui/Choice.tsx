@@ -67,7 +67,7 @@ export function Segmented<T extends string>({
       aria-label={labelledBy ? undefined : label}
       aria-labelledby={labelledBy}
       onKeyDown={onKeyDown}
-      className="grid gap-1 rounded-2xl bg-[#e9e5dc] p-1"
+      className="grid gap-1 rounded-2xl bg-[#e3e9df] p-1"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o, i) => (

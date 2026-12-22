@@ -1,6 +1,6 @@
 "use server";
 
-import { UNITS } from "@kendli/shared";
+import { UNITS } from "@sifte/shared";
 import { getSession } from "@/lib/server/session";
 import { serverApi, ServerApiError } from "@/lib/server/api";
 import type { CreateListingPayload } from "@/components/post/model";

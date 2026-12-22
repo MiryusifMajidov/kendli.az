@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "az.kendli.core.navigation"
+    namespace = "az.sifte.core.navigation"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

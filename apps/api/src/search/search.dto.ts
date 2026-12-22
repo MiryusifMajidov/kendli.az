@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { UNITS } from '@kendli/shared';
+import { UNITS } from '@sifte/shared';
 
 export const ALL_UNITS = [...new Set(Object.values(UNITS).flat())] as [string, ...string[]];
 export const LAND_FEATURES = ['hasWater', 'hasDocument', 'nearRoad', 'hasPower'] as const;

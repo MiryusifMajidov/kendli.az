@@ -7,7 +7,7 @@
     <application>
         <!-- Lets the camera app write the photo into this app's cache (verification photos only). -->
         <provider
-            android:name="az.kendli.feature.profile.ProfileFileProvider"
+            android:name="az.sifte.feature.profile.ProfileFileProvider"
             android:authorities="${applicationId}.profile.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">

@@ -23,7 +23,7 @@ export async function accountStatus(db: Database, redis: Redis, userId: string):
   return status;
 }
 
-/** Call after blocking, unblocking or deleting a user so the guard sees it immediately. */
+/** Call after changing whether an account is usable, so the guard sees it immediately. */
 export async function forgetAccountStatus(redis: Redis, userId: string) {
   await redis.del(`auth:status:${userId}`);
 }

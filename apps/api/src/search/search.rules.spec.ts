@@ -148,10 +148,10 @@ describe('parseBbox', () => {
 
 describe('photoUrls', () => {
   it('builds sized webp urls and tolerates a trailing slash', () => {
-    expect(photoUrls('/media/kendli-media/', 'listings/abc')).toEqual({
-      1600: '/media/kendli-media/listings/abc/1600.webp',
-      960: '/media/kendli-media/listings/abc/960.webp',
-      400: '/media/kendli-media/listings/abc/400.webp',
+    expect(photoUrls('/media/sifte-media/', 'listings/abc')).toEqual({
+      1600: '/media/sifte-media/listings/abc/1600.webp',
+      960: '/media/sifte-media/listings/abc/960.webp',
+      400: '/media/sifte-media/listings/abc/400.webp',
     });
   });
 });

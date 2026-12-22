@@ -3,7 +3,7 @@
     <!-- Profile tab -->
     <string name="profile_title">Профиль</string>
     <string name="profile_guest_title">Войдите в аккаунт</string>
-    <string name="profile_guest_body">Вход по номеру телефона за 1 минуту. Пароль не нужен.</string>
+    <string name="profile_guest_body">Вход за 1 минуту. Пароль не нужен.</string>
     <string name="profile_guest_benefit_post">Размещайте объявления бесплатно</string>
     <string name="profile_guest_benefit_save">Сохраняйте понравившиеся объявления</string>
     <string name="profile_guest_benefit_chat">Пишите продавцам напрямую</string>
@@ -11,18 +11,19 @@
     <string name="profile_sign_in">Войти</string>
     <string name="profile_sign_out">Выйти</string>
     <string name="profile_sign_out_title">Выйти из аккаунта?</string>
-    <string name="profile_sign_out_body">Ваши объявления останутся. Вы можете снова войти по номеру в любое время.</string>
+    <string name="profile_sign_out_body">Ваши объявления останутся. Вы можете снова войти в любое время.</string>
     <string name="profile_change_photo">Изменить фото профиля</string>
     <string name="profile_edit_name">Изменить имя</string>
     <string name="profile_no_name">Укажите имя</string>
     <string name="profile_phone_verified">Номер подтверждён</string>
+    <string name="profile_account_verified">Аккаунт подтверждён</string>
     <string name="profile_name_title">Ваше имя</string>
     <string name="profile_name_hint">Покупатели увидят это имя.</string>
     <string name="profile_name_label">Имя и фамилия</string>
     <string name="profile_verified_title">Проверенный продавец</string>
     <string name="profile_verified_body">Рядом с вашими объявлениями виден синий значок.</string>
     <string name="profile_become_verified">Стать проверенным продавцом</string>
-    <string name="profile_verify_why">Проверенным продавцам покупатели звонят чаще.</string>
+    <string name="profile_verify_why">Проверенным продавцам покупатели доверяют больше.</string>
     <string name="profile_verify_pending_short">Ваши документы проверяются.</string>
     <string name="profile_verify_progress">Выполнено условий: %1$d из %2$d</string>
     <string name="profile_stat_listings">Объявления</string>
@@ -53,7 +54,7 @@
     <string name="profile_action_sold">Продано</string>
     <string name="profile_action_delete">Удалить</string>
     <string name="profile_sold_title">Отметить как проданное?</string>
-    <string name="profile_sold_body">Объявление перейдёт в раздел «Проданы», и покупатели больше не будут звонить.</string>
+    <string name="profile_sold_body">Объявление перейдёт в раздел «Проданы», и покупатели больше не будут вас беспокоить.</string>
     <string name="profile_delete_title">Удалить объявление?</string>
     <string name="profile_delete_body">Объявление больше никто не увидит.</string>
     <string name="profile_load_more">Показать ещё</string>
@@ -63,6 +64,7 @@
     <string name="profile_menu_inbox">Входящие</string>
     <string name="profile_menu_settings">Настройки</string>
     <string name="profile_menu_help">Помощь</string>
+    <string name="profile_menu_privacy">Политика конфиденциальности</string>
     <string name="profile_notice_sold">Объявление отмечено как проданное.</string>
     <string name="profile_notice_deleted">Объявление удалено.</string>
     <string name="profile_notice_name">Имя сохранено.</string>
@@ -110,6 +112,8 @@
     <!-- Promote -->
     <string name="profile_promote_title">Поднять / VIP</string>
     <string name="profile_promote_intro">Пусть ваше объявление увидит больше людей. Выберите вариант:</string>
+    <string name="profile_promote_free_title">Сейчас все объявления бесплатны</string>
+    <string name="profile_promote_free_body">Поднятия и VIP пока нет. Ваше объявление и так видят все.</string>
     <string name="profile_promo_bump">Поднять</string>
     <string name="profile_promo_bump_body">Объявление один раз поднимается в самый верх списка.</string>
     <string name="profile_promo_vip7">VIP на 7 дней</string>
@@ -164,7 +168,7 @@
     <string name="profile_verify_title">Проверенный продавец</string>
     <string name="profile_verify_intro">Синий значок показывает покупателям, что вы реальный человек.</string>
     <string name="profile_verify_conditions">3 условия</string>
-    <string name="profile_verify_cond_phone">Номер подтверждён</string>
+    <string name="profile_verify_cond_account">Аккаунт подтверждён</string>
     <string name="profile_verify_cond_age">30 дней на платформе и нет подтверждённых жалоб</string>
     <string name="profile_verify_cond_id">Удостоверение личности проверено</string>
     <string name="profile_verify_done_label">Готово</string>

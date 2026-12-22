@@ -26,7 +26,6 @@ import {
   type IapVerifyInput,
   type PaymentHistoryQueryInput,
 } from './promotions.dto.js';
-import { priceList } from './promotions.rules.js';
 import { PromotionsService } from './promotions.service.js';
 
 @ApiTags('promotions')
@@ -36,7 +35,7 @@ export class PromotionsController {
 
   @Get('promotions/prices')
   prices() {
-    return priceList();
+    return this.promotions.prices();
   }
 
   @Post('listings/:id/promotions')
@@ -78,7 +77,7 @@ export class PaymentsController {
   /** Called by the payment provider; authenticated by the HMAC signature, not a user token. */
   @Post('webhook')
   @HttpCode(200)
-  webhook(@Req() req: RawBodyRequest<Request>, @Headers('x-kendli-signature') signature: string | undefined) {
+  webhook(@Req() req: RawBodyRequest<Request>, @Headers('x-sifte-signature') signature: string | undefined) {
     return this.promotions.handleWebhook(req.rawBody, signature);
   }
 

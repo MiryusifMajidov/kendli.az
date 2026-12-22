@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { serverApi } from "@/lib/server/api";
+import { getClientConfig } from "@/lib/server/config";
 import { getSession } from "@/lib/server/session";
 import { listingStrings } from "@/components/listing/strings";
 import { Feed } from "@/components/listing/Feed";
@@ -24,7 +25,7 @@ function parseCategory(v: unknown): Category | null {
 async function Discover({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const category = parseCategory(sp.category);
-  const [{ s, lang }, session] = await Promise.all([listingStrings(), getSession()]);
+  const [{ s, lang }, session, { promotions }] = await Promise.all([listingStrings(), getSession(), getClientConfig()]);
   const qs = new URLSearchParams({ limit: "20", page: "1" });
   if (category) qs.set("category", category);
   const data = await serverApi<SearchPage>(`/search/listings?${qs}`, { auth: false }).catch(() => null);
@@ -39,7 +40,7 @@ async function Discover({ searchParams }: { searchParams: SearchParams }) {
   ];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_280px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_280px]">
       <h1 className="sr-only">{s.feedTitle}</h1>
 
       <nav aria-label={s.feedCategories} className="lg:sticky lg:top-[160px] lg:self-start">
@@ -71,20 +72,22 @@ async function Discover({ searchParams }: { searchParams: SearchParams }) {
       </section>
 
       <aside className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1 xl:sticky xl:top-[160px] xl:self-start">
-        <section aria-labelledby="vip-title" className="rounded-3xl border border-line bg-white p-4">
-          <h2 id="vip-title" className="mb-3 text-lg font-extrabold">{s.vipListings}</h2>
-          {vip.length === 0 ? (
-            <p className="text-[15px] text-muted">{s.noVip}</p>
-          ) : (
-            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
-              {vip.map((item) => <VipRow key={item.id} item={item} price={priceText(s, item.priceTotalQ)} perUnit={unitPriceText(s, item)} />)}
-            </ul>
-          )}
-        </section>
+        {promotions && (
+          <section aria-labelledby="vip-title" className="rounded-3xl border border-line bg-white p-4">
+            <h2 id="vip-title" className="mb-3 text-lg font-extrabold">{s.vipListings}</h2>
+            {vip.length === 0 ? (
+              <p className="text-[15px] text-muted">{s.noVip}</p>
+            ) : (
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
+                {vip.map((item) => <VipRow key={item.id} item={item} price={priceText(s, item.priceTotalQ)} perUnit={unitPriceText(s, item)} />)}
+              </ul>
+            )}
+          </section>
+        )}
         <section className="rounded-3xl bg-field p-5 text-white">
           <h2 className="text-xl font-extrabold">{s.sellCtaTitle}</h2>
           <p className="mt-1 text-[15px] text-white/85">{s.sellCtaText}</p>
-          <Link href="/elan-yerlesdir" className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-2xl bg-white px-5 font-bold text-field-dark hover:bg-field-soft">
+          <Link href="/elan-yerlesdir" className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-2xl bg-wheat px-5 font-bold text-ink hover:brightness-95">
             {s.postListing}
           </Link>
         </section>
@@ -110,7 +113,7 @@ function VipRow({ item, price, perUnit }: { item: SearchItem; price: string; per
 
 function DiscoverSkeleton() {
   return (
-    <div className="grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_280px]" aria-busy="true">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_280px]" aria-busy="true">
       <div className="h-12 animate-pulse rounded-2xl bg-line lg:h-64" />
       <div className="mx-auto h-[max(520px,calc(100dvh_-_249px))] w-full max-w-[480px] animate-pulse rounded-[28px] bg-line sm:h-[clamp(480px,calc(100dvh_-_249px),920px)] lg:h-[clamp(480px,calc(100dvh_-_177px),920px)]" />
       <div className="hidden h-80 animate-pulse rounded-3xl bg-line xl:block" />

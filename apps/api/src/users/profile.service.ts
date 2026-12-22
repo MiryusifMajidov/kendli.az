@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
-import { listings, users, verificationRequests } from '../database/schema/index.js';
+import { listings, userIdentities, users, verificationRequests } from '../database/schema/index.js';
 import { loadActiveAccount } from './account-access.js';
 import type { UpdateProfileInput } from './users.dto.js';
 import { maskPhone } from './users.rules.js';
@@ -20,10 +20,16 @@ export class ProfileService {
       })
       .from(listings)
       .where(eq(listings.userId, userId));
+    const [identity] = await this.db
+      .select({ email: userIdentities.email })
+      .from(userIdentities)
+      .where(eq(userIdentities.userId, userId))
+      .limit(1);
     return {
       id: user.id,
       phone: user.phone,
-      phoneDisplay: maskPhone(user.phone),
+      phoneDisplay: user.phone ? maskPhone(user.phone) : null,
+      email: identity?.email ?? null,
       name: user.name,
       avatarUrl: user.avatarUrl,
       lang: user.lang,
@@ -57,6 +63,8 @@ export class ProfileService {
         .where(and(eq(users.id, userId), isNull(users.deletedAt)))
         .returning({ id: users.id });
       if (deleted.length === 0) throw new NotFoundException({ code: 'user_not_found' });
+      // Forget the Google account; signing in with it again starts a new, empty account.
+      await tx.delete(userIdentities).where(eq(userIdentities.userId, userId));
       await tx
         .update(listings)
         .set({ status: 'archived', updatedAt: now })

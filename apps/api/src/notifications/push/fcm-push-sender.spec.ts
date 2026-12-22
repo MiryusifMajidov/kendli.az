@@ -10,8 +10,8 @@ const { privateKey, publicKey } = generateKeyPairSync('rsa', {
 });
 
 const account: FcmServiceAccount = {
-  project_id: 'kendli-test',
-  client_email: 'push@kendli-test.iam.gserviceaccount.com',
+  project_id: 'sifte-test',
+  client_email: 'push@sifte-test.iam.gserviceaccount.com',
   private_key: privateKey,
 };
 
@@ -66,7 +66,7 @@ describe('FcmPushSender', () => {
         ? json(200, { access_token: 'at-1', expires_in: 3600 })
         : String(url).includes('messages:send') && fetchFn.mock.calls.length > 2
           ? json(404, { error: { status: 'NOT_FOUND' } })
-          : json(200, { name: 'projects/kendli-test/messages/1' }),
+          : json(200, { name: 'projects/sifte-test/messages/1' }),
     );
     const sender = new FcmPushSender(account, fetchFn as unknown as typeof fetch);
     const msg = { title: 't', body: 'b', data: {} };
@@ -77,7 +77,7 @@ describe('FcmPushSender', () => {
     const oauthCalls = fetchFn.mock.calls.filter(([u]) => String(u).includes('oauth2'));
     expect(oauthCalls).toHaveLength(1);
     const sendCall = fetchFn.mock.calls[1];
-    expect(String(sendCall[0])).toBe('https://fcm.googleapis.com/v1/projects/kendli-test/messages:send');
+    expect(String(sendCall[0])).toBe('https://fcm.googleapis.com/v1/projects/sifte-test/messages:send');
     expect((sendCall[1] as RequestInit).headers).toMatchObject({ authorization: 'Bearer at-1' });
   });
 });

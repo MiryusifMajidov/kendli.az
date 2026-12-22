@@ -39,6 +39,7 @@
     <string name="listings_load_more_retry">Yenə yüklə</string>
     <string name="listings_end">Hamısına baxdınız</string>
     <string name="listings_call">Zəng et</string>
+    <string name="listings_details">Ətraflı bax</string>
     <string name="listings_negotiable">Razılaşma ilə</string>
     <string name="listings_negotiable_short">Razılaşma</string>
     <string name="listings_no_dialer">Telefon nömrəsi: %1$s</string>
@@ -92,6 +93,7 @@
 
     <string name="listings_error_network">İnternet yoxdur. Bağlantını yoxlayıb yenidən cəhd edin.</string>
     <string name="listings_error_rate_limited">Çox tez-tez cəhd etdiniz. Bir azdan yenidən yoxlayın.</string>
+    <string name="listings_error_no_phone">Bu satıcının nömrəsi yoxdur. Elanı açıb ona yazın.</string>
     <string name="listings_error_demo_listing">Bu nümunə elandır, satıcının nömrəsi yoxdur.</string>
     <string name="listings_error_not_found">Bu elan artıq yoxdur.</string>
     <string name="listings_error_saved_limit">Ən çox 20 axtarış saxlamaq olar. Köhnələrdən birini silin.</string>

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * kəndli.az: village / settlement import from OpenStreetMap.
+ * siftə.az: village / settlement import from OpenStreetMap.
  *
  * What it does
  *   1. Asks Overpass for every admin_level=6 boundary relation inside Azerbaijan (in OSM that level
@@ -23,7 +23,7 @@
  *   The raw Overpass responses are cached as JSON in <raw-cache-dir>; delete it to re-download.
  *   With a warm cache the script makes no network requests, so the output is reproducible.
  *
- * Politeness: one request at a time, User-Agent "kendli-data-import/1.0", 2 s between requests,
+ * Politeness: one request at a time, User-Agent "sifte-data-import/1.0", 2 s between requests,
  * exponential backoff on 429/504 and a fallback Overpass instance.
  *
  * License: the data is © OpenStreetMap contributors, available under the ODbL 1.0
@@ -45,7 +45,7 @@ if (!RAW) {
 fs.mkdirSync(RAW, { recursive: true });
 
 const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-const UA = 'kendli-data-import/1.0';
+const UA = 'sifte-data-import/1.0';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------- folding (copy of geo.logic.ts)

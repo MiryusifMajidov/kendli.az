@@ -1,16 +1,16 @@
 # Local development: database, cache and object storage.
-name: kendli-dev
+name: sifte-dev
 services:
   postgres:
     image: postgis/postgis:17-3.5
     environment:
-      POSTGRES_DB: kendli
-      POSTGRES_USER: kendli
-      POSTGRES_PASSWORD: kendli_dev
+      POSTGRES_DB: sifte
+      POSTGRES_USER: sifte
+      POSTGRES_PASSWORD: sifte_dev
     ports: ["127.0.0.1:55432:5432"]
     volumes: [pg_data:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U kendli -d kendli"]
+      test: ["CMD-SHELL", "pg_isready -U sifte -d sifte"]
       interval: 5s
       retries: 10
   redis:

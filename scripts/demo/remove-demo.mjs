@@ -8,7 +8,7 @@
 //      (same as: psql "$DATABASE_URL" -At -f scripts/demo/demo-object-keys.sql)
 //   2) psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/demo/remove-demo.sql
 //   3) preview, then delete the objects:
-//        S3_ENDPOINT=http://localhost:8333 S3_BUCKET=kendli-media S3_ACCESS_KEY=... S3_SECRET_KEY=... \
+//        S3_ENDPOINT=http://localhost:8333 S3_BUCKET=sifte-media S3_ACCESS_KEY=... S3_SECRET_KEY=... \
 //          node scripts/demo/remove-demo.mjs delete demo-object-keys.txt            (dry run)
 //        ... node scripts/demo/remove-demo.mjs delete demo-object-keys.txt --execute
 //
@@ -48,9 +48,9 @@ if (!execute) {
   process.exit(0);
 }
 
-const { S3_ENDPOINT, S3_BUCKET = 'kendli-media', S3_ACCESS_KEY, S3_SECRET_KEY, S3_REGION = 'us-east-1' } = process.env;
+const { S3_ENDPOINT, S3_BUCKET = 'sifte-media', S3_ACCESS_KEY, S3_SECRET_KEY, S3_REGION = 'us-east-1' } = process.env;
 if (!S3_ENDPOINT || !S3_ACCESS_KEY || !S3_SECRET_KEY) {
-  console.error('set S3_ENDPOINT, S3_ACCESS_KEY and S3_SECRET_KEY (and S3_BUCKET if not kendli-media)');
+  console.error('set S3_ENDPOINT, S3_ACCESS_KEY and S3_SECRET_KEY (and S3_BUCKET if not sifte-media)');
   process.exit(1);
 }
 

@@ -5,17 +5,17 @@ plugins {
 }
 
 // Debug builds talk to the staging server by default so the app works on a real phone.
-// Override with -Pkendli.apiUrl=http://10.0.2.2:3000/api for a local API on the emulator.
-val debugApiUrl: String = providers.gradleProperty("kendli.apiUrl").getOrElse("http://201.58.231.39/api")
+// Override with -Psifte.apiUrl=http://10.0.2.2:3000/api for a local API on the emulator.
+val debugApiUrl: String = providers.gradleProperty("sifte.apiUrl").getOrElse("http://201.58.231.39/api")
 
 android {
-    namespace = "az.kendli.app"
+    namespace = "az.sifte.app"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "az.kendli.app"
+        applicationId = "az.sifte.app"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -36,7 +36,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            buildConfigField("String", "API_URL", "\"https://kendli.az/api\"")
+            buildConfigField("String", "API_URL", "\"https://sifte.az/api\"")
         }
     }
     buildFeatures {

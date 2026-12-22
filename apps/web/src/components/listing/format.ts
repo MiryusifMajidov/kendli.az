@@ -1,4 +1,4 @@
-import { formatAzn } from "@kendli/shared";
+import { formatAzn } from "@sifte/shared";
 import type { ListingStrings } from "@/i18n/listing";
 
 const UNIT_KEYS = ["sot", "ha", "kq", "ton", "eded", "yeshik", "kise", "bas", "saat", "gun", "ay"] as const;

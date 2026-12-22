@@ -4,7 +4,7 @@ import { InfoPageSkeleton, InfoPageView } from "@/components/marketing/InfoPageV
 
 export const metadata: Metadata = {
   title: "Haqqımızda",
-  description: "kəndli.az nədir, kimin üçündür və elanlar necə yoxlanılır.",
+  description: "siftə.az nədir, kimin üçündür və elanlar necə yoxlanılır.",
   alternates: { canonical: "/haqqimizda" },
 };
 

@@ -2389,7 +2389,7 @@ INSERT INTO villages (district_id, name_az, name_ru, name_az_folded, name_ru_fol
   (46, 'Dərk', NULL, 'derk', NULL, ST_SetSRID(ST_MakePoint(48.422697, 41.082493), 4326)),
   (46, 'Digah', NULL, 'digah', NULL, ST_SetSRID(ST_MakePoint(48.498034, 41.270265), 4326)),
   (46, 'Dinarquluqışlaq', NULL, 'dinarquluqislaq', NULL, ST_SetSRID(ST_MakePoint(48.669423, 41.43815), 4326)),
-  (46, 'Elbir', 'Эльбир', 'elbir', 'эльбир', ST_SetSRID(ST_MakePoint(48.547209, 41.399526), 4326)),
+  (46, 'Sifte', 'Эльбир', 'sifte', 'эльбир', ST_SetSRID(ST_MakePoint(48.547209, 41.399526), 4326)),
   (46, 'Əlibəy Qışlaq', NULL, 'elibey qislaq', NULL, ST_SetSRID(ST_MakePoint(48.541613, 41.414726), 4326)),
   (46, 'Əlik', NULL, 'elik', NULL, ST_SetSRID(ST_MakePoint(48.235748, 41.175319), 4326)),
   (46, 'Əliməmmədoba', NULL, 'elimemmedoba', NULL, ST_SetSRID(ST_MakePoint(48.675876, 41.451283), 4326)),

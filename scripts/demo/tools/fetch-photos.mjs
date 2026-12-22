@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PHOTOS = resolve(HERE, '..', 'photos');
 const API = 'https://commons.wikimedia.org/w/api.php';
-const UA = 'kendli-data-import/1.0';
+const UA = 'sifte-data-import/1.0';
 const MAX_BYTES = 350 * 1024;
 // Commons serves thumbnails in standard steps only (…, 960, 1280, …); other widths snap to these.
 const WIDTHS = [1280, 960];

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { formatAzn } from "@kendli/shared";
+import { formatAzn } from "@sifte/shared";
 import { VerifiedMark } from "@/components/ui/Badge";
 import { inboxError, type InboxStrings } from "@/i18n/inbox";
 import { loadMessages, markConversationRead, sendTextMessage, sendVoiceMessage } from "@/lib/actions/inbox";
@@ -208,7 +208,7 @@ export function Thread({ conversation, initialPage, s, lang }: {
         <Link href="/gelenler" aria-label={s.back} className="grid size-12 shrink-0 place-items-center rounded-full hover:bg-ground lg:hidden">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
         </Link>
-        <span aria-hidden="true" className="hidden size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[#e9dec7] text-base font-extrabold sm:grid">
+        <span aria-hidden="true" className="hidden size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[#dce8dc] text-base font-extrabold sm:grid">
           {other.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={other.avatarUrl} alt="" className="size-full object-cover" />
@@ -230,7 +230,7 @@ export function Thread({ conversation, initialPage, s, lang }: {
             </p>
           )}
         </div>
-        {!other.deleted && <CallButton listingId={conversation.listing.id} otherUserId={other.id} s={s} lang={lang} />}
+        {other.canCall && <CallButton listingId={conversation.listing.id} otherUserId={other.id} s={s} lang={lang} />}
         {!other.deleted && <ThreadMenu s={s} otherUserId={other.id} onBlocked={() => setBlocked(true)} />}
       </header>
 
@@ -286,7 +286,7 @@ export function Thread({ conversation, initialPage, s, lang }: {
               <Fragment key={m.id}>
                 {newDay && (
                   <li className="my-3 flex justify-center">
-                    <span className="rounded-full bg-[#ece9e1] px-3 py-1 text-[13px] font-semibold text-ink-2">{dayLabel(m.createdAt, now, s, lang)}</span>
+                    <span className="rounded-full bg-[#e8ede5] px-3 py-1 text-[13px] font-semibold text-ink-2">{dayLabel(m.createdAt, now, s, lang)}</span>
                   </li>
                 )}
                 <li className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>

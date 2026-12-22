@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { getClientConfig } from "@/lib/server/config";
 import { requireSession } from "@/lib/server/session";
 import { serverApi } from "@/lib/server/api";
 import { logout } from "@/lib/actions/auth";
@@ -17,6 +18,8 @@ const NOTIFICATION_TYPES = [
   "message", "comment", "listing_approved", "listing_rejected", "listing_moved",
   "price_dropped", "saved_search", "promotion_expiring", "payment_succeeded", "verification",
 ] as const;
+/** Only sent when VIP and bump are on sale. */
+const PAID_TYPES: readonly string[] = ["promotion_expiring", "payment_succeeded"];
 
 function Section({ id, title, lead, children }: { id: string; title: string; lead?: string; children: ReactNode }) {
   return (
@@ -32,15 +35,16 @@ function Section({ id, title, lead, children }: { id: string; title: string; lea
 
 async function SettingsInner() {
   await requireSession("/ayarlar");
-  const [s, errors, c, lang, me, prefs] = await Promise.all([
+  const [s, errors, c, lang, me, prefs, { promotions }] = await Promise.all([
     t(account),
     t(accountErrors),
     t(common),
     getLang(),
     serverApi<MeDto>("/me"),
     serverApi<Record<string, boolean>>("/me/notification-prefs").catch(() => ({}) as Record<string, boolean>),
+    getClientConfig(),
   ]);
-  const prefLabels = NOTIFICATION_TYPES.map((type) => ({ type, label: s[`notif_${type}`] }));
+  const prefLabels = NOTIFICATION_TYPES.filter((type) => promotions || !PAID_TYPES.includes(type)).map((type) => ({ type, label: s[`notif_${type}`] }));
 
   return (
     <div className="mx-auto flex max-w-[720px] flex-col gap-5">
@@ -60,6 +64,23 @@ async function SettingsInner() {
         <NotificationPrefs prefs={prefs} labels={prefLabels} errors={errors} />
       </Section>
       <Section id="set-account" title={s.accountSection}>
+        {(me.email || me.phoneDisplay) && (
+          <dl className="flex flex-col gap-3 text-base">
+            {me.email && (
+              <div>
+                <dt className="text-sm font-semibold text-muted">{s.accountEmail}</dt>
+                <dd className="break-all font-semibold">{me.email}</dd>
+                <dd className="text-sm text-muted">{s.accountEmailHint}</dd>
+              </div>
+            )}
+            {me.phoneDisplay && (
+              <div>
+                <dt className="text-sm font-semibold text-muted">{s.phoneLabel}</dt>
+                <dd className="font-semibold tabular-nums">{me.phoneDisplay}</dd>
+              </div>
+            )}
+          </dl>
+        )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <form action={logout}>
             <Button type="submit" variant="secondary">{s.menuLogout}</Button>

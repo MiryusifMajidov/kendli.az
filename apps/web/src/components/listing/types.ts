@@ -64,7 +64,7 @@ export interface ListingFull {
   photos: { id: string; width: number | null; height: number | null; urls: PhotoUrls }[];
   type: { nameAz: string; nameRu: string; isOther: boolean } | null;
   otherText: string | null;
-  seller: { id: string; name: string | null; avatarUrl: string | null; verifiedLevel: number; memberSince: string };
+  seller: { id: string; name: string | null; avatarUrl: string | null; verifiedLevel: number; memberSince: string; hasPhone: boolean };
   location: { lat: number; lng: number } | null;
 }
 

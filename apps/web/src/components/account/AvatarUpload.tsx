@@ -44,7 +44,7 @@ export function AvatarUpload({
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="relative size-24 overflow-hidden rounded-full bg-[#e9dec7]">
+      <div className="relative size-24 overflow-hidden rounded-full bg-[#dce8dc]">
         {url ? (
           <img src={url} alt="" className="size-full object-cover" />
         ) : (

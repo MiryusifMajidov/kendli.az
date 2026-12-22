@@ -7,7 +7,7 @@ import { t } from "@/i18n";
 import { account, accountErrors } from "@/i18n/account";
 import { VerifiedMark } from "@/components/ui/Badge";
 import { VerificationForm } from "@/components/account/VerificationForm";
-import type { VerificationDto } from "@/components/account/types";
+import type { MeDto, VerificationDto } from "@/components/account/types";
 
 export const metadata: Metadata = { title: "Satıcı təsdiqi · Проверка продавца", robots: { index: false } };
 
@@ -29,7 +29,12 @@ function Condition({ ok, label, done, todo }: { ok: boolean; label: string; done
 
 async function Verify() {
   await requireSession("/tesdiq");
-  const [s, errors, v] = await Promise.all([t(account), t(accountErrors), serverApi<VerificationDto>("/me/verification")]);
+  const [s, errors, v, me] = await Promise.all([
+    t(account),
+    t(accountErrors),
+    serverApi<VerificationDto>("/me/verification"),
+    serverApi<MeDto>("/me"),
+  ]);
   const e = v.eligibility;
   const verified = v.verifiedLevel >= 2;
   const pending = v.latest?.status === "pending";
@@ -46,7 +51,7 @@ async function Verify() {
       <section aria-labelledby="v-cond" className="rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6">
         <h2 id="v-cond" className="text-xl font-extrabold">{s.verifyConditions}</h2>
         <ol className="mt-2 divide-y divide-line">
-          <Condition ok={e.phoneVerified} label={s.condPhone} done={s.condDone} todo={s.condTodo} />
+          <Condition ok={e.phoneVerified} label={me.phoneDisplay ? s.condPhone : s.condAccount} done={s.condDone} todo={s.condTodo} />
           <Condition ok={(e.accountAgeOk && e.noUpheldReports) || verified} label={s.condAge} done={s.condDone} todo={s.condTodo} />
           <Condition ok={verified} label={s.condId} done={s.condDone} todo={s.condTodo} />
         </ol>

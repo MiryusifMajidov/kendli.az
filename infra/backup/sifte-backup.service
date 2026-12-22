@@ -1,0 +1,7 @@
+[Unit]
+Description=siftə.az daily backup
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /srv/sifte/src/infra/backup/sifte-backup.sh

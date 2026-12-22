@@ -31,6 +31,8 @@ export class ContactService {
     if (!row) throw new NotFoundException({ code: 'listing_not_found' });
     // Sample listings have made-up sellers: never hand out a number that may belong to a real person.
     if (row.isDemo) throw new HttpException({ code: 'demo_listing' }, HttpStatus.CONFLICT);
+    // Sellers who signed up with Google have no number; buyers reach them by chat.
+    if (!row.phone) throw new NotFoundException({ code: 'no_phone' });
 
     if (row.ownerId !== viewer.userId) {
       const viewerHash = createHash('sha256').update(viewerKey).digest('hex');

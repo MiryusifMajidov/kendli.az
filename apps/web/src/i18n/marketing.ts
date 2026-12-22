@@ -9,9 +9,10 @@ export const marketing = {
     navAbout: "Haqqımızda",
     navHelp: "Kömək",
     browse: "Elanlara bax",
+    post: "Elan yerləşdir",
 
     heroTitle: "Kənd təsərrüfatı elanları, bir yerdə",
-    heroText: "Torpaq, texnika, məhsul, heyvan və xidmət. Elanı 4 addımda yerləşdirin, alıcı sizə birbaşa zəng etsin.",
+    heroText: "Torpaq, texnika, məhsul, heyvan və xidmət. Elanı 4 addımda yerləşdirin, alıcı sizə birbaşa yazsın.",
     appSoon: "Android və iOS tətbiqi tezliklə",
 
     catTitle: "Nə satmaq olar",
@@ -26,24 +27,24 @@ export const marketing = {
     catServiceText: "Şum, biçin, istixana quraşdırılması, baytar. Rayonunuzda işləyən ustalar.",
 
     stepsTitle: "Elan 3 dəqiqəyə hazırdır",
-    step1Title: "Nömrə ilə daxil olun",
-    step1Text: "Kodu SMS və ya WhatsApp ilə alırsınız. Parol yoxdur.",
+    step1Title: "Google hesabı ilə daxil olun",
+    step1Text: "Google hesabınızı seçin. Ayrıca parol yaratmaq lazım deyil.",
     step2Title: "Şəkil çəkin, qiymət yazın",
     step2Text: "4 sadə addım. Tətbiq 1 sotun və ya 1 kiloqramın qiymətini özü hesablayır.",
-    step3Title: "Alıcı birbaşa zəng edir",
-    step3Text: "Zəng, WhatsApp və ya tətbiqdə mesaj. Vasitəçi yoxdur.",
+    step3Title: "Alıcı birbaşa sizə yazır",
+    step3Text: "Saytda yazılı və ya səsli mesajla danışırsınız. Vasitəçi yoxdur.",
     combineAlt: "Buğda biçini",
 
     trustTitle: "Etibarlı alış-veriş",
-    trust1Title: "Hər elan yoxlanılır",
-    trust1Text: "Moderator elanı dərcdən əvvəl yoxlayır. Şübhəli elanlar gizlədilir.",
+    trust1Title: "Elanlara nəzarət var",
+    trust1Text: "Elan dərhal dərc olunur, sonra yoxlanılır. Moderator şübhəli elanlara baxır və qaydaya zidd olanı gizlədir.",
     trust2Title: "Təsdiqlənmiş satıcılar",
-    trust2Text: "Mavi nişan: nömrə, 30 günlük təmiz tarixçə və şəxsiyyət vəsiqəsi yoxlanılıb.",
+    trust2Text: "Mavi nişan: 30 günlük təmiz tarixçə və şəxsiyyət vəsiqəsi yoxlanılıb.",
     trust3Title: "Şikayət bir toxunuşla",
     trust3Text: "Elandan, şərhdən və ya yazışmadan şikayət edin. Adınız satıcıya göstərilmir.",
 
-    ctaTitle: "Satacağınız bir şey var?",
-    ctaText: "Elan yerləşdirmək pulsuzdur. Daha çox alıcı görsün deyə istəsəniz, VIP edə bilərsiniz.",
+    ctaTitle: "Siftə sizdən, bərəkət Allahdan.",
+    ctaText: "Siftə günün ilk satışıdır. Satacağınız, icarəyə verəcəyiniz və ya görəcəyiniz iş varsa, buradan başlayın. Elan yerləşdirmək pulsuzdur.",
 
     footerLinksLabel: "Sayt haqqında",
     footerListings: "Elanlar",
@@ -58,19 +59,18 @@ export const marketing = {
     creditGreenhouse: "İstixana",
     creditField: "Əkin sahəsi",
     creditCarrots: "Kök",
-    creditSheep: "Qoyunlar",
     publicDomain: "ictimai mülkiyyət",
 
     infoNavLabel: "Məlumat səhifələri",
-    stillQuestions: "Sualınız qaldı?",
-    stillQuestionsText: "Tətbiqdə kabinetinizdən dəstək xidmətinə yazın. Elanlara baxmaq üçün qeydiyyat lazım deyil.",
+    stillQuestions: "İndi elanlara baxın",
+    stillQuestionsText: "Elanlara baxmaq üçün qeydiyyat lazım deyil.",
 
     nfTitle: "Bu səhifə tapılmadı",
     nfText: "Ola bilər ki, elan silinib, satılıb və ya ünvan səhv yazılıb.",
     nfListings: "Elanlara bax",
     nfHome: "Ana səhifə",
 
-    ogAlt: "kəndli.az — kənd təsərrüfatı elanları",
+    ogAlt: "siftə.az — kənd təsərrüfatı elanları",
   },
   ru: {
     navLabel: "Главное меню",
@@ -79,9 +79,10 @@ export const marketing = {
     navAbout: "О нас",
     navHelp: "Помощь",
     browse: "Смотреть объявления",
+    post: "Подать объявление",
 
-    heroTitle: "Сельскохозяйственные объявления в одном месте",
-    heroText: "Земля, техника, урожай, скот и услуги. Подайте объявление за 4 шага — покупатель позвонит вам напрямую.",
+    heroTitle: "Всё для села в одном месте",
+    heroText: "Объявления о земле, технике, урожае, скоте и услугах. Подайте объявление за 4 шага — покупатель напишет вам напрямую.",
     appSoon: "Приложение для Android и iOS скоро",
 
     catTitle: "Что можно продать",
@@ -96,24 +97,24 @@ export const marketing = {
     catServiceText: "Вспашка, уборка урожая, установка теплиц, ветеринар. Мастера из вашего района.",
 
     stepsTitle: "Объявление готово за 3 минуты",
-    step1Title: "Войдите по номеру телефона",
-    step1Text: "Код придёт по SMS или в WhatsApp. Пароль не нужен.",
+    step1Title: "Войдите через аккаунт Google",
+    step1Text: "Выберите свой аккаунт Google. Отдельный пароль создавать не нужно.",
     step2Title: "Сфотографируйте и укажите цену",
     step2Text: "4 простых шага. Приложение само посчитает цену за 1 сот или за 1 килограмм.",
-    step3Title: "Покупатель звонит напрямую",
-    step3Text: "Звонок, WhatsApp или сообщение в приложении. Без посредников.",
+    step3Title: "Покупатель пишет вам напрямую",
+    step3Text: "Вы общаетесь на сайте текстом или голосовыми сообщениями. Без посредников.",
     combineAlt: "Уборка пшеницы",
 
     trustTitle: "Надёжные сделки",
-    trust1Title: "Каждое объявление проверяется",
-    trust1Text: "Модератор проверяет объявление до публикации. Подозрительные объявления скрываются.",
+    trust1Title: "За объявлениями следят",
+    trust1Text: "Объявление публикуется сразу, а проверяется потом. Модератор смотрит подозрительные объявления и скрывает те, что нарушают правила.",
     trust2Title: "Проверенные продавцы",
-    trust2Text: "Синий значок: проверены номер, 30 дней без нарушений и удостоверение личности.",
+    trust2Text: "Синий значок: проверены 30 дней без нарушений и удостоверение личности.",
     trust3Title: "Жалоба в одно касание",
     trust3Text: "Пожалуйтесь на объявление, комментарий или переписку. Продавец не увидит ваше имя.",
 
-    ctaTitle: "Есть что продать?",
-    ctaText: "Подать объявление бесплатно. Если хотите, чтобы его увидело больше покупателей, сделайте его VIP.",
+    ctaTitle: "Почин дороже денег.",
+    ctaText: "По-азербайджански первая продажа дня называется «siftə». Если вам есть что продать, сдать или предложить, начните здесь. Подать объявление можно бесплатно.",
 
     footerLinksLabel: "О сайте",
     footerListings: "Объявления",
@@ -128,19 +129,18 @@ export const marketing = {
     creditGreenhouse: "Теплица",
     creditField: "Пашня",
     creditCarrots: "Морковь",
-    creditSheep: "Овцы",
     publicDomain: "общественное достояние",
 
     infoNavLabel: "Информационные страницы",
-    stillQuestions: "Остались вопросы?",
-    stillQuestionsText: "Напишите в службу поддержки из своего кабинета в приложении. Чтобы смотреть объявления, регистрация не нужна.",
+    stillQuestions: "Теперь посмотрите объявления",
+    stillQuestionsText: "Чтобы смотреть объявления, регистрация не нужна.",
 
     nfTitle: "Страница не найдена",
     nfText: "Возможно, объявление удалено, продано или адрес набран с ошибкой.",
     nfListings: "Смотреть объявления",
     nfHome: "Главная",
 
-    ogAlt: "kəndli.az — сельскохозяйственные объявления",
+    ogAlt: "siftə.az — сельскохозяйственные объявления",
   },
 } satisfies Dictionary;
 
@@ -200,8 +200,8 @@ export interface InfoPages {
 export const infoPages: Record<Lang, InfoPages> = {
   az: {
     about: {
-      title: "kəndli.az haqqında",
-      lead: "kəndli.az kənd təsərrüfatı elanları üçün sadə bir saytdır. Burada torpaq, texnika, məhsul, heyvan və xidmət elanlarını tapmaq və yerləşdirmək olar.",
+      title: "siftə.az haqqında",
+      lead: "siftə.az kənd təsərrüfatı elanları üçün sadə bir saytdır. Burada torpaq, texnika, məhsul, heyvan və xidmət elanlarını tapmaq və yerləşdirmək olar.",
       sections: [
         {
           heading: "Bu sayt nədir",
@@ -224,15 +224,15 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Necə işləyir",
           paragraphs: [
-            "Telefon nömrənizlə daxil olursunuz. Kodu SMS və ya WhatsApp ilə alırsınız, parol lazım deyil.",
+            "Google hesabınızla daxil olursunuz, ayrıca parol yaratmaq lazım deyil. Saytdan istifadə pulsuzdur.",
             "Elan 4 addımda yerləşdirilir: kateqoriya, şəkillər, məlumat və qiymət, yer. Sayt 1 sotun, 1 kiloqramın və ya 1 saatın qiymətini özü hesablayır ki, alıcı qiymətləri rahat müqayisə etsin.",
-            "Alıcı satıcıya zəng edir, WhatsApp-da yazır və ya saytda mesaj göndərir.",
+            "Alıcı satıcıya saytda mesaj yazır. Satıcının nömrəsi varsa, ona zəng etmək və ya WhatsApp-da yazmaq da olar.",
           ],
         },
         {
           heading: "Moderasiya necə işləyir",
           paragraphs: [
-            "Hər yeni elan əvvəlcə avtomatik yoxlanılır: qadağan olunmuş sözlər, ağlasığmaz qiymətlər və eyni elanın təkrarı axtarılır. Sonra moderator elana baxır. Elan yalnız təsdiqdən sonra hamıya görünür.",
+            "Yeni elan dərhal hamıya görünür. Dərcdən sonra o, avtomatik yoxlanılır: qadağan olunmuş sözlər, ağlasığmaz qiymətlər və bir istifadəçinin bir gündə həddindən çox elanı axtarılır. Şübhəli elanlara moderator baxır və qaydaya zidd olanı gizlədir.",
             "İstifadəçilər elandan, şərhdən və ya yazışmadan şikayət edə bilər. Moderator şikayətə baxır və lazım olsa elanı gizlədir və ya hesabı bloklayır. Şikayət edənin adı satıcıya göstərilmir.",
           ],
         },
@@ -247,7 +247,7 @@ export const infoPages: Record<Lang, InfoPages> = {
     },
     rules: {
       title: "Elan qaydaları",
-      lead: "Bu qaydalar alıcını və satıcını qorumaq üçündür. Qaydalara uyğun olmayan elanlar dərc edilmir və ya gizlədilir.",
+      lead: "Bu qaydalar alıcını və satıcını qorumaq üçündür. Elanlar dərhal dərc olunur, qaydalara uyğun olmayanlar sonradan gizlədilir.",
       sections: [
         {
           heading: "Nə yerləşdirmək olar",
@@ -294,15 +294,15 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Fırıldaqçılığa qarşı",
           paragraphs: [
-            "Malı görmədən pul göndərməyin. Kartınızın məlumatlarını, SMS kodlarını heç kimə deməyin. kəndli.az heç vaxt sizdən telefonla kod istəmir.",
+            "Malı görmədən pul göndərməyin. Kartınızın məlumatlarını, SMS kodlarını heç kimə deməyin. siftə.az heç vaxt sizdən kod və ya parol istəmir.",
             "Şübhəli elan və ya mesaj görsəniz, “Şikayət et” düyməsinə basın.",
           ],
         },
         {
-          heading: "VIP və irəli çəkmə",
+          heading: "Sayt pulsuzdur",
           paragraphs: [
-            "Elan yerləşdirmək pulsuzdur. İstəsəniz, elanınızı pullu xidmətlə daha çox alıcıya göstərə bilərsiniz: “İrəli çək” elanı siyahının yuxarısına qaldırır, VIP isə elanı müəyyən müddət ayrıca seçilmiş yerdə göstərir.",
-            "Qiymət və müddət ödənişdən əvvəl açıq göstərilir. Pullu xidmət satışa zəmanət vermir. Qaydalara zidd olan elan VIP olsa belə gizlədilə bilər.",
+            "Elan yerləşdirmək, elanlara baxmaq və yazışmaq pulsuzdur. Hazırda saytda pullu xidmət yoxdur.",
+            "Kimsə siftə.az adından sizdən pul istəsə, göndərməyin və ondan şikayət edin.",
           ],
         },
         {
@@ -321,8 +321,9 @@ export const infoPages: Record<Lang, InfoPages> = {
           heading: "Hansı məlumatları toplayırıq",
           paragraphs: [],
           list: [
-            "telefon nömrəniz — daxil olmaq və alıcıların sizinlə əlaqə saxlaması üçün;",
-            "adınız və profil şəkliniz, əgər özünüz əlavə etsəniz;",
+            "Google ilə daxil olduqda Google-dan aldığımız məlumatlar: Google hesabınızın daimi nömrəsi (ID) — sizi növbəti dəfə tanımaq üçün, e-poçt ünvanınız — hansı hesabla daxil olduğunuzu sizə göstərmək üçün, adınız — ilk girişdə saytdakı adınız kimi təklif etmək üçün;",
+            "saytda görünən adınız və profil şəkliniz, əgər özünüz əlavə etsəniz;",
+            "telefon nömrəniz, əgər hesab nömrə ilə açılıbsa;",
             "elanlarınız: mətn, qiymət, şəkillər və səsli təsvir;",
             "saytda yazdığınız mesajlar və şərhlər;",
             "elan üçün özünüzün xəritədə seçdiyiniz yer (kənd və ya təxmini nöqtə);",
@@ -343,7 +344,7 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Kim görür",
           paragraphs: [
-            "Elanınız, adınız və elanın yeri hamıya görünür. Telefon nömrəniz alıcı “Nömrəni göstər” düyməsinə basdıqda göstərilir. Mesajlarınızı yalnız yazışmanın tərəfləri və şikayət olduqda moderator görür.",
+            "Elanınız, adınız və elanın yeri hamıya görünür. E-poçt ünvanınızı başqa istifadəçilər görmür. Hesabınızda telefon nömrəsi varsa, o, alıcı “Nömrəni göstər” və ya “WhatsApp” düyməsinə basdıqda göstərilir. Mesajlarınızı yalnız yazışmanın tərəfləri və şikayət olduqda moderator görür.",
           ],
         },
         {
@@ -361,13 +362,7 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Sizin hüquqlarınız",
           paragraphs: [
-            "Elanlarınızı istənilən vaxt dəyişə və silə bilərsiniz. Hesabınızı və ya məlumatlarınızı silmək istəsəniz, tətbiqdə dəstək xidmətinə yazın.",
-          ],
-        },
-        {
-          heading: "Əlaqə",
-          paragraphs: [
-            "Məxfiliklə bağlı sualları tətbiqdə kabinetinizdən dəstək xidmətinə yazın.",
+            "Elanlarınızı istənilən vaxt dəyişə və silə bilərsiniz. Hesabınızı “Ayarlar” səhifəsində “Hesabı sil” düyməsi ilə silə bilərsiniz: adınız, şəkliniz, e-poçt ünvanınız və Google hesabınızla əlaqə silinir, elanlarınız saytdan götürülür.",
           ],
         },
       ],
@@ -380,8 +375,8 @@ export const infoPages: Record<Lang, InfoPages> = {
           id: "elan",
           question: "Elanı necə yerləşdirim?",
           answer: [
-            "“Elan yerləşdir” düyməsinə basın və telefon nömrənizlə daxil olun. Kodu SMS və ya WhatsApp ilə alacaqsınız.",
-            "Sonra 4 addım: 1) kateqoriyanı seçin, 2) şəkilləri əlavə edin, 3) məlumatı və qiyməti yazın, 4) yeri xəritədə göstərin. Elan moderator yoxladıqdan sonra hamıya görünəcək.",
+            "“Elan yerləşdir” düyməsinə basın və Google hesabınızla daxil olun. Elan yerləşdirmək pulsuzdur.",
+            "Sonra 4 addım: 1) kateqoriyanı seçin, 2) şəkilləri əlavə edin, 3) məlumatı və qiyməti yazın, 4) yeri xəritədə göstərin. Elan dərhal hamıya görünəcək.",
           ],
         },
         {
@@ -396,7 +391,8 @@ export const infoPages: Record<Lang, InfoPages> = {
           id: "elaqe",
           question: "Satıcı ilə necə əlaqə saxlayım?",
           answer: [
-            "Elanın səhifəsində üç yol var: “Nömrəni göstər” — zəng etmək üçün, “WhatsApp” — WhatsApp-da yazmaq üçün və “Mesaj yaz” — saytda yazışmaq üçün. Mesaj yazmaq üçün daxil olmalısınız.",
+            "Elanın səhifəsində “Mesaj yaz” düyməsinə basın və satıcı ilə saytda yazışın. Bunun üçün daxil olmalısınız.",
+            "Satıcının telefon nömrəsi varsa, səhifədə “Nömrəni göstər” və “WhatsApp” düymələri də olur.",
           ],
         },
         {
@@ -415,18 +411,17 @@ export const infoPages: Record<Lang, InfoPages> = {
           ],
         },
         {
-          id: "vip",
-          question: "VIP və “İrəli çək” nədir?",
+          id: "pulsuz",
+          question: "Saytdan istifadə pulludur?",
           answer: [
-            "Elan yerləşdirmək pulsuzdur. “İrəli çək” elanınızı siyahının yuxarısına qaldırır. VIP elanı 7 və ya 30 gün ayrıca seçilmiş yerdə göstərir.",
-            "Bunları kabinetdə “Elanlarım” bölməsindən edə bilərsiniz. Qiymət ödənişdən əvvəl göstərilir.",
+            "Xeyr. Elan yerləşdirmək, elanlara baxmaq və yazışmaq pulsuzdur. Hazırda saytda pullu xidmət yoxdur.",
           ],
         },
         {
           id: "satildi",
           question: "Malım satıldı. Nə edim?",
           answer: [
-            "Kabinetdə elanı açın və “Satıldı” kimi qeyd edin və ya silin. Belə olduqda sizə artıq zəng etməyəcəklər.",
+            "Kabinetdə elanı açın və “Satıldı” kimi qeyd edin və ya silin. Belə olduqda alıcılar malın artıq olmadığını biləcək.",
           ],
         },
       ],
@@ -434,8 +429,8 @@ export const infoPages: Record<Lang, InfoPages> = {
   },
   ru: {
     about: {
-      title: "О kəndli.az",
-      lead: "kəndli.az — простой сайт сельскохозяйственных объявлений. Здесь можно найти и подать объявления о земле, технике, урожае, животных и услугах.",
+      title: "О siftə.az",
+      lead: "siftə.az — простой сайт сельскохозяйственных объявлений. Здесь можно найти и подать объявления о земле, технике, урожае, животных и услугах.",
       sections: [
         {
           heading: "Что это за сайт",
@@ -458,15 +453,15 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Как это работает",
           paragraphs: [
-            "Вы входите по номеру телефона. Код приходит по SMS или в WhatsApp, пароль не нужен.",
+            "Вы входите через свой аккаунт Google, отдельный пароль создавать не нужно. Пользоваться сайтом можно бесплатно.",
             "Объявление подаётся за 4 шага: категория, фото, описание и цена, место. Сайт сам считает цену за 1 сот, 1 килограмм или 1 час, чтобы покупателю было удобно сравнивать.",
-            "Покупатель звонит продавцу, пишет в WhatsApp или отправляет сообщение на сайте.",
+            "Покупатель пишет продавцу сообщение на сайте. Если у продавца указан номер, ему можно также позвонить или написать в WhatsApp.",
           ],
         },
         {
           heading: "Как работает модерация",
           paragraphs: [
-            "Каждое новое объявление сначала проверяется автоматически: запрещённые слова, нереальные цены и повторы одного и того же объявления. Затем объявление просматривает модератор. Всем оно становится видно только после одобрения.",
+            "Новое объявление сразу видно всем. После публикации оно проверяется автоматически: запрещённые слова, нереальные цены и слишком много объявлений от одного пользователя за день. Подозрительные объявления смотрит модератор и скрывает те, что нарушают правила.",
             "Пользователи могут пожаловаться на объявление, комментарий или переписку. Модератор рассматривает жалобу и при необходимости скрывает объявление или блокирует аккаунт. Имя того, кто пожаловался, продавцу не показывается.",
           ],
         },
@@ -481,7 +476,7 @@ export const infoPages: Record<Lang, InfoPages> = {
     },
     rules: {
       title: "Правила объявлений",
-      lead: "Эти правила защищают покупателя и продавца. Объявления, которые им не соответствуют, не публикуются или скрываются.",
+      lead: "Эти правила защищают покупателя и продавца. Объявления публикуются сразу, а те, что не соответствуют правилам, потом скрываются.",
       sections: [
         {
           heading: "Что можно размещать",
@@ -528,15 +523,15 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Против мошенничества",
           paragraphs: [
-            "Не отправляйте деньги, не увидев товар. Никому не сообщайте данные карты и SMS-коды. kəndli.az никогда не просит код по телефону.",
+            "Не отправляйте деньги, не увидев товар. Никому не сообщайте данные карты и SMS-коды. siftə.az никогда не просит у вас код или пароль.",
             "Если вы видите подозрительное объявление или сообщение, нажмите «Пожаловаться».",
           ],
         },
         {
-          heading: "VIP и поднятие",
+          heading: "Сайт бесплатный",
           paragraphs: [
-            "Подать объявление бесплатно. При желании объявление можно показать большему числу покупателей с помощью платной услуги: «Поднять» переносит объявление в начало списка, а VIP показывает его на отдельном выделенном месте в течение определённого срока.",
-            "Цена и срок ясно показываются до оплаты. Платная услуга не гарантирует продажу. Объявление, нарушающее правила, может быть скрыто, даже если оно VIP.",
+            "Подавать и смотреть объявления, а также переписываться можно бесплатно. Сейчас на сайте нет платных услуг.",
+            "Если кто-то просит у вас деньги от имени siftə.az, не отправляйте их и пожалуйтесь на него.",
           ],
         },
         {
@@ -555,8 +550,9 @@ export const infoPages: Record<Lang, InfoPages> = {
           heading: "Какие данные мы собираем",
           paragraphs: [],
           list: [
-            "ваш номер телефона — для входа и чтобы покупатели могли с вами связаться;",
-            "ваше имя и фото профиля, если вы сами их добавите;",
+            "данные, которые мы получаем от Google при входе: постоянный номер (ID) вашего аккаунта Google — чтобы узнать вас в следующий раз, адрес эл. почты — чтобы показать вам, через какой аккаунт вы вошли, имя — чтобы при первом входе предложить его как имя на сайте;",
+            "ваше имя на сайте и фото профиля, если вы сами их добавите;",
+            "ваш номер телефона, если аккаунт создан по номеру;",
             "ваши объявления: текст, цена, фотографии и голосовое описание;",
             "сообщения и комментарии, которые вы пишете на сайте;",
             "место, которое вы сами выбрали на карте для объявления (село или примерная точка);",
@@ -577,7 +573,7 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Кто это видит",
           paragraphs: [
-            "Ваше объявление, имя и место объявления видны всем. Номер телефона показывается, когда покупатель нажимает «Показать номер». Ваши сообщения видят только участники переписки, а при жалобе — модератор.",
+            "Ваше объявление, имя и место объявления видны всем. Адрес вашей эл. почты другие пользователи не видят. Если в аккаунте есть номер телефона, он показывается, когда покупатель нажимает «Показать номер» или «WhatsApp». Ваши сообщения видят только участники переписки, а при жалобе — модератор.",
           ],
         },
         {
@@ -595,13 +591,7 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Ваши права",
           paragraphs: [
-            "Вы можете в любое время изменить или удалить свои объявления. Если хотите удалить аккаунт или свои данные, напишите в службу поддержки в приложении.",
-          ],
-        },
-        {
-          heading: "Связь",
-          paragraphs: [
-            "Вопросы о конфиденциальности задавайте службе поддержки из своего кабинета в приложении.",
+            "Вы можете в любое время изменить или удалить свои объявления. Аккаунт можно удалить на странице «Настройки» кнопкой «Удалить аккаунт»: имя, фото, адрес эл. почты и связь с аккаунтом Google удаляются, объявления снимаются с сайта.",
           ],
         },
       ],
@@ -614,8 +604,8 @@ export const infoPages: Record<Lang, InfoPages> = {
           id: "elan",
           question: "Как подать объявление?",
           answer: [
-            "Нажмите «Подать объявление» и войдите по номеру телефона. Код придёт по SMS или в WhatsApp.",
-            "Дальше 4 шага: 1) выберите категорию, 2) добавьте фото, 3) напишите описание и цену, 4) укажите место на карте. Объявление станет видно всем после проверки модератором.",
+            "Нажмите «Подать объявление» и войдите через аккаунт Google. Подать объявление можно бесплатно.",
+            "Дальше 4 шага: 1) выберите категорию, 2) добавьте фото, 3) напишите описание и цену, 4) укажите место на карте. Объявление сразу станет видно всем.",
           ],
         },
         {
@@ -630,7 +620,8 @@ export const infoPages: Record<Lang, InfoPages> = {
           id: "elaqe",
           question: "Как связаться с продавцом?",
           answer: [
-            "На странице объявления есть три способа: «Показать номер» — чтобы позвонить, «WhatsApp» — чтобы написать в WhatsApp, и «Написать» — чтобы переписываться на сайте. Для сообщений нужно войти.",
+            "На странице объявления нажмите «Написать» и переписывайтесь с продавцом на сайте. Для этого нужно войти.",
+            "Если у продавца указан номер телефона, на странице есть и кнопки «Показать номер» и «WhatsApp».",
           ],
         },
         {
@@ -649,18 +640,17 @@ export const infoPages: Record<Lang, InfoPages> = {
           ],
         },
         {
-          id: "vip",
-          question: "Что такое VIP и «Поднять»?",
+          id: "pulsuz",
+          question: "Сайт платный?",
           answer: [
-            "Подать объявление бесплатно. «Поднять» переносит ваше объявление в начало списка. VIP показывает объявление на отдельном выделенном месте 7 или 30 дней.",
-            "Это можно сделать в кабинете, в разделе «Мои объявления». Цена показывается до оплаты.",
+            "Нет. Подавать и смотреть объявления, а также переписываться можно бесплатно. Сейчас на сайте нет платных услуг.",
           ],
         },
         {
           id: "satildi",
           question: "Мой товар продан. Что делать?",
           answer: [
-            "Откройте объявление в кабинете и отметьте его как «Продано» или удалите. Тогда вам перестанут звонить.",
+            "Откройте объявление в кабинете и отметьте его как «Продано» или удалите. Тогда покупатели увидят, что товара уже нет.",
           ],
         },
       ],

@@ -96,6 +96,7 @@
     <string name="inbox_err_account_blocked">Hesabınız bloklanıb, mesaj yazmaq olmur.</string>
     <string name="inbox_err_too_fast">Çox tez-tez yazırsınız. Bir dəqiqə gözləyin.</string>
     <string name="inbox_err_contact_limit">Çox nömrəyə baxdınız. Bir saat sonra yenə cəhd edin.</string>
+    <string name="inbox_err_no_phone">Bu satıcının nömrəsi yoxdur. Ona burada yazın.</string>
     <string name="inbox_err_demo_listing">Bu nümunə elandır, satıcının nömrəsi yoxdur.</string>
     <string name="inbox_err_listing_gone">Bu elan artıq aktiv deyil.</string>
     <string name="inbox_err_voice_too_long">Səsli mesaj çox uzundur. 1 dəqiqədən qısa yazın.</string>

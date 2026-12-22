@@ -132,7 +132,7 @@ export function Composer({
     if (r.recorder.state !== "inactive") r.recorder.stop();
   }
 
-  const quick = [s.quickYes, s.quickAddress, s.quickCall];
+  const quick = [s.quickYes, s.quickAddress];
 
   return (
     <div className="border-t border-line bg-white px-3 pb-3 pt-2 sm:px-4">

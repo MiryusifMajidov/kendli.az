@@ -83,6 +83,7 @@ export class ChatService {
         otherAvatarUrl: users.avatarUrl,
         otherVerifiedLevel: users.verifiedLevel,
         otherDeletedAt: users.deletedAt,
+        otherCanCall: sql<boolean>`${users.phone} is not null and ${users.id} = ${conversations.sellerId}`,
         // Same ordering as message paging so type and body always come from the same row.
         lastType: sql<MessageType | null>`(select m.type from messages m
           where m.conversation_id = ${conversations.id} order by m.created_at desc, m.id desc limit 1)`,
@@ -119,6 +120,8 @@ export class ChatService {
         avatarUrl: r.otherDeletedAt ? null : r.otherAvatarUrl,
         verifiedLevel: r.otherDeletedAt ? 0 : r.otherVerifiedLevel,
         deleted: r.otherDeletedAt !== null,
+        /** Only a seller who has a number can be called; buyers are never exposed. */
+        canCall: r.otherDeletedAt === null && r.otherCanCall,
       },
       lastMessage: r.lastType ? buildPreview(r.lastType, r.lastBody) : null,
       unreadCount: r.unreadCount,

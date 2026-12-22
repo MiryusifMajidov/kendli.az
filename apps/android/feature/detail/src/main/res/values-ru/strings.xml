@@ -7,6 +7,7 @@
     <string name="detail_err_sign_in">Для этого нужно войти.</string>
     <string name="detail_err_rate_limited">Слишком много попыток. Попробуйте через минуту.</string>
     <string name="detail_err_contact_rate_limited">Вы открыли слишком много номеров. Попробуйте через час.</string>
+    <string name="detail_err_no_phone">У этого продавца нет номера. Напишите ему сообщение.</string>
     <string name="detail_err_demo_listing">Это пример объявления, у продавца нет номера.</string>
     <string name="detail_err_translation">Перевод сейчас недоступен. Попробуйте чуть позже.</string>
     <string name="detail_err_already_reported">Вы уже отправили жалобу.</string>
@@ -106,6 +107,7 @@
     <string name="detail_call">Позвонить</string>
     <string name="detail_whatsapp">WhatsApp</string>
     <string name="detail_write">Написать</string>
+    <string name="detail_write_seller">Написать продавцу</string>
     <string name="detail_stats">Статистика</string>
     <string name="detail_edit">Изменить</string>
     <string name="detail_status_pending_title">Объявление на проверке</string>

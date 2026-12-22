@@ -1,4 +1,4 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
 
@@ -17,8 +17,17 @@ export interface Checkout {
 }
 
 export interface PaymentProvider {
-  readonly name: 'test' | 'bank';
+  readonly name: 'off' | 'test' | 'bank';
   createCheckout(req: CheckoutRequest): Promise<Checkout>;
+}
+
+/** The free version: nothing is sold. */
+export class DisabledPaymentProvider implements PaymentProvider {
+  readonly name = 'off' as const;
+
+  async createCheckout(): Promise<Checkout> {
+    throw new NotFoundException({ code: 'promotions_disabled' });
+  }
 }
 
 /** Confirms payments through our own endpoint without moving money. Refused in production. */
@@ -46,8 +55,9 @@ export class BankPaymentProvider implements PaymentProvider {
 export const paymentProviderFactory = {
   provide: PAYMENT_PROVIDER,
   inject: [ConfigService],
-  useFactory: (config: ConfigService<Env, true>): PaymentProvider =>
-    config.get('PAYMENT_PROVIDER', { infer: true }) === 'bank'
-      ? new BankPaymentProvider()
-      : new TestPaymentProvider(config.get('APP_ENV', { infer: true })),
+  useFactory: (config: ConfigService<Env, true>): PaymentProvider => {
+    const provider = config.get('PAYMENT_PROVIDER', { infer: true });
+    if (provider === 'off') return new DisabledPaymentProvider();
+    return provider === 'bank' ? new BankPaymentProvider() : new TestPaymentProvider(config.get('APP_ENV', { infer: true }));
+  },
 };

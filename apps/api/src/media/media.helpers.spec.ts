@@ -96,7 +96,7 @@ describe('isPermutation', () => {
 
 describe('public URLs', () => {
   it('joins base and key without double slashes', () => {
-    expect(buildPublicUrl('/media/kendli-media/', 'avatars/x.webp')).toBe('/media/kendli-media/avatars/x.webp');
+    expect(buildPublicUrl('/media/sifte-media/', 'avatars/x.webp')).toBe('/media/sifte-media/avatars/x.webp');
   });
   it('never exposes private keys', () => {
     expect(() => buildPublicUrl('/media/b', verificationKey(USER, PHOTO, 'front'))).toThrow();
@@ -104,7 +104,7 @@ describe('public URLs', () => {
 });
 
 describe('ownedAvatarKey', () => {
-  const base = 'https://kendli.az/media/kendli-media';
+  const base = 'https://sifte.az/media/sifte-media';
   it('returns the key of our own previous avatar', () => {
     expect(ownedAvatarKey(base, `${base}/avatars/${USER}/a.webp`, USER)).toBe(`avatars/${USER}/a.webp`);
   });

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "az.kendli.core.ui"
+    namespace = "az.sifte.core.ui"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

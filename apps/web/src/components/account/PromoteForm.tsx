@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { formatAzn } from "@kendli/shared";
+import { formatAzn } from "@sifte/shared";
 import { buyPromotion } from "@/lib/actions/account";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { errorText, fill, type AccountErrorStrings, type AccountStrings } from "@/i18n/account";

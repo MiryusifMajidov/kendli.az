@@ -2,7 +2,7 @@
 <resources>
     <!-- Wizard -->
     <string name="post_title">Elan yerləşdir</string>
-    <string name="post_signin_reason">Elan yerləşdirmək üçün telefon nömrənizlə daxil olun.</string>
+    <string name="post_signin_reason">Elan yerləşdirmək üçün hesabınıza daxil olun.</string>
     <string name="post_step_of">Addım %1$d / %2$d</string>
     <string name="post_step_category">Kateqoriya</string>
     <string name="post_step_photos">Şəkillər</string>
@@ -125,7 +125,7 @@
     <string name="post_rent_basis">Qiyməti nəyə görə yazırsınız?</string>
     <string name="post_service_basis">Qiyməti nəyə görə yazırsınız?</string>
     <string name="post_service_negotiable">Qiymət razılaşma ilə</string>
-    <string name="post_service_negotiable_note">Qiymət yazılmayacaq. Alıcı sizə zəng edib qiyməti danışacaq.</string>
+    <string name="post_service_negotiable_note">Qiymət yazılmayacaq. Alıcı sizinlə əlaqə saxlayıb qiyməti danışacaq.</string>
     <string name="post_example_saat">Məsələn: 8 saat = %1$s</string>
     <string name="post_example_gun">Məsələn: 7 gün = %1$s</string>
     <string name="post_example_ay">Məsələn: 3 ay = %1$s</string>

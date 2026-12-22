@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "az.kendli.feature.profile"
+    namespace = "az.sifte.feature.profile"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

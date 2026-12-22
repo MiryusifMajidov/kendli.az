@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatAzn } from "@kendli/shared";
+import { formatAzn } from "@sifte/shared";
 import { serverApi, ServerApiError } from "@/lib/server/api";
 import { getSession } from "@/lib/server/session";
 import { ListingCard } from "@/components/ListingCard";
@@ -27,9 +27,9 @@ type Params = PageProps<"/elan/[id]">["params"];
 /** Public data only (no viewer token), so the metadata is the same for every visitor and crawler. */
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
-  if (!UUID_RE.test(id)) return { title: "kəndli.az" };
+  if (!UUID_RE.test(id)) return { title: "siftə.az" };
   const data = await serverApi<ListingFull>(`/listings/${id}/full`, { auth: false }).catch(() => null);
-  if (!data) return { title: "kəndli.az" };
+  if (!data) return { title: "siftə.az" };
   const l = data.listing;
   const price = l.priceTotalQ != null ? formatAzn(l.priceTotalQ) : "";
   const description = [price, l.village, l.description.replace(/\s+/g, " ").slice(0, 150)].filter(Boolean).join(" · ");
@@ -101,7 +101,7 @@ async function Detail({ params }: { params: Params }) {
   return (
     <div className="flex flex-col gap-10">
       {isPublic && !data.isOwner && <ViewTracker listingId={l.id} />}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:gap-8">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:gap-8">
         {/* Gallery and title */}
         <div className="flex min-w-0 flex-col gap-5">
           <nav aria-label={s.breadcrumb} className="text-[15px] text-muted">
@@ -115,8 +115,8 @@ async function Detail({ params }: { params: Params }) {
           <header className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-1.5">
               <span className="inline-flex h-8 items-center rounded-full bg-field-soft px-3 text-sm font-bold text-field-dark">{categoryLabel}</span>
-              {data.type && <span className="inline-flex h-8 items-center rounded-full bg-[#ece9e1] px-3 text-sm font-semibold text-ink-2">{data.otherText || (lang === "ru" ? data.type.nameRu : data.type.nameAz)}</span>}
-              {qty && <span className="inline-flex h-8 items-center rounded-full bg-[#ece9e1] px-3 text-sm font-semibold text-ink-2">{qty}</span>}
+              {data.type && <span className="inline-flex h-8 items-center rounded-full bg-[#e8ede5] px-3 text-sm font-semibold text-ink-2">{data.otherText || (lang === "ru" ? data.type.nameRu : data.type.nameAz)}</span>}
+              {qty && <span className="inline-flex h-8 items-center rounded-full bg-[#e8ede5] px-3 text-sm font-semibold text-ink-2">{qty}</span>}
             </div>
             <h1 className="break-words text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{l.title}</h1>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-base text-ink-2">
@@ -143,8 +143,8 @@ async function Detail({ params }: { params: Params }) {
                 </div>
               ) : isPublic ? (
                 <>
-                  <ContactActions listingId={l.id} s={s} />
-                  <p className="text-[13px] text-muted">{s.contactHint}</p>
+                  <ContactActions listingId={l.id} hasPhone={data.seller.hasPhone} s={s} />
+                  <p className="text-[13px] text-muted">{data.seller.hasPhone ? s.contactHint : s.contactHintChat}</p>
                 </>
               ) : null}
               {isPublic && (
@@ -160,7 +160,7 @@ async function Detail({ params }: { params: Params }) {
             </div>
 
             <Link href={`/satici/${data.seller.id}`} className="group flex items-center gap-3 rounded-3xl border border-line bg-white p-4 hover:border-field">
-              <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-[#e9dec7] text-xl font-extrabold text-ink-2">
+              <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-[#dce8dc] text-xl font-extrabold text-ink-2">
                 {data.seller.avatarUrl ? <img src={data.seller.avatarUrl} alt="" className="size-full object-cover" /> : sellerName.charAt(0).toUpperCase()}
               </span>
               <span className="flex min-w-0 flex-col">
@@ -251,7 +251,7 @@ async function Detail({ params }: { params: Params }) {
 
 function DetailSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true">
       <div className="flex flex-col gap-4">
         <div className="aspect-[16/10] animate-pulse rounded-3xl bg-line" />
         <div className="h-10 w-3/4 animate-pulse rounded-xl bg-line" />

@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
-  transpilePackages: ["@kendli/shared"],
+  transpilePackages: ["@sifte/shared"],
   experimental: {
     // Photos and voice notes go through Server Actions; the default 1 MB is too small for a phone photo.
     serverActions: { bodySizeLimit: "4mb" },

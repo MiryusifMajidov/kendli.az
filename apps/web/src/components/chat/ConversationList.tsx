@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { formatAzn } from "@kendli/shared";
+import { formatAzn } from "@sifte/shared";
 import { VerifiedMark } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import type { InboxStrings } from "@/i18n/inbox";

@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "kendli"
+rootProject.name = "sifte"
 include(":app")
 include(":core:designsystem")
 include(":core:model")

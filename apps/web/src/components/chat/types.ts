@@ -23,7 +23,7 @@ export interface MessagesPage {
 export interface ConversationSummary {
   id: string;
   listing: { id: string; title: string; priceTotalQ: number | null; photoKey: string | null; photoUrl: string | null };
-  otherParty: { id: string; name: string | null; avatarUrl: string | null; verifiedLevel: number; deleted: boolean };
+  otherParty: { id: string; name: string | null; avatarUrl: string | null; verifiedLevel: number; deleted: boolean; canCall: boolean };
   lastMessage: string | null;
   unreadCount: number;
   updatedAt: string;

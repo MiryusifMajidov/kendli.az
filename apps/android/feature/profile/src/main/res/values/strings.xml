@@ -3,7 +3,7 @@
     <!-- Profile tab -->
     <string name="profile_title">Profil</string>
     <string name="profile_guest_title">Hesabınıza daxil olun</string>
-    <string name="profile_guest_body">Nömrənizlə 1 dəqiqədə daxil olun. Parol lazım deyil.</string>
+    <string name="profile_guest_body">1 dəqiqədə daxil olun. Parol lazım deyil.</string>
     <string name="profile_guest_benefit_post">Pulsuz elan yerləşdirin</string>
     <string name="profile_guest_benefit_save">Bəyəndiyiniz elanları saxlayın</string>
     <string name="profile_guest_benefit_chat">Satıcılara birbaşa yazın</string>
@@ -11,18 +11,19 @@
     <string name="profile_sign_in">Daxil ol</string>
     <string name="profile_sign_out">Çıxış</string>
     <string name="profile_sign_out_title">Hesabdan çıxırsınız?</string>
-    <string name="profile_sign_out_body">Elanlarınız yerində qalacaq. İstədiyiniz vaxt nömrənizlə yenidən daxil ola bilərsiniz.</string>
+    <string name="profile_sign_out_body">Elanlarınız yerində qalacaq. İstədiyiniz vaxt yenidən daxil ola bilərsiniz.</string>
     <string name="profile_change_photo">Profil şəklini dəyiş</string>
     <string name="profile_edit_name">Adı dəyiş</string>
     <string name="profile_no_name">Adınızı yazın</string>
     <string name="profile_phone_verified">Nömrə təsdiqlənib</string>
+    <string name="profile_account_verified">Hesab təsdiqlənib</string>
     <string name="profile_name_title">Adınız</string>
     <string name="profile_name_hint">Alıcılar bu adı görəcək.</string>
     <string name="profile_name_label">Ad və soyad</string>
     <string name="profile_verified_title">Təsdiqlənmiş satıcı</string>
     <string name="profile_verified_body">Elanlarınızın yanında mavi nişan görünür.</string>
     <string name="profile_become_verified">Təsdiqlənmiş satıcı ol</string>
-    <string name="profile_verify_why">Mavi nişanlı satıcılara alıcılar daha çox zəng edir.</string>
+    <string name="profile_verify_why">Mavi nişanlı satıcılara alıcılar daha çox güvənir.</string>
     <string name="profile_verify_pending_short">Sənədləriniz yoxlanılır.</string>
     <string name="profile_verify_progress">%1$d / %2$d şərt tamamdır</string>
     <string name="profile_stat_listings">Elanlar</string>
@@ -53,7 +54,7 @@
     <string name="profile_action_sold">Satıldı</string>
     <string name="profile_action_delete">Sil</string>
     <string name="profile_sold_title">Satıldı kimi qeyd edilsin?</string>
-    <string name="profile_sold_body">Elan \"Satılıb\" bölməsinə keçəcək və alıcılar daha zəng etməyəcək.</string>
+    <string name="profile_sold_body">Elan \"Satılıb\" bölməsinə keçəcək və alıcılar daha sizi narahat etməyəcək.</string>
     <string name="profile_delete_title">Elan silinsin?</string>
     <string name="profile_delete_body">Elan artıq heç kimə görünməyəcək.</string>
     <string name="profile_load_more">Daha çox göstər</string>
@@ -63,6 +64,7 @@
     <string name="profile_menu_inbox">Gələnlər</string>
     <string name="profile_menu_settings">Ayarlar</string>
     <string name="profile_menu_help">Kömək</string>
+    <string name="profile_menu_privacy">Məxfilik siyasəti</string>
     <string name="profile_notice_sold">Elan satılmış kimi qeyd edildi.</string>
     <string name="profile_notice_deleted">Elan silindi.</string>
     <string name="profile_notice_name">Adınız yadda saxlanıldı.</string>
@@ -110,6 +112,8 @@
     <!-- Promote -->
     <string name="profile_promote_title">İrəli çək / VIP</string>
     <string name="profile_promote_intro">Elanınızı daha çox adam görsün. Birini seçin:</string>
+    <string name="profile_promote_free_title">Hazırda bütün elanlar pulsuzdur</string>
+    <string name="profile_promote_free_body">İrəli çəkmə və VIP hələlik yoxdur. Elanınız onsuz da hamıya görünür.</string>
     <string name="profile_promo_bump">İrəli çək</string>
     <string name="profile_promo_bump_body">Elan bir dəfə siyahının ən yuxarısına qalxır.</string>
     <string name="profile_promo_vip7">VIP 7 gün</string>
@@ -164,7 +168,7 @@
     <string name="profile_verify_title">Təsdiqlənmiş satıcı</string>
     <string name="profile_verify_intro">Mavi nişan alıcılara sizin real adam olduğunuzu göstərir.</string>
     <string name="profile_verify_conditions">3 şərt</string>
-    <string name="profile_verify_cond_phone">Nömrə təsdiqlənib</string>
+    <string name="profile_verify_cond_account">Hesab təsdiqlənib</string>
     <string name="profile_verify_cond_age">30 gündür platformadasınız və təsdiqlənmiş şikayət yoxdur</string>
     <string name="profile_verify_cond_id">Şəxsiyyət vəsiqəsi yoxlanılıb</string>
     <string name="profile_verify_done_label">Tamam</string>

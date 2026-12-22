@@ -15,22 +15,22 @@ jobs:
     services:
       postgres:
         image: postgis/postgis:17-3.5
-        env: { POSTGRES_USER: kendli, POSTGRES_PASSWORD: kendli, POSTGRES_DB: kendli }
+        env: { POSTGRES_USER: sifte, POSTGRES_PASSWORD: sifte, POSTGRES_DB: sifte }
         ports: ["5432:5432"]
-        options: --health-cmd "pg_isready -U kendli" --health-interval 5s --health-retries 20
+        options: --health-cmd "pg_isready -U sifte" --health-interval 5s --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run build -w @kendli/shared
-      - run: npm test -w @kendli/shared
+      - run: npm run build -w @sifte/shared
+      - run: npm test -w @sifte/shared
       - name: API — types and tests
         working-directory: apps/api
         run: npx tsc --noEmit -p tsconfig.json && npx vitest run
       - name: API — migrations apply on a clean database
         working-directory: apps/api
-        env: { DATABASE_URL: "postgres://kendli:kendli@localhost:5432/kendli" }
+        env: { DATABASE_URL: "postgres://sifte:sifte@localhost:5432/sifte" }
         run: npm run build && node dist/migrate.js
       - name: Web — build
         working-directory: apps/web
@@ -49,5 +49,5 @@ jobs:
       - run: ./gradlew --console=plain testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: kendli-debug-apk
+          name: sifte-debug-apk
           path: apps/android/app/build/outputs/apk/debug/*.apk

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { UNITS } from '@kendli/shared';
+import { UNITS } from '@sifte/shared';
 import { BoundaryInput } from './boundary.js';
 
 /** 100 million manat — anything above is a typo or abuse. */

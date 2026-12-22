@@ -1,24 +1,30 @@
 @import "tailwindcss";
 
-/* Design tokens from the kəndli.az canvas (component library board). */
+/*
+ * siftə.az tokens. Bottle green carries text and main actions, sunflower yellow (wheat) belongs to the brand
+ * and to one action only: posting a listing. Yellow never carries white text or stands alone as text.
+ * Keep in step with apps/android/core/designsystem Theme.kt.
+ */
 @theme {
-  --color-field: #146b3a;
-  --color-field-dark: #0f5a30;
-  --color-field-soft: #e4f0e7;
-  --color-wheat: #f0b23b;
-  --color-verify: #2e7cf6;
-  --color-ink: #161a16;
-  --color-ink-2: #3e443c;
-  --color-muted: #5a6158;
-  --color-ground: #f7f5f0;
-  --color-line: #e6e2d8;
-  --color-line-strong: #d9d4c8;
+  --color-field: #0f4a35;
+  --color-field-dark: #0a3526;
+  --color-field-soft: #e3efe6;
+  --color-wheat: #ffc52e;
+  /* The leaf in the logo; decoration only, too light for text. */
+  --color-leaf: #2f9e4f;
+  --color-verify: #1d6fe0;
+  --color-ink: #0e1f17;
+  --color-ink-2: #35463d;
+  --color-muted: #53635a;
+  --color-ground: #f4f6f1;
+  --color-line: #dde3da;
+  --color-line-strong: #c6d0c3;
   --color-danger: #b42318;
   --font-sans: var(--font-onest), system-ui, sans-serif;
-  --radius-card: 18px;
+  --radius-card: 14px;
 }
 
 html { -webkit-text-size-adjust: 100%; }
 body { background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); }
-::selection { background: var(--color-field-soft); }
+::selection { background: var(--color-wheat); color: var(--color-ink); }
 :focus-visible { outline: 3px solid var(--color-field); outline-offset: 2px; border-radius: 6px; }

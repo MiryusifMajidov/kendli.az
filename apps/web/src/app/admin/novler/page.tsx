@@ -27,7 +27,7 @@ async function Types({ searchParams }: { searchParams: Promise<Record<string, st
         label={s.categoryFilter}
         items={CATEGORIES.map((c) => ({ value: c, label: categoryLabel(s, c) }))}
       />
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
         {types.length === 0 ? (
           <EmptyState>{s.typesEmpty}</EmptyState>
         ) : (
@@ -47,7 +47,7 @@ async function Types({ searchParams }: { searchParams: Promise<Record<string, st
                     <td className="px-4 py-3 font-semibold text-ink">
                       <span className="break-words">{ty.nameAz}</span>
                       {ty.isOther && (
-                        <span className="ml-2 inline-flex h-6 items-center rounded-md bg-[#ece9e1] px-2 text-xs font-bold text-ink-2">{s.otherBadge}</span>
+                        <span className="ml-2 inline-flex h-6 items-center rounded-md bg-[#e8ede5] px-2 text-xs font-bold text-ink-2">{s.otherBadge}</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-ink-2" lang="ru">{ty.nameRu}</td>

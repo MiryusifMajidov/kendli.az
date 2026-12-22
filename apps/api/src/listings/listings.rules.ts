@@ -1,4 +1,4 @@
-import { derivePrice } from '@kendli/shared';
+import { derivePrice } from '@sifte/shared';
 import { MAX_PRICE_Q } from './listings.dto.js';
 
 export type StoredPriceMode = 'total' | 'unit' | 'negotiable';

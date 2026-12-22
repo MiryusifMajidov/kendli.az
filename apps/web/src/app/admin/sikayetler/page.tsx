@@ -14,7 +14,7 @@ interface Report {
   reporterId: string;
   targetType: TargetType;
   targetId: string;
-  targetUser: { id: string; name: string | null; phone: string; blockedAt: string | null };
+  targetUser: { id: string; name: string | null; phone: string | null; blockedAt: string | null };
   reason: string;
   note: string | null;
   status: string;
@@ -96,7 +96,7 @@ async function Reports({ searchParams }: { searchParams: Promise<Record<string, 
                       <p className="text-base text-ink-2">
                         {s.reportedUser}: <span className="font-semibold text-ink">{g.targetUser.name ?? s.noName}</span>
                         {" · "}
-                        <a href={`tel:${g.targetUser.phone}`} className="font-semibold text-field hover:underline">{g.targetUser.phone}</a>
+                        {g.targetUser.phone ? <a href={`tel:${g.targetUser.phone}`} className="font-semibold text-field hover:underline">{g.targetUser.phone}</a> : s.noPhone}
                         {g.targetUser.blockedAt && <span className="font-bold text-danger"> · {s.blocked}</span>}
                       </p>
                     </div>

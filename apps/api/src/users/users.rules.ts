@@ -1,4 +1,4 @@
-import { derivePrice, type PriceMode } from '@kendli/shared';
+import { derivePrice, type PriceMode } from '@sifte/shared';
 import type { ModerationMode } from '../config/env.js';
 
 /** Pure decisions for the users module, kept free of Nest and the database so they are unit-tested. */

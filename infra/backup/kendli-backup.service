@@ -1,7 +1,0 @@
-[Unit]
-Description=kəndli.az daily backup
-After=docker.service
-
-[Service]
-Type=oneshot
-ExecStart=/srv/kendli/src/infra/backup/kendli-backup.sh

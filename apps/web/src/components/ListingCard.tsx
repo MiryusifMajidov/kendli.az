@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { priceLabels } from "@kendli/shared";
+import { priceLabels } from "@sifte/shared";
 import { Badge } from "@/components/ui/Badge";
 
 export interface ListingCardData {
@@ -41,7 +41,7 @@ export function ListingCard({ item, viewsLabel, negotiable, lang = "az" }: { ite
   const t = TEXT[lang];
   const { main, perUnit } = priceLabels(item, lang);
   return (
-    <Link href={`/elan/${item.id}`} className="group block overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-lg">
+    <Link href={`/elan/${item.id}`} className="group block overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition-colors hover:border-field">
       <div className="relative aspect-[4/3] overflow-hidden bg-line">
         <img src={item.photoUrl || FALLBACK[item.category]} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-[1.03]" />
         <span className="absolute left-2.5 top-2.5 flex gap-1.5">

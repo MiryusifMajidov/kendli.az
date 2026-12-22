@@ -17,7 +17,7 @@ import { listings, payments, promotions } from '../database/schema/index.js';
 import { PAYMENT_PROVIDER, type PaymentProvider } from './payment-provider.js';
 import { PromotionActivationService } from './promotion-activation.service.js';
 import { PaymentWebhook, type PaymentHistoryQueryInput } from './promotions.dto.js';
-import { isWebhookSecretUsable, PROMOTION_PRICES_Q, verifySignature, type PromotionType } from './promotions.rules.js';
+import { isWebhookSecretUsable, priceList, PROMOTION_PRICES_Q, verifySignature, type PromotionType } from './promotions.rules.js';
 
 @Injectable()
 export class PromotionsService {
@@ -30,7 +30,14 @@ export class PromotionsService {
     private readonly config: ConfigService<Env, true>,
   ) {}
 
+  /** Empty while promotions are switched off. */
+  prices() {
+    return this.provider.name === 'off' ? [] : priceList();
+  }
+
   async purchase(userId: string, listingId: string, type: PromotionType) {
+    // Before anything is written: otherwise every attempt would leave a failed payment behind.
+    if (this.provider.name === 'off') throw new NotFoundException({ code: 'promotions_disabled' });
     const [listing] = await this.db
       .select({ userId: listings.userId, status: listings.status, title: listings.title })
       .from(listings)
@@ -80,6 +87,7 @@ export class PromotionsService {
   }
 
   async handleWebhook(rawBody: Buffer | undefined, signature: string | undefined) {
+    if (this.provider.name === 'off') throw new NotFoundException({ code: 'promotions_disabled' });
     // Requires NestFactory.create(..., { rawBody: true }); without it the signature cannot be checked.
     if (!rawBody) throw new InternalServerErrorException({ code: 'raw_body_unavailable' });
     const secret = this.config.get('PAYMENT_WEBHOOK_SECRET', { infer: true });
