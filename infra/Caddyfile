@@ -3,6 +3,16 @@
 {$SITE_ADDRESS::80} {
   encode zstd gzip
 
+  header {
+    X-Content-Type-Options nosniff
+    X-Frame-Options SAMEORIGIN
+    Referrer-Policy strict-origin-when-cross-origin
+    # Browsers ignore this one over plain HTTP, so it is harmless before the domain is on.
+    Strict-Transport-Security "max-age=31536000"
+    -X-Powered-By
+    -Via
+  }
+
   handle /api/* {
     reverse_proxy api:3000
   }

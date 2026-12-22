@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getLang, type Lang } from "@/i18n";
 import { infoPages, marketing, type InfoSection } from "@/i18n/marketing";
-import { INFO_PAGES, type InfoPageKey } from "./site";
+import { CONTACT_EMAIL, INFO_PAGES, type InfoPageKey } from "./site";
 
 /** Shared frame for the four information pages: title, lead, content and a side list of the other pages. */
 function InfoFrame({ lang, current, title, lead, children, navTitles, navLabel, footer }: {
@@ -78,7 +78,7 @@ function HelpCard({ title, text, linkLabel }: { title: string; text: string; lin
 async function load() {
   const lang = await getLang();
   const s = marketing[lang];
-  const navTitles: Record<InfoPageKey, string> = { about: s.navAbout, rules: s.footerRules, privacy: s.footerPrivacy, help: s.navHelp };
+  const navTitles: Record<InfoPageKey, string> = { about: s.navAbout, rules: s.footerRules, privacy: s.footerPrivacy, deletion: s.footerDeletion, help: s.navHelp };
   return { lang, s, pages: infoPages[lang], navTitles };
 }
 
@@ -98,6 +98,14 @@ export async function InfoPageView({ page }: { page: Exclude<InfoPageKey, "help"
       {content.sections.map((section) => (
         <Section key={section.heading} section={section} />
       ))}
+      {CONTACT_EMAIL && (page === "privacy" || page === "deletion") && (
+        <section>
+          <h2 className="text-2xl font-extrabold tracking-tight">{s.contactTitle}</h2>
+          <p className="mt-3 text-[17px] leading-relaxed text-ink-2">
+            {s.contactText} <a className="font-semibold text-field underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          </p>
+        </section>
+      )}
     </InfoFrame>
   );
 }
