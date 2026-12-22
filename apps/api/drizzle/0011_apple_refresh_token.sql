@@ -1,0 +1,1 @@
+ALTER TABLE "user_identities" ADD COLUMN "refresh_token" varchar(1024);

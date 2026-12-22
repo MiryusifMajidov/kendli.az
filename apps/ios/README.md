@@ -17,5 +17,6 @@ Windows-da iOS kodunun kompilyasiyasını yoxlamaq olur: `./gradlew :ios:compile
 - Debug test serverinə, Release `https://sifte.az/api` ünvanına qoşulur.
 - Google girişi: serverdə `GOOGLE_IOS_CLIENT_ID`. Apple girişi: serverdə `APPLE_BUNDLE_ID=az.sifte.app` və Apple Developer
   hesabında "Sign in with Apple" icazəsi.
-- Hələ ortaq deyil: elan səhifəsi, axtarış, çat, elan yerləşdirmə, profil. Həmin yerlər "Tezliklə" ekranını açır.
-- App Store-dan əvvəl: hesab silinəndə Apple tokeni də ləğv edilməlidir (Apple tələb edir).
+- Bütün ekranlar Android ilə ortaqdır. Fərqli olanlar: xəritə (Apple Maps), səslə axtarış (klaviaturanın mikrofonu), dil (iPhone ayarlarında).
+- Hesab silinəndə Apple tokeni ləğv olunur: serverdə `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` yazılmalıdır.
+- Mağaza üçün yığım: Codemagic, `codemagic.yaml` faylındakı `ios-release`.

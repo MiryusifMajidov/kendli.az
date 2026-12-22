@@ -11,8 +11,9 @@ import { DB, type Database } from '../database/database.module.js';
 import { users } from '../database/schema/index.js';
 import { REDIS } from '../redis/redis.module.js';
 import type { Redis } from 'ioredis';
+import { AppleTokensService } from './apple-tokens.service.js';
 import { forgetAccountStatus } from './auth.guard.js';
-import { verifyIdToken } from './id-token.js';
+import { verifyIdToken, type ProviderAccount } from './id-token.js';
 import { IdentitiesService } from './identities.service.js';
 import { OtpService } from './otp.service.js';
 import { TokensService } from './tokens.service.js';
@@ -20,6 +21,8 @@ import { TokensService } from './tokens.service.js';
 const RequestOtp = z.object({ phone: z.string().min(9).max(20), channel: z.enum(['sms', 'whatsapp']) });
 const VerifyOtp = z.object({ phone: z.string().min(9).max(20), code: z.string().regex(/^\d{4}$/) });
 const IdTokenLogin = z.object({ idToken: z.string().min(20).max(4096) });
+/** `authorizationCode`: single use, valid for five minutes; older app versions do not send it. */
+const AppleLogin = IdTokenLogin.extend({ authorizationCode: z.string().min(1).max(2048).optional() });
 const Refresh = z.object({ refreshToken: z.string().min(20) });
 
 function phoneOrThrow(raw: string) {
@@ -38,6 +41,7 @@ export class AuthController {
     @Inject(REDIS) private readonly redis: Redis,
     private readonly identities: IdentitiesService,
     private readonly config: ConfigService<Env, true>,
+    private readonly appleTokens: AppleTokensService,
   ) {}
 
   /** `suggestedName` is the Google name: new users see it in the name step and may change it before it is public. */
@@ -48,21 +52,24 @@ export class AuthController {
     const ours = [this.config.get('GOOGLE_WEB_CLIENT_ID', { infer: true }), this.config.get('GOOGLE_IOS_CLIENT_ID', { infer: true })]
       .filter((id): id is string => !!id);
     if (ours.length === 0) throw new NotFoundException({ code: 'google_login_disabled' });
-    return this.signInWith('google', body.idToken, ours);
+    return this.signIn('google', await verifyIdToken('google', body.idToken, ours));
   }
 
   /** From the iOS app. Apple gives the name only to the app and only the first time, so it is never in the token. */
   @Post('apple')
   @HttpCode(200)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  async apple(@Body(new ZodValidationPipe(IdTokenLogin)) body: z.infer<typeof IdTokenLogin>) {
+  async apple(@Body(new ZodValidationPipe(AppleLogin)) body: z.infer<typeof AppleLogin>) {
     const bundleId = this.config.get('APPLE_BUNDLE_ID', { infer: true });
     if (!bundleId) throw new NotFoundException({ code: 'apple_login_disabled' });
-    return this.signInWith('apple', body.idToken, [bundleId]);
+    const account = await verifyIdToken('apple', body.idToken, [bundleId]);
+    const signedIn = await this.signIn('apple', account);
+    const refreshToken = body.authorizationCode ? await this.appleTokens.exchange(body.authorizationCode) : null;
+    if (refreshToken) await this.identities.keepRefreshToken('apple', account.subject, refreshToken);
+    return signedIn;
   }
 
-  private async signInWith(provider: 'google' | 'apple', idToken: string, audience: string[]) {
-    const account = await verifyIdToken(provider, idToken, audience);
+  private async signIn(provider: 'google' | 'apple', account: ProviderAccount) {
     const { userId, isNewUser } = await this.identities.signIn(provider, account);
     return { ...(await this.tokens.issue(userId)), isNewUser, suggestedName: isNewUser ? account.name : null };
   }

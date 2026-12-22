@@ -36,18 +36,7 @@ jobs:
             CODE_SIGN_IDENTITY=- build
       - name: Open it and take screenshots
         working-directory: apps/ios
-        run: |
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith('iPhone')][-1])")
-          xcrun simctl boot "$DEVICE" && xcrun simctl bootstatus "$DEVICE"
-          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/Sifte.app
-          mkdir -p shots
-          xcrun simctl launch "$DEVICE" az.sifte.app
-          sleep 25 && xcrun simctl io "$DEVICE" screenshot shots/feed-az.png
-          xcrun simctl terminate "$DEVICE" az.sifte.app
-          xcrun simctl launch "$DEVICE" az.sifte.app -AppleLanguages "(ru)"
-          sleep 15 && xcrun simctl io "$DEVICE" screenshot shots/feed-ru.png
-          # Fails here if the app has crashed meanwhile.
-          xcrun simctl spawn "$DEVICE" launchctl list | grep az.sifte.app
+        run: ./screenshots.sh build/Build/Products/Debug-iphonesimulator/Sifte.app
       - uses: actions/upload-artifact@v4
         if: always()
         with:

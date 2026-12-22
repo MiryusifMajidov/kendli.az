@@ -26,7 +26,7 @@ kotlin {
         }
         androidMain.dependencies {
             // Android ships org.json; the jar the client pulls in would clash with it.
-            implementation(libs.socketio.client) { exclude(group = "org.json", module = "json") }
+            implementation(libs.socketio.client.get().toString()) { exclude(group = "org.json", module = "json") }
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

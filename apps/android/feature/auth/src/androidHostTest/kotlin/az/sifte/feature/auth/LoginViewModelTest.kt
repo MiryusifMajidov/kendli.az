@@ -180,12 +180,12 @@ class LoginViewModelTest {
     @Test fun `the name Apple gives once survives a failed request`() {
         val names = ArrayDeque(listOf<String?>("Əli Məmmədov", null))
         val apple = AppleAccountPicker { AccountResult.Token("apple-token", names.removeFirst()) }
-        coEvery { api.signInWithApple("apple-token") } throws AuthNetworkException(IOException("offline"))
+        coEvery { api.signInWithApple("apple-token", any()) } throws AuthNetworkException(IOException("offline"))
         val vm = viewModel()
         vm.signInWithApple(apple)
         assertEquals(AuthError.Network, vm.state.value.googleError)
         assertFalse(vm.state.value.busy)
-        coEvery { api.signInWithApple("apple-token") } returns AccountSignedIn("a", "r", isNewUser = true)
+        coEvery { api.signInWithApple("apple-token", any()) } returns AccountSignedIn("a", "r", isNewUser = true)
         vm.signInWithApple(apple)
         assertEquals(LoginStep.Name, vm.state.value.step)
         assertEquals("Əli Məmmədov", vm.state.value.name)

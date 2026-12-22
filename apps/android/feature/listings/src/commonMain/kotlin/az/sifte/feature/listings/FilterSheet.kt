@@ -84,7 +84,7 @@ internal fun FilterSheet(
     var areaMax by rememberSaveable { mutableStateOf(start.areaMaxSot?.let(::plain).orEmpty()) }
     var features by rememberSaveable(stateSaver = FeatureSetSaver) { mutableStateOf(start.features) }
     var sort by rememberSaveable { mutableStateOf(start.sort) }
-    var problem by rememberSaveable { mutableStateOf<Int?>(null) }
+    var problem by remember { mutableStateOf<StringResource?>(null) }
     var pickDistrict by rememberSaveable { mutableStateOf(false) }
 
     fun reset() {

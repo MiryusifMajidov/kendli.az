@@ -43,14 +43,14 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import az.sifte.core.designsystem.SifteColors
+import az.sifte.core.ui.fullScreenDialog
 import coil3.compose.AsyncImage
 
 /** Full-screen photos: swipe between them, pinch or double-tap to zoom, drag to look around when zoomed. */
 @Composable
 fun PhotoViewer(urls: List<String>, startIndex: Int, onClose: () -> Unit) {
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = onClose, properties = fullScreenDialog()) {
         val pager = rememberPagerState(initialPage = startIndex.coerceIn(0, (urls.size - 1).coerceAtLeast(0))) { urls.size }
         Box(Modifier.fillMaxSize().background(SifteColors.Ink)) {
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), key = { urls[it] }) { page ->

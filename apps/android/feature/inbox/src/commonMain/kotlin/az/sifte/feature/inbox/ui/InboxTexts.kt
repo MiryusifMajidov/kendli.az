@@ -5,7 +5,6 @@ import az.sifte.feature.inbox.res.*
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import az.sifte.feature.inbox.R
 import az.sifte.feature.inbox.logic.DayLabel
 import az.sifte.feature.inbox.logic.InboxError
 import az.sifte.feature.inbox.logic.ListTime

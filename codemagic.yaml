@@ -1,0 +1,72 @@
+# iPhone app on Codemagic (macOS). Both workflows are started by hand. Android is built on a computer, see docs/store.
+#
+# Signing uses the distribution certificate the owner's other apps already share; Codemagic hands it out only together
+# with a profile, so it comes with Domino's record and apps/ios/profile.sh fetches the profile of this app.
+definitions:
+  scripts:
+    - &project
+      name: Xcode project
+      script: |
+        which xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
+        cd apps/ios && xcodegen generate
+workflows:
+  ios-check:
+    name: Sifte iPhone check (unsigned)
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      java: 17
+    triggering:
+      events: []
+    cache:
+      cache_paths: [$HOME/.gradle/caches, $HOME/.konan]
+    scripts:
+      - *project
+      - name: Build, open and take screenshots
+        script: |
+          set -eo pipefail
+          cd apps/ios
+          xcodebuild -project Sifte.xcodeproj -scheme Sifte -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGN_IDENTITY=- build > ../../xcodebuild.log 2>&1 ||
+            { grep -E "error:|^e: |FAILED" ../../xcodebuild.log | sort -u | head -60; exit 1; }
+          bash screenshots.sh build/Build/Products/Debug-iphonesimulator/Sifte.app
+    artifacts:
+      - apps/ios/shots/*.png
+      - xcodebuild.log
+      - ~/Library/Logs/DiagnosticReports/Sifte*
+
+  ios-release:
+    name: Sifte iPhone to App Store Connect
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: laptops_az_asc_key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: az.domino.app
+      xcode: latest
+      java: 17
+    triggering:
+      events: []
+    cache:
+      cache_paths: [$HOME/.gradle/caches, $HOME/.konan]
+    scripts:
+      - *project
+      - name: Build number and signing
+        script: |
+          set -eo pipefail
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/" apps/ios/Sifte.xcodeproj/project.pbxproj
+          bash apps/ios/profile.sh
+          xcode-project use-profiles --project apps/ios/Sifte.xcodeproj
+      - name: Archive and IPA
+        script: xcode-project build-ipa --project apps/ios/Sifte.xcodeproj --scheme Sifte --archive-flags="-destination 'generic/platform=iOS'"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false

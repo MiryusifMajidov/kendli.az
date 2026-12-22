@@ -8,8 +8,11 @@ import kotlinx.coroutines.flow.filterNotNull
 
 /** What came back from Google's or Apple's own sign-in window. */
 sealed interface AccountResult {
-    /** [name]: given by Apple to the app only, and only the first time. */
-    data class Token(val idToken: String, val name: String? = null) : AccountResult
+    /**
+     * [name]: given by Apple to the app only, and only the first time. [authorizationCode]: Apple only; lets the
+     * server revoke the sign-in when the account is deleted.
+     */
+    data class Token(val idToken: String, val name: String? = null, val authorizationCode: String? = null) : AccountResult
     /** The user closed the window. */
     data object Cancelled : AccountResult
     /** No Google account on this phone. */

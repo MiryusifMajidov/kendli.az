@@ -3,6 +3,7 @@ package az.sifte.core.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.window.DialogProperties
 import kotlin.time.Clock
 
 /** Things only the operating system can do. Each returns false when the device has no app for it. */
@@ -23,6 +24,9 @@ expect val canBlur: Boolean
 /** The user switched animations off in the system settings. */
 @Composable
 expect fun rememberReduceMotion(): Boolean
+
+/** A dialog that covers the whole screen, status bar included. */
+expect fun fullScreenDialog(): DialogProperties
 
 /** Text of a clipboard entry, or null when it holds something else. */
 expect fun ClipEntry.plainText(): String?

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSURL
@@ -62,6 +63,10 @@ actual val canBlur: Boolean = true
 
 @Composable
 actual fun rememberReduceMotion(): Boolean = remember { UIAccessibilityIsReduceMotionEnabled() }
+
+@OptIn(ExperimentalComposeUiApi::class)
+actual fun fullScreenDialog(): DialogProperties =
+    DialogProperties(usePlatformDefaultWidth = false, usePlatformInsets = false)
 
 @OptIn(ExperimentalComposeUiApi::class)
 actual fun ClipEntry.plainText(): String? = getPlainText()

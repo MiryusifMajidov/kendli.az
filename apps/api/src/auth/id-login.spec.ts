@@ -4,6 +4,7 @@ import { createLocalJWKSet, errors, exportJWK, generateKeyPair, SignJWT, type JW
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Env } from '../config/env.js';
 import { fakeDb } from '../testing/fake-db.js';
+import type { AppleTokensService } from './apple-tokens.service.js';
 import { AuthController } from './auth.controller.js';
 import { verifyIdToken } from './id-token.js';
 import { IdentitiesService } from './identities.service.js';
@@ -96,7 +97,7 @@ describe('AuthController switches', () => {
   const controller = (env: Partial<Env>) =>
     new AuthController(
       {} as OtpService, {} as TokensService, fakeDb([]).db, {} as Redis, {} as IdentitiesService,
-      { get: (k: keyof Env) => env[k] } as unknown as ConfigService<Env, true>,
+      { get: (k: keyof Env) => env[k] } as unknown as ConfigService<Env, true>, {} as AppleTokensService,
     );
   it('refuses phone login when it is off', async () => {
     const c = controller({ PHONE_LOGIN: 'off' });
