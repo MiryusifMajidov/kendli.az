@@ -96,12 +96,15 @@ internal object WebGooglePicker : GoogleAccountPicker {
             uRL = requireNotNull(NSURL.URLWithString(address)),
             callbackURLScheme = scheme,
         ) { url, error -> if (waiting.isActive) waiting.resume(url to error) }
-        session.presentationContextProvider = Anchor
+        session.presentationContextProvider = anchor
         waiting.invokeOnCancellation { session.cancel() }
         if (!session.start() && waiting.isActive) waiting.resume(null to null)
     }
 
-    private object Anchor : NSObject(), ASWebAuthenticationPresentationContextProvidingProtocol {
+    /** A class with one instance, not an `object`: Kotlin/Native cannot create singletons of Objective-C classes. */
+    private val anchor = Anchor()
+
+    private class Anchor : NSObject(), ASWebAuthenticationPresentationContextProvidingProtocol {
         override fun presentationAnchorForWebAuthenticationSession(session: ASWebAuthenticationSession): ASPresentationAnchor =
             keyWindow() ?: UIWindow()
     }
