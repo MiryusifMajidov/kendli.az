@@ -4,7 +4,7 @@ name: iOS
 on:
   workflow_dispatch:
   push:
-    branches: [ios-pilot]
+    branches: [ios-pilot, ios-screens]
     paths: ["apps/ios/**", "apps/android/**", ".github/workflows/ios.yml"]
 
 concurrency:
