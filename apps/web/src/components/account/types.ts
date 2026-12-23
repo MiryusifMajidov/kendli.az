@@ -26,6 +26,8 @@ export interface MyListingDto {
   unit: string | null;
   quantity: string | null;
   village: string | null;
+  /** 400 px card photo; null when the listing has none. */
+  photoUrl: string | null;
   viewsCount: number;
   vipUntil: string | null;
   createdAt: string;
