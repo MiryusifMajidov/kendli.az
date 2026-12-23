@@ -110,7 +110,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
                     <li key={l.id} className="flex flex-col gap-3 px-4 py-4 sm:px-5">
                       <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_150px_80px_120px] lg:items-center lg:gap-4">
                         <div className="flex min-w-0 items-center gap-3 max-lg:contents">
-                          <img src={FALLBACK[l.category]} alt="" className="aspect-[4/3] w-[72px] shrink-0 rounded-xl object-cover" />
+                          <img src={l.photoUrl || FALLBACK[l.category]} alt="" className="aspect-[4/3] w-[72px] shrink-0 rounded-xl object-cover" />
                           <div className="min-w-0">
                             <Link href={`/elan/${l.id}`} className="line-clamp-2 text-base font-bold leading-snug hover:underline">{l.title}</Link>
                             {l.village && <p className="truncate text-sm text-muted">{l.village}</p>}
