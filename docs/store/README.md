@@ -105,6 +105,7 @@ sonra), testçilər, qapalı test.
 
 **App Store** — `az.sifte.app` qeydə alınıb, "siftə.az: kənd elanları" yaradılıb (Apple ID 6850894694). Mətnlər,
 yaş reytinqi (13+), qiymət (pulsuz), ölkə (Azərbaycan) və App Privacy doldurulub. Buraxılış əl ilədir.
-Qalıb: yığım (Codemagic `ios-release`), iPhone ekran şəkilləri, App Review üçün əlaqə məlumatı, göndərmək.
+Yığım 1.0 (1) 23 dekabrda Codemagic-dən yüklənib (`ios-release`, təxminən 18 dəqiqə çəkir).
+Qalıb: yığımı versiyaya bağlamaq, iPhone ekran şəkilləri, App Review üçün əlaqə məlumatı, göndərmək.
 
 Codemagic-də ayda 250 pulsuz dəqiqə var; yoxlama üçün GitHub-dakı pulsuz `iOS` iş axınından istifadə edin.
