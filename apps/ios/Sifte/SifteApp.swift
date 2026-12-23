@@ -27,8 +27,17 @@ private struct SharedScreens: UIViewControllerRepresentable {
     /// The feed is black, every other screen is light.
     @Binding var darkScreen: Bool
 
+    /// Debug builds can start on one screen: `simctl launch … az.sifte.app -openScreen settings`.
+    private static var openScreen: String? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "openScreen")
+        #else
+        return nil
+        #endif
+    }
+
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController(onDarkScreen: { darkScreen = $0.boolValue })
+        MainViewControllerKt.MainViewController(openScreen: Self.openScreen, onDarkScreen: { darkScreen = $0.boolValue })
     }
 
     func updateUIViewController(_ controller: UIViewController, context: Context) {}
