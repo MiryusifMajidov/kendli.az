@@ -3,15 +3,15 @@
 The new stack is called `sifte` and starts with an empty database. The old test stack (Compose project `kendli` in
 `/srv/kendli`) holds only demo listings and sessions opened with the shared code 1234, so nothing is copied from it.
 
-Not rehearsed yet: read each step before running it.
+Done on 2026-12-23, except steps 6, 7 and the off-site copy in step 8.
 
 1. **DNS.** Hosted on Cloudflare (free plan); online.az only holds the name servers. A records `sifte.az` and
    `www.sifte.az` point at the server, "DNS only", so that Caddy can fetch its own certificates. Wait until both resolve.
-2. **Google.** In Google Cloud Console create two OAuth client ids in one project:
-   - *Web application*, JavaScript origins `https://sifte.az` and `https://www.sifte.az` (and `http://localhost:3001`
-     for development). Its id goes into `GOOGLE_WEB_CLIENT_ID`.
-   - *Android*, package `az.sifte.app` with the SHA-1 of the release key and of Play App Signing, and
-     `az.sifte.app.debug` with the SHA-1 of the debug key. These ids are not configured anywhere; they only need to exist.
+2. **Google.** Google Cloud project `sifte-518614`, sign-in screen published. OAuth client ids:
+   - *Web application*, JavaScript origins `https://sifte.az` and `https://www.sifte.az` → `GOOGLE_WEB_CLIENT_ID`.
+   - *iOS*, bundle `az.sifte.app` → `GOOGLE_IOS_CLIENT_ID`.
+   - *Android*, package `az.sifte.app`, one for the upload key and one for Play App Signing (SHA-1). These ids are not
+     configured anywhere; they only need to exist. Debug builds (`az.sifte.app.debug`) and localhost have none yet.
 3. **Prepare the server** as the deploy user:
    ```sh
    sudo mkdir -p /srv/sifte/src/infra && sudo chown -R deploy:deploy /srv/sifte
