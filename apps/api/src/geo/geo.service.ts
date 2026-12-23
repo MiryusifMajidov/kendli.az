@@ -62,15 +62,16 @@ export class GeoService {
           like(villages.nameRuFolded, wordPrefix),
         )
       : undefined;
-    const startsWith = foldedQuery
-      ? sql`(${villages.nameAzFolded} like ${prefix} or ${villages.nameRuFolded} like ${prefix})`
-      : sql`true`;
+    // Without a query there is nothing to rank, and Postgres refuses a constant such as `true` in ORDER BY.
+    const startsWithFirst = foldedQuery
+      ? [sql`(${villages.nameAzFolded} like ${prefix} or ${villages.nameRuFolded} like ${prefix}) desc`]
+      : [];
 
     const rows = await this.db
       .select({ id: villages.id, nameAz: villages.nameAz, nameRu: villages.nameRu })
       .from(villages)
       .where(and(eq(villages.districtId, districtId), matches))
-      .orderBy(sql`${startsWith} desc`, asc(villages.nameAzFolded))
+      .orderBy(...startsWithFirst, asc(villages.nameAzFolded))
       .limit(VILLAGE_SEARCH_LIMIT);
     return rows.map((r) => ({ id: r.id, name: lang === 'ru' && r.nameRu ? r.nameRu : r.nameAz }));
   }
