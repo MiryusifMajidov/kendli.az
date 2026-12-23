@@ -10,12 +10,15 @@ import az.sifte.core.network.SessionManager
 import org.koin.compose.koinInject
 import platform.UIKit.UIViewController
 
-/** [onDarkScreen] tells Swift whether the status bar needs light icons. */
+/**
+ * [onDarkScreen] tells Swift whether the status bar needs light icons. [openScreen] is only passed by debug builds,
+ * to check and photograph one screen in the simulator (see [routeFor]).
+ */
 @Suppress("FunctionName", "unused") // Called from Swift.
-fun MainViewController(onDarkScreen: (Boolean) -> Unit): UIViewController = ComposeUIViewController {
+fun MainViewController(openScreen: String?, onDarkScreen: (Boolean) -> Unit): UIViewController = ComposeUIViewController {
     val session: SessionManager = koinInject()
     val prefs: AppPrefs = koinInject()
     LaunchedEffect(session) { session.restore() }
     val fontScale by prefs.fontScale.collectAsStateWithLifecycle(initialValue = 1f)
-    SifteTheme(fontScale = fontScale) { IosApp(onDarkScreen) }
+    SifteTheme(fontScale = fontScale) { IosApp(openScreen, onDarkScreen) }
 }

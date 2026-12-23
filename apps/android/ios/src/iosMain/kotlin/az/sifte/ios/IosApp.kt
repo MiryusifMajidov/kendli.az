@@ -29,6 +29,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import az.sifte.core.designsystem.SifteColors
 import az.sifte.core.navigation.FeedRoute
+import az.sifte.core.navigation.PostRoute
+import az.sifte.core.navigation.InboxRoute
+import az.sifte.core.navigation.LoginRoute
+import az.sifte.core.navigation.SettingsRoute
+import az.sifte.core.navigation.SearchRoute
+import az.sifte.core.navigation.BrowseMapRoute
+import az.sifte.core.navigation.ListingRoute
 import az.sifte.core.navigation.LandMachineryRoute
 import az.sifte.core.navigation.MarketRoute
 import az.sifte.core.navigation.ProfileRoute
@@ -62,11 +69,14 @@ private val TABS = listOf(
 
 /** The same screens and tabs as on Android; every other screen opens full-screen above the tabs. */
 @Composable
-internal fun IosApp(onDarkScreen: (Boolean) -> Unit) {
+internal fun IosApp(openScreen: String?, onDarkScreen: (Boolean) -> Unit) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val onFeed = destination?.hasRoute(FeedRoute::class) == true
+    LaunchedEffect(openScreen, destination == null) {
+        if (destination != null) openScreen?.let(::routeFor)?.let { nav.navigate(it) }
+    }
     // Until the first screen is known it is the feed that is about to open.
     LaunchedEffect(onFeed, destination == null) { onDarkScreen(onFeed || destination == null) }
     Scaffold(
@@ -110,5 +120,24 @@ internal fun IosApp(onDarkScreen: (Boolean) -> Unit) {
             inboxGraph(nav)
             profileGraph(nav)
         }
+    }
+}
+
+/** "listing:<id>", "map:market", "search:traktor", or the name of a screen. */
+private fun routeFor(screen: String): Any? {
+    val argument = screen.substringAfter(':', "")
+    return when (screen.substringBefore(':')) {
+        "listing" -> ListingRoute(argument)
+        "map" -> BrowseMapRoute(argument.ifEmpty { null })
+        "search" -> SearchRoute(argument)
+        "land" -> LandMachineryRoute
+        "market" -> MarketRoute
+        "services" -> ServicesRoute
+        "profile" -> ProfileRoute
+        "settings" -> SettingsRoute
+        "login" -> LoginRoute
+        "inbox" -> InboxRoute()
+        "post" -> PostRoute
+        else -> null
     }
 }
