@@ -80,8 +80,9 @@ silinməni istəyə bilər: bəli. Hamısının məqsədi *App functionality*:
 
 | Məlumat | Qeyd |
 | --- | --- |
-| Name, Email address, User IDs | Google girişi; e-poçt başqalarına görünmür |
-| Phone number | Yalnız hesab nömrə ilə açılıbsa |
+| Name, Email address, User IDs | Google girişi; e-poçt başqalarına görünmür. Məqsəd: həm də *Account management* |
+| Phone number | İşarələnməyib: nömrə ilə giriş bağlıdır (`PHONE_LOGIN=off`). Açılsa, əlavə edin |
+| App interactions, In-app search history | Baxış sayı, bəyənmə, axtarış sayğacı |
 | Photos | Elan və profil şəkilləri |
 | Other info (şəxsiyyət vəsiqəsi, selfi) | Könüllü, satıcı təsdiqi; 30 gün ərzində silinir. Məqsəd: həm də *Fraud prevention* |
 | Voice or sound recordings | Səsli mesaj, könüllü |
@@ -100,12 +101,13 @@ silinməni istəyə bilər: bəli. Hamısının məqsədi *App functionality*:
 ## Vəziyyət (23 dekabr 2026)
 
 **Google Play** — tətbiq yaradılıb (`az.sifte.app`), 1.0.0 daxili test üçün qaralamadır, mağaza səhifəsi qaralamadır.
-Qalıb: App content formaları (cavablar yuxarıdadır; Google məxfilik səhifəsini yoxlayır, ona görə sayt açılandan
-sonra), testçilər, qapalı test.
+App content-də məxfilik, reklam, yaş reytinqi, reklam ID-si, dövlət, maliyyə və sağlamlıq formaları saxlanılıb; Data safety
+doldurulub, qaralamadır. Qalıb: Sign in details (yoxlayıcı üçün ayrıca sınaq Google hesabı; yoxlayıcılar öz hesablarını
+işlədə bilmir), ondan sonra Target audience (18+) və Data safety-ni saxlamaq, testçilər, qapalı test.
 
 **App Store** — `az.sifte.app` qeydə alınıb, "siftə.az: kənd elanları" yaradılıb (Apple ID 6850894694). Mətnlər,
 yaş reytinqi (13+), qiymət (pulsuz), ölkə (Azərbaycan) və App Privacy doldurulub. Buraxılış əl ilədir.
 Yığım 1.0 (1) 23 dekabrda Codemagic-dən yüklənib (`ios-release`, təxminən 18 dəqiqə çəkir).
-Qalıb: yığımı versiyaya bağlamaq, iPhone ekran şəkilləri, App Review üçün əlaqə məlumatı, göndərmək.
+Yığım versiyaya bağlanıb, 4 ekran şəkli yüklənib (1206×2622). Qalıb: App Review üçün əlaqə məlumatı, göndərmək.
 
 Codemagic-də ayda 250 pulsuz dəqiqə var; yoxlama üçün GitHub-dakı pulsuz `iOS` iş axınından istifadə edin.
