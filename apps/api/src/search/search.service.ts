@@ -2,6 +2,7 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { and, count, desc, eq, sql, type SQL } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
+import { correlated } from '../common/correlated.js';
 import { landDetails, listings, users } from '../database/schema/index.js';
 import { cardPhotoUrl, commentsCount, firstPhotoKey, likesCount } from '../common/listing-cards.js';
 import type { Env } from '../config/env.js';
@@ -137,7 +138,7 @@ export class SearchService {
         unit: listings.unit,
         location: listings.location,
         // Land listings whose seller drew the plot; clients fetch the outline from /listings/:id/full.
-        hasBoundary: sql<boolean>`exists (select 1 from ${landDetails} where ${landDetails.listingId} = ${listings.id} and ${landDetails.boundary} is not null)`,
+        hasBoundary: correlated(sql<boolean>`exists (select 1 from ${landDetails} where ${landDetails.listingId} = ${listings.id} and ${landDetails.boundary} is not null)`),
       })
       .from(listings)
       .where(and(...where))

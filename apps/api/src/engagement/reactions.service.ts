@@ -2,6 +2,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
+import { correlated } from '../common/correlated.js';
 import { comments, likes, listings, saves } from '../database/schema/index.js';
 import { cardPhotoUrl, firstPhotoKey } from '../common/listing-cards.js';
 import type { Env } from '../config/env.js';
@@ -41,13 +42,13 @@ export class ReactionsService {
   async summary(listingId: string, viewerId: string | undefined) {
     const mine = (table: typeof likes | typeof saves) =>
       viewerId
-        ? sql<boolean>`exists(select 1 from ${table} where ${table.listingId} = ${listings.id} and ${table.userId} = ${viewerId})`
+        ? correlated(sql<boolean>`exists(select 1 from ${table} where ${table.listingId} = ${listings.id} and ${table.userId} = ${viewerId})`)
         : sql<boolean>`false`;
     const [row] = await this.db
       .select({
-        likes: sql<number>`(select count(*)::int from ${likes} where ${likes.listingId} = ${listings.id})`,
-        saves: sql<number>`(select count(*)::int from ${saves} where ${saves.listingId} = ${listings.id})`,
-        comments: sql<number>`(select count(*)::int from ${comments} where ${comments.listingId} = ${listings.id} and ${comments.deletedAt} is null)`,
+        likes: correlated(sql<number>`(select count(*)::int from ${likes} where ${likes.listingId} = ${listings.id})`),
+        saves: correlated(sql<number>`(select count(*)::int from ${saves} where ${saves.listingId} = ${listings.id})`),
+        comments: correlated(sql<number>`(select count(*)::int from ${comments} where ${comments.listingId} = ${listings.id} and ${comments.deletedAt} is null)`),
         viewsCount: listings.viewsCount,
         likedByMe: mine(likes),
         savedByMe: mine(saves),

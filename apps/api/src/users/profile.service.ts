@@ -2,6 +2,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { AppleTokensService } from '../auth/apple-tokens.service.js';
 import { DB, type Database } from '../database/database.module.js';
+import { correlated } from '../common/correlated.js';
 import {
   likes, listings, notificationPrefs, notifications, pushTokens, saves, savedSearches, userIdentities, users, verificationRequests,
 } from '../database/schema/index.js';
@@ -97,7 +98,7 @@ export class ProfileService {
         avatarUrl: users.avatarUrl,
         verifiedLevel: users.verifiedLevel,
         memberSince: users.createdAt,
-        activeListings: sql<number>`(select count(*)::int from ${listings} where ${listings.userId} = ${users.id} and ${listings.status} = 'active')`,
+        activeListings: correlated(sql<number>`(select count(*)::int from ${listings} where ${listings.userId} = ${users.id} and ${listings.status} = 'active')`),
       })
       .from(users)
       .where(and(eq(users.id, id), isNull(users.deletedAt), isNull(users.blockedAt)));
