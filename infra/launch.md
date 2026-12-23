@@ -13,6 +13,7 @@ Not rehearsed yet: read each step before running it.
      `az.sifte.app.debug` with the SHA-1 of the debug key. These ids are not configured anywhere; they only need to exist.
 3. **Prepare the server** as the deploy user:
    ```sh
+   sudo mkdir -p /srv/sifte && sudo chown deploy:deploy /srv/sifte   # /srv belongs to root
    mkdir -p /srv/sifte/src/infra
    # copy infra/.env.example to /srv/sifte/src/infra/.env and fill it in:
    #   APP_ENV=production, SITE_ADDRESS="sifte.az, www.sifte.az", PUBLIC_WEB_URL=https://sifte.az,
