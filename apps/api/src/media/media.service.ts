@@ -5,6 +5,8 @@ import {
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  HeadObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
   S3ServiceException,
@@ -12,6 +14,11 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { Env } from '../config/env.js';
 import { buildPublicUrl, clampSignedUrlSeconds } from './media.helpers.js';
+
+export interface StoredObject {
+  key: string;
+  lastModified: Date | null;
+}
 
 /** Thin wrapper around the S3-compatible object store (SeaweedFS). */
 @Injectable()
@@ -81,18 +88,49 @@ export class MediaService implements OnModuleInit {
     );
   }
 
+  /** Deletes up to 1000 objects and throws unless every one is gone. Deleting a missing key is not an error. */
+  async deleteManyStrict(keys: string[]): Promise<void> {
+    if (keys.length === 0) return;
+    const out = await this.s3.send(
+      new DeleteObjectsCommand({
+        Bucket: this.bucket,
+        Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true },
+      }),
+    );
+    if (out.Errors?.length) {
+      throw new Error(`${out.Errors.length} object(s) not deleted, first error: ${out.Errors[0]!.Code ?? 'unknown'}`);
+    }
+  }
+
   /** Best-effort delete; an orphaned object is preferable to failing the user's request. */
   async deleteMany(keys: string[]): Promise<void> {
-    if (keys.length === 0) return;
     try {
-      await this.s3.send(
-        new DeleteObjectsCommand({
-          Bucket: this.bucket,
-          Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true },
-        }),
-      );
+      await this.deleteManyStrict(keys);
     } catch (err) {
       this.logger.warn(`Failed to delete ${keys.length} object(s): ${(err as Error).message}`);
+    }
+  }
+
+  /** Every object under the prefix, one page (up to 1000 objects) at a time. */
+  async *listPages(prefix: string): AsyncGenerator<StoredObject[]> {
+    let token: string | undefined;
+    do {
+      const out = await this.s3.send(
+        new ListObjectsV2Command({ Bucket: this.bucket, Prefix: prefix, ContinuationToken: token }),
+      );
+      yield (out.Contents ?? []).flatMap((o) => (o.Key ? [{ key: o.Key, lastModified: o.LastModified ?? null }] : []));
+      token = out.IsTruncated ? out.NextContinuationToken : undefined;
+    } while (token);
+  }
+
+  /** When the object was stored, or null if it does not exist. */
+  async storedAt(key: string): Promise<Date | null> {
+    try {
+      const out = await this.s3.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }));
+      return out.LastModified ?? null;
+    } catch (err) {
+      if (err instanceof S3ServiceException && err.$metadata.httpStatusCode === 404) return null;
+      throw err;
     }
   }
 

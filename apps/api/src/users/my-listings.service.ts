@@ -103,6 +103,10 @@ export class MyListingsService {
           title: listings.title,
           description: listings.description,
           priceTotalQ: listings.priceTotalQ,
+          priceUnitQ: listings.priceUnitQ,
+          quantity: listings.quantity,
+          unit: listings.unit,
+          dealType: listings.dealType,
           category: listings.category,
         })
         .from(listings)
@@ -114,9 +118,9 @@ export class MyListingsService {
         throw new UnprocessableEntityException({ code: 'boundary_not_land' });
       }
 
-      const plan = planListingEdit(current, { ...rest, price }, this.moderationMode);
+      const plan = planListingEdit(current, { ...rest, price, boundaryChanged: boundary !== undefined }, this.moderationMode);
       if (!plan.ok) {
-        if (plan.code !== 'invalid_price') throw new ConflictException({ code: plan.code });
+        if (plan.code !== 'invalid_price' && plan.code !== 'deal_type_unit_mismatch') throw new ConflictException({ code: plan.code });
         throw new UnprocessableEntityException({ code: plan.code });
       }
       await tx
@@ -136,9 +140,10 @@ export class MyListingsService {
           .set({ boundary: validBoundary ? boundaryGeometry(validBoundary.ring) : null })
           .where(eq(landDetails.listingId, listingId));
       }
-      // Post-moderation: a re-worded live listing stays live, so the automatic checks must see the new text.
-      const textChanged = plan.patch.title !== undefined || plan.patch.description !== undefined;
-      return { priceDrop: plan.priceDrop, recheck: textChanged && current.status === 'active' && plan.patch.status === undefined };
+      // A live listing that stays live after a new text or price must pass the automatic checks again.
+      const contentChanged =
+        plan.patch.title !== undefined || plan.patch.description !== undefined || plan.patch.priceTotalQ !== undefined;
+      return { priceDrop: plan.priceDrop, recheck: contentChanged && current.status === 'active' && plan.patch.status === undefined };
     });
 
     if (recheck) {

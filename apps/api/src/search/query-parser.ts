@@ -102,10 +102,11 @@ function matchDistrict(norm: string, index: DistrictIndex, wantCity: boolean): D
     if (hit) return pickDistrict(hit, wantCity);
   }
   // "в Губе" → "gub" + "e": a stripped form may also be the start of a name whose last vowel changed.
+  // Nothing looser: "гуси" (geese) → "gus" must not become Гусар.
   for (const { form, stripped } of forms) {
     if (!stripped) continue;
     for (const [key, list] of index) {
-      if (key.startsWith(form) && key.length - form.length <= 2) return pickDistrict(list, wantCity);
+      if (key.startsWith(form) && key.length === form.length + 1 && /[aeiouy]$/.test(key)) return pickDistrict(list, wantCity);
     }
   }
   return undefined;

@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,6 +57,9 @@ import az.sifte.core.ui.OsmMap
 import az.sifte.core.ui.placeholderFor
 import org.koin.compose.viewmodel.koinViewModel
 
+/** All of Azerbaijan on a phone. */
+private const val COUNTRY_ZOOM = 8.0
+
 @Composable
 internal fun BrowseMapScreen(nav: NavController) {
     val vm: BrowseMapViewModel = koinViewModel()
@@ -69,12 +73,17 @@ internal fun BrowseMapScreen(nav: NavController) {
     RefreshRequests(nav, onRequest = vm::refresh)
 
     Box(Modifier.fillMaxSize().background(SifteColors.Ground)) {
-        OsmMap(
-            modifier = Modifier.fillMaxSize(),
-            pins = pins,
-            onPinClick = { vm.select(it.id) },
-            onBounds = vm::onBounds,
-        )
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val camera = remember { vm.camera(constraints.maxWidth) }
+            OsmMap(
+                modifier = Modifier.fillMaxSize(),
+                center = camera?.center,
+                zoom = camera?.zoom ?: COUNTRY_ZOOM,
+                pins = pins,
+                onPinClick = { vm.select(it.id) },
+                onBounds = vm::onBounds,
+            )
+        }
 
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp),

@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { formatAzn } from "@sifte/shared";
-import { serverApi, ServerApiError } from "@/lib/server/api";
+import { notFound, redirect } from "next/navigation";
+import { priceLabels } from "@sifte/shared";
+import { isSessionOver, serverApi, ServerApiError } from "@/lib/server/api";
 import { getSession } from "@/lib/server/session";
 import { ListingCard } from "@/components/ListingCard";
 import { Map } from "@/components/map";
@@ -11,7 +11,7 @@ import { centroidOf, fromLngLat, plotAreaText } from "@/components/map/geometry"
 import { Badge, VerifiedMark } from "@/components/ui/Badge";
 import { fmt } from "@/i18n/listing";
 import { listingStrings } from "@/components/listing/strings";
-import { CATEGORY_FALLBACK_PHOTO, countText, priceText, quantityText, unitPriceText, UUID_RE } from "@/components/listing/format";
+import { CATEGORY_FALLBACK_PHOTO, countText, quantityText, UUID_RE } from "@/components/listing/format";
 import { Gallery } from "@/components/listing/Gallery";
 import { Specs, specRows } from "@/components/listing/Specs";
 import { TranslatableText } from "@/components/listing/TranslatableText";
@@ -31,12 +31,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const data = await serverApi<ListingFull>(`/listings/${id}/full`, { auth: false }).catch(() => null);
   if (!data) return { title: "siftə.az" };
   const l = data.listing;
-  const price = l.priceTotalQ != null ? formatAzn(l.priceTotalQ) : "";
+  const price = priceLabels(l).main;
   const description = [price, l.village, l.description.replace(/\s+/g, " ").slice(0, 150)].filter(Boolean).join(" · ");
   const image = data.photos[0]?.urls[960];
   return {
     title: l.title,
     description,
+    alternates: { canonical: `/elan/${id}` },
     openGraph: { title: l.title, description, type: "website", ...(image ? { images: [{ url: image, width: 960 }] } : {}) },
     twitter: { card: image ? "summary_large_image" : "summary", title: l.title, description, ...(image ? { images: [image] } : {}) },
   };
@@ -49,6 +50,7 @@ async function Detail({ params }: { params: Params }) {
 
   const data = await serverApi<ListingFull>(`/listings/${id}/full`).catch((e: unknown) => {
     if (e instanceof ServerApiError && (e.status === 404 || e.status === 400)) notFound();
+    if (isSessionOver(e)) redirect("/session/end");
     return null;
   });
   if (!data) {
@@ -74,7 +76,7 @@ async function Detail({ params }: { params: Params }) {
 
   const district = districts.find((d) => d.id === l.districtId)?.name ?? null;
   const place = [l.village, district].filter(Boolean).join(", ");
-  const perUnit = unitPriceText(s, l);
+  const { main, perUnit } = priceLabels(l, lang);
   const qty = quantityText(s, l.quantity, l.unit, lang);
   const posted = new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "az-AZ", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Baku" }).format(new Date(l.createdAt));
   const memberYear = new Date(data.seller.memberSince).getUTCFullYear();
@@ -133,7 +135,7 @@ async function Detail({ params }: { params: Params }) {
           <div className="flex flex-col gap-4 lg:sticky lg:top-[144px]">
             <div className="flex flex-col gap-4 rounded-3xl border border-line bg-white p-5 sm:p-6">
               <div>
-                <p className="text-4xl font-extrabold tracking-tight">{priceText(s, l.priceTotalQ)}</p>
+                <p className="text-4xl font-extrabold tracking-tight">{main ?? s.negotiable}</p>
                 {perUnit && <p className="mt-1 text-lg font-bold text-field">{perUnit}</p>}
               </div>
               {data.isOwner ? (
@@ -241,7 +243,7 @@ async function Detail({ params }: { params: Params }) {
             <Link href={`/elanlar?category=${l.category}`} className="inline-flex min-h-11 items-center font-bold text-field hover:underline">{categoryLabel} →</Link>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {similarItems.map((item) => <ListingCard key={item.id} item={item} viewsLabel={s.views} negotiable={s.negotiable} />)}
+            {similarItems.map((item) => <ListingCard key={item.id} item={item} viewsLabel={s.views} negotiable={s.negotiable} lang={lang} />)}
           </div>
         </section>
       )}

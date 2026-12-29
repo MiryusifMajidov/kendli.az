@@ -34,7 +34,7 @@ export class AutoChecksListener {
     }
   }
 
-  /** Post-moderation: a live listing whose text changed is checked again (flags only, no daily-count check). */
+  /** A live listing whose text or price changed is checked again (flags only, no daily-count check). */
   @OnEvent(Events.ListingTextEdited, { async: true, suppressErrors: true })
   async onListingTextEdited(event: ListingCreatedEvent) {
     try {

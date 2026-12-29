@@ -7,6 +7,7 @@ import { formatAzn } from "@sifte/shared";
 import { VerifiedMark } from "@/components/ui/Badge";
 import { inboxError, type InboxStrings } from "@/i18n/inbox";
 import { loadMessages, markConversationRead, sendTextMessage, sendVoiceMessage } from "@/lib/actions/inbox";
+import { networkFail } from "@/lib/network-fail";
 import { CallButton } from "./CallButton";
 import { POLL_MS, useChatSocket } from "./ChatSocket";
 import { Composer } from "./Composer";
@@ -38,7 +39,7 @@ export function Thread({ conversation, initialPage, s, lang }: {
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [olderError, setOlderError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingMessage[]>([]);
-  const [blocked, setBlocked] = useState(false);
+  const [blocked, setBlocked] = useState(conversation.blockedByMe);
 
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -57,7 +58,7 @@ export function Thread({ conversation, initialPage, s, lang }: {
       }
       readInFlight.current = true;
       readAgain.current = false;
-      void markConversationRead(convId).then((r) => {
+      void markConversationRead(convId).catch(networkFail).then((r) => {
         readInFlight.current = false;
         if (r.ok) {
           const readAt = r.data.readAt;
@@ -92,26 +93,18 @@ export function Thread({ conversation, initialPage, s, lang }: {
       },
       read(e) {
         if (e.conversationId !== convId) return;
-        setMessages((prev) => {
-          // While our own incoming messages are unread, this event is most likely our own read receipt.
-          const mine = prev.some((m) => m.senderId !== userId && !m.readAt);
-          return prev.map((m) => {
-            if (m.readAt || m.createdAt > e.readAt) return m;
-            if (mine ? m.senderId !== userId : m.senderId === userId) return { ...m, readAt: e.readAt };
-            return m;
-          });
-        });
+        setMessages((prev) => prev.map((m) => (m.readAt || m.createdAt > e.readAt || m.senderId === e.readerId ? m : { ...m, readAt: e.readAt })));
       },
       resync() {
-        void loadMessages(convId).then((r) => r.ok && setMessages((prev) => mergeMessages(prev, r.data.items)));
+        void loadMessages(convId).catch(networkFail).then((r) => r.ok && setMessages((prev) => mergeMessages(prev, r.data.items)));
       },
     });
-  }, [subscribe, convId, userId]);
+  }, [subscribe, convId]);
 
   useEffect(() => {
     if (live) return;
     const t = setInterval(() => {
-      void loadMessages(convId).then((r) => r.ok && setMessages((prev) => mergeMessages(prev, r.data.items)));
+      void loadMessages(convId).catch(networkFail).then((r) => r.ok && setMessages((prev) => mergeMessages(prev, r.data.items)));
     }, POLL_MS);
     return () => clearInterval(t);
   }, [live, convId]);
@@ -134,7 +127,7 @@ export function Thread({ conversation, initialPage, s, lang }: {
     if (!cursor || loadingOlder) return;
     setLoadingOlder(true);
     setOlderError(null);
-    const r = await loadMessages(convId, cursor);
+    const r = await loadMessages(convId, cursor).catch(networkFail);
     setLoadingOlder(false);
     if (!r.ok) {
       setOlderError(inboxError(s, r.code));
@@ -163,7 +156,7 @@ export function Thread({ conversation, initialPage, s, lang }: {
     const tempId = nextTempId();
     stickToBottom.current = true;
     setPending((p) => [...p, { tempId, body: text, failed: false }]);
-    const r = await sendTextMessage(convId, text);
+    const r = await sendTextMessage(convId, text).catch(networkFail);
     if (r.ok) {
       setPending((p) => p.filter((x) => x.tempId !== tempId));
       setMessages((prev) => mergeMessages(prev, [r.data]));

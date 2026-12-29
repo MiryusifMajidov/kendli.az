@@ -23,6 +23,8 @@ mockk = "1.14.13"
 appcompat = "1.8.0"
 credentials = "1.6.0"
 googleid = "1.2.1"
+# 25.1 replaces device tokens with installation ids; the API (PUT /me/push-tokens, FCM "token") works with tokens.
+firebaseMessaging = "25.0.2"
 
 composeMultiplatform = "1.13.0"
 composeIcons = "1.7.3"
@@ -89,6 +91,7 @@ androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "a
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
 androidx-credentials-play-services = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
+firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebaseMessaging" }
 
 [plugins]
 android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }

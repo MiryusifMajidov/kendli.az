@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { SkipThrottle } from '@nestjs/throttler';
 import {
   ConnectedSocket, MessageBody, OnGatewayConnection, OnGatewayInit, SubscribeMessage, WebSocketGateway,
 } from '@nestjs/websockets';
@@ -16,6 +17,8 @@ interface ChatSocketData {
   typingAt?: Map<string, number>;
 }
 
+// The HTTP limiter finds no address on a socket and would count all users together; typing is limited per conversation below.
+@SkipThrottle()
 @WebSocketGateway({ namespace: '/chat', path: '/socket.io', cors: { origin: true } })
 export class ChatGateway implements OnGatewayInit, OnGatewayConnection {
   private readonly logger = new Logger(ChatGateway.name);

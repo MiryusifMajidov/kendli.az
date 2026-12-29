@@ -97,11 +97,13 @@ class ProfileLogicTest {
         assertEquals(EditPlan.Invalid(TitleIssue.TooShort, descriptionTooLong = true, priceInvalid = true), plan)
     }
 
-    @Test fun `deal type is only sent for land and machinery`() {
+    @Test fun `deal type is only sent for land`() {
         val land = listing()
         assertEquals(EditListingBody(dealType = "rent"), (planEdit(land, initialForm(land).copy(dealType = "rent")) as EditPlan.Send).body)
-        val market = listing(category = Category.Market)
-        assertEquals(EditPlan.NothingChanged, planEdit(market, initialForm(market).copy(dealType = "rent")))
+        for (category in listOf(Category.Market, Category.Machinery, Category.Service)) {
+            val other = listing(category = category)
+            assertEquals(EditPlan.NothingChanged, planEdit(other, initialForm(other).copy(dealType = "rent")))
+        }
     }
 
     @Test fun `unit price applies only to divisible units`() {

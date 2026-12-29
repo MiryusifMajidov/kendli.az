@@ -51,8 +51,17 @@ class BrowseMapViewModel(handle: SavedStateHandle, private val api: ListingsApi)
         }
     }
 
+    /** The area last on screen; the map opens there again after a listing or a rotation. */
+    private var viewed: MapArea? = null
+
+    /** null until the user has seen the map once. */
+    internal fun camera(widthPx: Int): MapCamera? = viewed?.camera(widthPx)
+
     fun onBounds(west: Double, south: Double, east: Double, north: Double) {
-        clampBbox(west, south, east, north)?.let { bbox.value = it }
+        clampBbox(west, south, east, north)?.let {
+            bbox.value = it
+            viewed = MapArea(west, south, east, north)
+        }
     }
 
     fun select(id: String) = _state.update { s -> s.copy(selected = s.points.firstOrNull { it.id == id }) }

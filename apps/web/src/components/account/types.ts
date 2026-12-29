@@ -61,5 +61,6 @@ export interface ListingFullDto {
     isVip: boolean;
   };
   isOwner: boolean;
+  photos: { id: string; urls: Record<string, string> }[];
   seller: { hasPhone: boolean };
 }

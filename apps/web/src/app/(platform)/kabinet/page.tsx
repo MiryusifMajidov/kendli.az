@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { formatAzn } from "@sifte/shared";
+import { priceLabels } from "@sifte/shared";
 import { getClientConfig } from "@/lib/server/config";
 import { requireSession } from "@/lib/server/session";
 import { serverApi, ServerApiError } from "@/lib/server/api";
@@ -13,8 +13,7 @@ import { Badge } from "@/components/ui/Badge";
 import { AccountSidebar } from "@/components/account/AccountSidebar";
 import { ListingRowActions } from "@/components/account/ListingRowActions";
 import { StatusBadge } from "@/components/account/StatusBadge";
-import { loadAccount } from "@/components/account/data";
-import { perUnitText } from "@/components/account/units";
+import { endSessionOn, loadAccount } from "@/components/account/data";
 import type { MyListingDto, Page } from "@/components/account/types";
 
 export const metadata: Metadata = { title: "Kabinet · Кабинет", robots: { index: false } };
@@ -57,7 +56,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
     serverApi<Page<MyListingDto>>(`/me/listings?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`).catch((e: unknown) => {
       // A stale or edited ?cursor= link: start again from the first page.
       if (cursor && e instanceof ServerApiError && e.status === 400) redirect("/kabinet");
-      throw e;
+      return endSessionOn(e);
     }),
     countStatus("pending"),
     countStatus("sold"),
@@ -105,7 +104,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
               <ul className="divide-y divide-line">
                 {items.map((l) => {
                   const vip = vipActive(l.vipUntil);
-                  const perUnit = perUnitText(l, lang);
+                  const { main, perUnit } = priceLabels(l, lang);
                   return (
                     <li key={l.id} className="flex flex-col gap-3 px-4 py-4 sm:px-5">
                       <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_150px_80px_120px] lg:items-center lg:gap-4">
@@ -115,7 +114,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
                             <Link href={`/elan/${l.id}`} className="line-clamp-2 text-base font-bold leading-snug hover:underline">{l.title}</Link>
                             {l.village && <p className="truncate text-sm text-muted">{l.village}</p>}
                             <div className="mt-1.5 flex flex-wrap items-center gap-2 lg:hidden">
-                              <span className="text-[17px] font-extrabold">{l.priceTotalQ != null ? formatAzn(l.priceTotalQ) : c.negotiable}</span>
+                              <span className="text-[17px] font-extrabold">{main ?? c.negotiable}</span>
                               {perUnit && <span className="text-sm font-bold text-field">{perUnit}</span>}
                             </div>
                             <div className="mt-1.5 flex flex-wrap items-center gap-2 lg:hidden">
@@ -126,7 +125,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
                           </div>
                         </div>
                         <div className="hidden flex-col lg:flex">
-                          <span className="text-[17px] font-extrabold">{l.priceTotalQ != null ? formatAzn(l.priceTotalQ) : c.negotiable}</span>
+                          <span className="text-[17px] font-extrabold">{main ?? c.negotiable}</span>
                           {perUnit && <span className="text-sm font-bold text-field">{perUnit}</span>}
                         </div>
                         <span className="hidden text-base tabular-nums lg:block">{l.viewsCount.toLocaleString("az-AZ")}</span>

@@ -1,5 +1,5 @@
 import {
-  pgTable, uuid, varchar, text, bigint, integer, numeric, boolean, timestamp, pgEnum, smallint, geometry, index, customType,
+  pgTable, uuid, varchar, text, bigint, integer, numeric, boolean, timestamp, pgEnum, smallint, geometry, index, uniqueIndex, customType,
 } from 'drizzle-orm/pg-core';
 import { users } from './users.js';
 
@@ -42,6 +42,8 @@ export const listings = pgTable(
     districtId: integer('district_id'),
     village: varchar('village', { length: 80 }),
     location: geometry('location', { type: 'point', mode: 'xy', srid: 4326 }),
+    /** Id the client made for its draft: sending the same draft again finds this listing instead of adding a copy. */
+    clientId: uuid('client_id'),
     status: statusEnum('status').notNull().default('pending'),
     /** Reason of the latest moderator rejection; cleared when the listing is approved. */
     rejectionReason: varchar('rejection_reason', { length: 300 }),
@@ -55,6 +57,7 @@ export const listings = pgTable(
     index('listings_feed_idx').on(t.status, t.vipUntil, t.bumpedAt),
     index('listings_category_idx').on(t.category, t.status, t.bumpedAt),
     index('listings_user_idx').on(t.userId),
+    uniqueIndex('listings_user_client_uq').on(t.userId, t.clientId),
     index('listings_location_gist').using('gist', t.location),
   ],
 );

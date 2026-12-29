@@ -21,6 +21,8 @@ enum class PostError(val message: StringResource) {
     FileTooLarge(Res.string.post_error_file_too_large),
     ImageUnreadable(Res.string.post_error_image_unreadable),
     RateLimited(Res.string.post_error_rate_limited),
+    /** 30 listings in one day. */
+    ListingLimit(Res.string.post_error_listing_limit),
     ListingGone(Res.string.post_error_listing_gone),
     Server(Res.string.post_error_server),
     Unknown(Res.string.post_error_unknown),
@@ -68,6 +70,7 @@ fun postErrorOf(error: Throwable): PostError = when (error) {
         "other_text_required" -> PostError.OtherTextRequired
         "too_many_photos", "too_many_files" -> PostError.TooManyPhotos
         "upload_rate_limited" -> PostError.UploadRateLimited
+        "listing_rate_limited" -> PostError.ListingLimit
         "file_too_large", "upload_limit_exceeded" -> PostError.FileTooLarge
         "image_unreadable", "unsupported_media_type", "no_files", "unexpected_file_field" -> PostError.ImageUnreadable
         "listing_not_found", "not_listing_owner" -> PostError.ListingGone

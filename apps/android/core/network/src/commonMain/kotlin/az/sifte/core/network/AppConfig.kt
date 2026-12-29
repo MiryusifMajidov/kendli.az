@@ -20,8 +20,11 @@ import kotlinx.serialization.Serializable
     val apple: Boolean = false,
 )
 
+/** The public Firebase values of the Android app. null in [ClientConfig]: this server sends no push notifications. */
+@Serializable data class PushConfig(val projectId: String, val applicationId: String, val apiKey: String, val senderId: String)
+
 /** GET /config. The defaults are what the app assumes until the server has answered: nothing extra is offered. */
-@Serializable data class ClientConfig(val login: LoginOptions = LoginOptions(), val promotions: Boolean = false)
+@Serializable data class ClientConfig(val login: LoginOptions = LoginOptions(), val promotions: Boolean = false, val push: PushConfig? = null)
 
 /** What this server offers, asked once per app run. A failed request is not remembered: the next [load] asks again. */
 class AppConfig(private val http: SifteHttp) {

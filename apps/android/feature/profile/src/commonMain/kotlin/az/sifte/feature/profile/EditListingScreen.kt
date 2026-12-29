@@ -190,7 +190,7 @@ private fun EditFormContent(state: EditListingUiState, form: EditForm, original:
             }
         }
 
-        // Deal type (land and machinery only)
+        // Deal type (land only)
         if (dealTypeEditable(original.category)) {
             SectionTitle(stringResource(Res.string.profile_edit_deal))
             Segmented(

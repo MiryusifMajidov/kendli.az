@@ -10,6 +10,7 @@ import { common } from "@/i18n/common";
 import { account, accountErrors } from "@/i18n/account";
 import { Button } from "@/components/ui/Button";
 import { DeleteAccount, FontSetting, LanguageSetting, NameSetting, NotificationPrefs } from "@/components/account/Settings";
+import { endSessionOn } from "@/components/account/data";
 import type { MeDto } from "@/components/account/types";
 
 export const metadata: Metadata = { title: "Ayarlar · Настройки", robots: { index: false } };
@@ -40,7 +41,7 @@ async function SettingsInner() {
     t(accountErrors),
     t(common),
     getLang(),
-    serverApi<MeDto>("/me"),
+    serverApi<MeDto>("/me").catch(endSessionOn),
     serverApi<Record<string, boolean>>("/me/notification-prefs").catch(() => ({}) as Record<string, boolean>),
     getClientConfig(),
   ]);

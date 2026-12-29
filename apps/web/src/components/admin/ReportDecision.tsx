@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { decideReport } from "@/lib/actions/admin";
 import { adminErrorText, type AdminStrings } from "@/i18n/admin";
+import { networkFail } from "@/lib/network-fail";
 
 /** Upholding can block a user or reject a listing, so it asks once more before acting. */
 export function ReportDecision({ reportId, consequence, s }: { reportId: string; consequence: string; s: AdminStrings }) {
@@ -14,7 +15,7 @@ export function ReportDecision({ reportId, consequence, s }: { reportId: string;
   const decide = (upheld: boolean) =>
     start(async () => {
       setError(undefined);
-      const r = await decideReport(reportId, upheld);
+      const r = await decideReport(reportId, upheld).catch(networkFail);
       if (!r.ok) setError(adminErrorText(s, r.code));
     });
 

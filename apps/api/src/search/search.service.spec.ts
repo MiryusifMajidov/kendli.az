@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PUBLIC_BASE, fakeConfig, fakeDb } from '../testing/fake-db.js';
-import { SearchQuery } from './search.dto.js';
+import { MapQuery, SearchQuery } from './search.dto.js';
 import { SearchService } from './search.service.js';
 import { SearchTermsService } from './search-terms.service.js';
 
@@ -41,6 +41,38 @@ describe('SearchService.search', () => {
     expect(Object.keys(fields.seller as object).sort()).toEqual(['avatarUrl', 'id', 'name', 'verifiedLevel']);
     expect(fake.callsOf(0).some((c) => c.method === 'innerJoin')).toBe(true);
     expect(fake.executed()).toBe(2);
+  });
+});
+
+describe('SearchService.mapPoints', () => {
+  const bbox = '46,39,49,41';
+  const point = { id: 'l1', title: 'Traktor', location: { x: 48.6, y: 40.6 }, hasBoundary: false };
+  const whereSql = async (fake: ReturnType<typeof fakeDb>, n: number) => {
+    const { PgDialect } = await import('drizzle-orm/pg-core');
+    return new PgDialect().sqlToQuery(fake.arg(n, 'where') as never);
+  };
+
+  it('applies the search filters inside the visible area', async () => {
+    const { drizzle } = await import('drizzle-orm/node-postgres');
+    const mock = drizzle.mock();
+    const fake = fakeDb([[point]]);
+    // Only the visibility subquery is built from this handle, so a real builder can stand in for it.
+    const db = Object.assign(Object.create(mock), { select: (f: Record<string, unknown>) => ('one' in f ? mock.select(f as never) : (fake.db as typeof mock).select(f as never)) });
+    const query = MapQuery.parse({ bbox, dealType: 'rent', districtId: '5', priceMax: '1000' });
+    await expect(new SearchService(db as never, fakeConfig, terms).mapPoints(query)).resolves.toEqual([
+      { id: 'l1', title: 'Traktor', hasBoundary: false, lat: 40.6, lng: 48.6 },
+    ]);
+    const { sql, params } = await whereSql(fake, 0);
+    expect(sql).toContain('"listings"."deal_type" =');
+    expect(sql).toContain('"listings"."district_id" =');
+    expect(sql).toContain('"listings"."price_total_q" <=');
+    expect(sql).toContain('ST_MakeEnvelope');
+    expect(params).toEqual(expect.arrayContaining(['active', 'rent', 5, 100_000, 46, 39, 49, 41]));
+  });
+
+  it('checks ranges like the search and still needs a bbox', () => {
+    expect(MapQuery.safeParse({ bbox, priceMin: '10', priceMax: '5' }).success).toBe(false);
+    expect(MapQuery.safeParse({ dealType: 'rent' }).success).toBe(false);
   });
 });
 

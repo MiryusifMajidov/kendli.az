@@ -72,7 +72,7 @@ export class TranslationService {
       const [row] = await this.db
         .select({ title: listings.title, description: listings.description, lang: listings.lang })
         .from(listings)
-        .where(and(eq(listings.id, req.id), eq(listings.status, 'active')))
+        .where(and(eq(listings.id, req.id), inArray(listings.status, ['active', 'sold'])))
         .limit(1);
       if (!row) throw new NotFoundException({ code: 'listing_not_found' });
       return { title: row.title, text: row.description, lang: normalizeLang(row.lang, `${row.title} ${row.description}`) };

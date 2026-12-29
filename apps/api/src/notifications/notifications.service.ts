@@ -6,7 +6,7 @@ import {
   decodeCursor, encodeCursor, type InboxQueryInput, type PrefInput, type PushTokenInput,
 } from './notifications.dto.js';
 import { PushService } from './push.service.js';
-import { NOTIFICATION_TYPES, renderNotification, type Lang, type TemplateParams } from './templates.js';
+import { NOTIFICATION_TYPES, pushChannel, renderNotification, type Lang, type TemplateParams } from './templates.js';
 
 const MAX_PUSH_TOKENS_PER_USER = 10;
 
@@ -54,6 +54,7 @@ export class NotificationsService {
     await this.push.deliver(recipient.id, params.type, {
       ...text,
       data: { ...data, type: params.type, notificationId: row.id },
+      channelId: pushChannel(params.type),
     });
   }
 

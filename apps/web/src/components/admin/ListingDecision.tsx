@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { approveListing, rejectListing } from "@/lib/actions/admin";
 import { adminErrorText, type AdminStrings } from "@/i18n/admin";
+import { networkFail } from "@/lib/network-fail";
 import { ReasonPicker } from "./ReasonPicker";
 
 /**
@@ -21,7 +22,7 @@ export function ListingDecision({ id, s, live = false }: { id: string; s: AdminS
   const approve = () =>
     start(async () => {
       setError(undefined);
-      const r = await approveListing(id);
+      const r = await approveListing(id).catch(networkFail);
       if (!r.ok) setError(adminErrorText(s, r.code));
     });
 
@@ -32,7 +33,7 @@ export function ListingDecision({ id, s, live = false }: { id: string; s: AdminS
     setFieldError(undefined);
     start(async () => {
       setError(undefined);
-      const r = await rejectListing(id, text);
+      const r = await rejectListing(id, text).catch(networkFail);
       if (!r.ok) setError(adminErrorText(s, r.code));
     });
   };

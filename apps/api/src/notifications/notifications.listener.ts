@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { eq, sql } from 'drizzle-orm';
+import type { Redis } from 'ioredis';
 import { DB, type Database } from '../database/database.module.js';
 import { listingTypes, listings, users } from '../database/schema/index.js';
 import {
@@ -16,10 +17,12 @@ import {
   type SavedSearchMatchedEvent,
   type VerificationDecidedEvent,
 } from '../common/events.js';
+import { REDIS } from '../redis/redis.module.js';
 import { NotificationsService } from './notifications.service.js';
 import type { Lang, TemplateParams } from './templates.js';
 
 const MAX_LINKED_LISTINGS = 20;
+const PRICE_DROP_INTERVAL_S = 24 * 3600;
 
 /** Turns domain events into inbox notifications. Handlers never throw: a failed notification must not fail the emitter. */
 @Injectable()
@@ -29,6 +32,7 @@ export class NotificationsListener {
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly notifications: NotificationsService,
+    @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
   @OnEvent(Events.ListingCreated)
@@ -105,6 +109,8 @@ export class NotificationsListener {
   async onPriceDropped(e: ListingPriceDroppedEvent) {
     if (!(e.newTotalQ < e.oldTotalQ)) return;
     await this.guard(Events.ListingPriceDropped, async () => {
+      // At most one alert per listing a day, so raising and lowering the price cannot flood its savers.
+      if (!(await this.redis.set(`price-drop:${e.listingId}`, '1', 'EX', PRICE_DROP_INTERVAL_S, 'NX'))) return;
       // saves belongs to the engagement module. Only live listings alert, and never their own owner.
       const savers = await this.db.execute<{ id: string; lang: Lang; title: string }>(sql`
         select u.id, u.lang, l.title

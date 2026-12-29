@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { priceLabels } from "@sifte/shared";
 import { serverApi } from "@/lib/server/api";
 import { getClientConfig } from "@/lib/server/config";
 import { getSession } from "@/lib/server/session";
 import { listingStrings } from "@/components/listing/strings";
 import { Feed } from "@/components/listing/Feed";
-import { CATEGORY_FALLBACK_PHOTO, priceText, unitPriceText } from "@/components/listing/format";
+import { CATEGORY_FALLBACK_PHOTO } from "@/components/listing/format";
 import type { Category, SearchItem, SearchPage } from "@/components/listing/types";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -79,7 +80,7 @@ async function Discover({ searchParams }: { searchParams: SearchParams }) {
               <p className="text-[15px] text-muted">{s.noVip}</p>
             ) : (
               <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
-                {vip.map((item) => <VipRow key={item.id} item={item} price={priceText(s, item.priceTotalQ)} perUnit={unitPriceText(s, item)} />)}
+                {vip.map((item) => <VipRow key={item.id} item={item} negotiable={s.negotiable} lang={lang} />)}
               </ul>
             )}
           </section>
@@ -96,14 +97,15 @@ async function Discover({ searchParams }: { searchParams: SearchParams }) {
   );
 }
 
-function VipRow({ item, price, perUnit }: { item: SearchItem; price: string; perUnit: string | null }) {
+function VipRow({ item, negotiable, lang }: { item: SearchItem; negotiable: string; lang: "az" | "ru" }) {
+  const { main, perUnit } = priceLabels(item, lang);
   return (
     <li>
       <Link href={`/elan/${item.id}`} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-ground">
         <img src={item.photoUrl || CATEGORY_FALLBACK_PHOTO[item.category]} alt="" loading="lazy" className="size-16 shrink-0 rounded-xl object-cover" />
         <span className="flex min-w-0 flex-col">
           <span className="line-clamp-2 text-[15px] font-semibold leading-snug">{item.title}</span>
-          <span className="font-extrabold">{price}</span>
+          <span className="font-extrabold">{main ?? negotiable}</span>
           {perUnit && <span className="text-[13px] font-bold text-field">{perUnit}</span>}
         </span>
       </Link>

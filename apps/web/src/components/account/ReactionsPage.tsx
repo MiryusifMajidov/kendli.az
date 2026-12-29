@@ -5,7 +5,7 @@ import { serverApi, ServerApiError } from "@/lib/server/api";
 import { t } from "@/i18n";
 import { common } from "@/i18n/common";
 import { AccountSidebar } from "./AccountSidebar";
-import { loadAccount } from "./data";
+import { endSessionOn, loadAccount } from "./data";
 import type { Page } from "./types";
 
 type ReactionItem = Omit<ListingCardData, "photoUrl"> & { coverUrl: string | null };
@@ -27,7 +27,7 @@ export async function ReactionsPage({ kind, cursor, basePath }: { kind: "saves" 
     serverApi<Page<ReactionItem>>(`/me/${kind}?limit=24${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`).catch((e: unknown) => {
       // A stale or edited ?cursor= link: start again from the first page.
       if (cursor && e instanceof ServerApiError && e.status === 400) redirect(basePath);
-      throw e;
+      return endSessionOn(e);
     }),
   ]);
   const title = kind === "saves" ? s.savedTitle : s.likedTitle;
@@ -46,7 +46,7 @@ export async function ReactionsPage({ kind, cursor, basePath }: { kind: "saves" 
           <ul className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-3">
             {page.items.map(({ coverUrl, ...item }) => (
               <li key={item.id}>
-                <ListingCard item={{ ...item, photoUrl: cardPhoto(coverUrl) }} viewsLabel={c.views} negotiable={c.negotiable} />
+                <ListingCard item={{ ...item, photoUrl: cardPhoto(coverUrl) }} viewsLabel={c.views} negotiable={c.negotiable} lang={lang} />
               </li>
             ))}
           </ul>

@@ -117,8 +117,8 @@ export interface ListingVisibility {
   sellerHidden: boolean;
 }
 
-/** The public sees active listings of live sellers; the owner may also preview their own other ones. */
+/** The public sees active and sold listings of live sellers; the owner may also preview their own other ones. */
 export function canViewListing(l: ListingVisibility, viewerId: string | undefined): boolean {
   if (viewerId !== undefined && viewerId === l.ownerId) return true;
-  return l.status === 'active' && !l.sellerHidden;
+  return (l.status === 'active' || l.status === 'sold') && !l.sellerHidden;
 }

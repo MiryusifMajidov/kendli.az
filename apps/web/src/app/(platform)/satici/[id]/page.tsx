@@ -13,10 +13,14 @@ import { ReportSeller } from "@/components/account/ReportSeller";
 import { notFoundOn } from "@/components/account/data";
 import type { Page } from "@/components/account/types";
 
-export const metadata: Metadata = { title: "Satıcı · Продавец" };
-
 type SearchParams = Record<string, string | string[] | undefined>;
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> };
+
+export async function generateMetadata({ params }: { params: Props["params"] }): Promise<Metadata> {
+  const { id } = await params;
+  // Later pages (?cursor=) belong to the same address.
+  return { title: "Satıcı · Продавец", alternates: { canonical: `/satici/${encodeURIComponent(id)}` } };
+}
 
 interface SellerDto {
   id: string;
@@ -81,7 +85,7 @@ async function Seller({ params, searchParams }: { params: Promise<{ id: string }
           <ul className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-3">
             {page.items.map((item) => (
               <li key={item.id}>
-                <ListingCard item={item} viewsLabel={c.views} negotiable={c.negotiable} />
+                <ListingCard item={item} viewsLabel={c.views} negotiable={c.negotiable} lang={lang} />
               </li>
             ))}
           </ul>

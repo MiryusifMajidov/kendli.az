@@ -41,6 +41,10 @@ const EnvSchema = z.object({
   GOOGLE_TRANSLATE_KEY: z.string().optional(),
   /** Firebase service account JSON (one line). Without it pushes are only logged. */
   FCM_SERVICE_ACCOUNT_JSON: z.string().optional(),
+  /** Public Firebase client values of the Android app, handed out by GET /config. Push stays off in the app until all are set. */
+  FCM_ANDROID_APP_ID: z.string().optional(),
+  FCM_ANDROID_API_KEY: z.string().optional(),
+  FCM_SENDER_ID: z.string().optional(),
   /** 'off': the site is free, VIP and bump are hidden and cannot be bought. */
   PAYMENT_PROVIDER: z.enum(['off', 'test', 'bank']).default('off'),
   PAYMENT_WEBHOOK_SECRET: z.string().default('dev-webhook-secret-change-me'),

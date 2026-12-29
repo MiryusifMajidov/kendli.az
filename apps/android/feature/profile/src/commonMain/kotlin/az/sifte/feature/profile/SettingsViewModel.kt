@@ -115,8 +115,5 @@ class SettingsViewModel(
     fun errorShown() = _state.update { it.copy(error = null) }
 
     /** Revokes the refresh token on the server (best effort), then forgets the tokens on this phone. */
-    private suspend fun endSession() {
-        session.tokens()?.refreshToken?.let { token -> runCatching { api.logout(token) } }
-        session.signOut()
-    }
+    private suspend fun endSession() = session.signOut { api.logout(it) }
 }

@@ -57,6 +57,8 @@ export function PostWizard({ s, lang, types, districts }: Props) {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   /** Set once POST /listings succeeded, so a retry only re-sends the photos. */
   const [createdId, setCreatedId] = useState<string | null>(null);
+  /** Sent with every attempt, so a retry after a lost answer does not create a second listing. */
+  const clientId = useRef<string | null>(null);
   const [uploadedCount, setUploadedCount] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const shownStep = useRef(1);
@@ -188,7 +190,8 @@ export function PostWizard({ s, lang, types, districts }: Props) {
       if (!id) {
         setPhase({ kind: "creating" });
         // A dropped connection rejects the action call; without the catch the button would spin forever.
-        const r = await createListing(buildPayload(d, types)).catch(() => ({ ok: false as const, code: "network" }));
+        clientId.current ??= crypto.randomUUID();
+        const r = await createListing({ ...buildPayload(d, types), clientId: clientId.current }).catch(() => ({ ok: false as const, code: "network" }));
         if (!r.ok) {
           setPhase({ kind: "failed", code: r.code });
           return;
@@ -354,6 +357,7 @@ export function PostWizard({ s, lang, types, districts }: Props) {
                   photoUrl: d.photos[0]?.url ?? null,
                 }}
                 negotiable="— ₼"
+                lang={lang}
               />
             </div>
           </div>

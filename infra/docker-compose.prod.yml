@@ -2,9 +2,16 @@
 # stays on the internal network, because Docker-published ports bypass ufw.
 # Images are built on the server from the checked-out source (../).
 name: sifte
+
+# Docker keeps container logs without a limit unless told otherwise.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
 services:
   caddy:
     image: caddy:2-alpine
+    logging: *logging
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
     environment:
@@ -17,6 +24,7 @@ services:
 
   migrate:
     image: sifte/api:${TAG:-local}
+    logging: *logging
     build: { context: .., dockerfile: apps/api/Dockerfile }
     command: ["node", "dist/migrate.js"]
     env_file: .env
@@ -26,14 +34,23 @@ services:
 
   api:
     image: sifte/api:${TAG:-local}
+    logging: *logging
     restart: unless-stopped
     env_file: .env
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_started }
+    healthcheck:
+      # 503 while the database or Redis is down.
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 60s
 
   web:
     image: sifte/web:${TAG:-local}
+    logging: *logging
     build:
       context: ..
       dockerfile: apps/web/Dockerfile
@@ -42,9 +59,17 @@ services:
     restart: unless-stopped
     env_file: .env
     depends_on: [api]
+    healthcheck:
+      # A page that does not need the API, so this is about the web process only.
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/robots.txt"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 60s
 
   postgres:
     image: postgis/postgis:17-3.5
+    logging: *logging
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -58,12 +83,15 @@ services:
 
   redis:
     image: redis:7-alpine
+    logging: *logging
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes: [redis_data:/data]
 
   storage:
+    # Pin this to the version the server runs before touching the image: infra/launch.md, "Storage version".
     image: chrislusf/seaweedfs:latest
+    logging: *logging
     restart: unless-stopped
     command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=1024
     volumes:

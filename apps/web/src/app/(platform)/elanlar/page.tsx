@@ -13,7 +13,7 @@ import { getDistricts, searchListings, type SearchResult } from "@/components/br
 import { activeFilterCount, browseHref, CATEGORIES, filtersToParams, hasAnyFilter, parseFilters, type Category, type Filters } from "@/components/browse/params";
 import { categoryHeading, savedSearchLabel } from "@/components/browse/summary";
 import { getSession } from "@/lib/server/session";
-import { getLang, t } from "@/i18n";
+import { getLang, t, type Lang } from "@/i18n";
 import { browse, fill, type BrowseStrings } from "@/i18n/browse";
 import { common } from "@/i18n/common";
 
@@ -118,7 +118,7 @@ async function Browse({ searchParams }: { searchParams: PageProps<"/elanlar">["s
           )}
 
           <Suspense key={resultsKey} fallback={<GridSkeleton label={s.loading} withCount />}>
-            <Results filters={filters} s={s} viewsLabel={c.views} negotiable={c.negotiable} loadError={c.loadError} retry={c.retry} />
+            <Results filters={filters} s={s} lang={lang} viewsLabel={c.views} negotiable={c.negotiable} loadError={c.loadError} retry={c.retry} />
           </Suspense>
         </section>
       </div>
@@ -126,7 +126,7 @@ async function Browse({ searchParams }: { searchParams: PageProps<"/elanlar">["s
   );
 }
 
-async function Results({ filters, s, viewsLabel, negotiable, loadError, retry }: { filters: Filters; s: BrowseStrings; viewsLabel: string; negotiable: string; loadError: string; retry: string }) {
+async function Results({ filters, s, lang, viewsLabel, negotiable, loadError, retry }: { filters: Filters; s: BrowseStrings; lang: Lang; viewsLabel: string; negotiable: string; loadError: string; retry: string }) {
   let data: SearchResult;
   try {
     data = await searchListings(filters);
@@ -155,10 +155,10 @@ async function Results({ filters, s, viewsLabel, negotiable, loadError, retry }:
   const canLoadMore = data.items.length < data.total && filters.page < 50;
   return (
     <div className="mt-5">
-      <p aria-live="polite" className="mb-3 text-base font-semibold text-ink-2">{fill(s.resultCount, { n: data.total.toLocaleString("az-AZ") })}</p>
+      <p aria-live="polite" className="mb-3 text-base font-semibold text-ink-2">{fill(s.resultCount, { n: data.total.toLocaleString(lang === "ru" ? "ru-RU" : "az-AZ") })}</p>
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
         {data.items.map((item) => (
-          <li key={item.id}><ListingCard item={item} viewsLabel={viewsLabel} negotiable={negotiable} /></li>
+          <li key={item.id}><ListingCard item={item} viewsLabel={viewsLabel} negotiable={negotiable} lang={lang} /></li>
         ))}
       </ul>
       {canLoadMore && (

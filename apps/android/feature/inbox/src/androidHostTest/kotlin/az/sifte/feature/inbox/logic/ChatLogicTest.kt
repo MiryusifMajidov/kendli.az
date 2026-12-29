@@ -128,4 +128,14 @@ class ChatLogicTest {
         assertFalse(out.getValue("theirs").read)
         assertTrue(markOutgoingRead(list, me, null).first { it.id == "late" }.read)
     }
+
+    @Test fun `own messages replace the ones shown before and keep the thread`() {
+        val stored = msg("srv", "2025-12-14T10:00:00Z")
+        val sending = msg("${LOCAL_PREFIX}1", "2025-12-14T10:01:00Z", sender = me, status = SendStatus.Sending)
+        val shown = withOutbox(listOf(stored), listOf(sending))
+        assertEquals(listOf(sending.id, "srv"), shown.map { it.id })
+        val sent = msg("srv2", "2025-12-14T10:01:01Z", sender = me)
+        assertEquals(listOf("srv2", "srv"), withOutbox(shown, listOf(sent)).map { it.id })
+        assertEquals(listOf("srv"), withOutbox(shown, emptyList()).map { it.id })
+    }
 }

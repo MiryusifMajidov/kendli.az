@@ -25,4 +25,6 @@ expect fun OsmMap(
     /** When this changes (e.g. the seller picked a district), the map flies there at [focusZoom]. */
     focus: LatLng? = null,
     focusZoom: Double = 13.0,
+    /** Bump to fly to the same [focus] again after the user moved the map away. */
+    focusVersion: Int = 0,
 )

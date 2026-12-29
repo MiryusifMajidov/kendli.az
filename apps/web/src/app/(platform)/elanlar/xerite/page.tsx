@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { MapBrowser } from "@/components/browse/MapBrowser";
-import { browseHref, parseFilters, type RawParams } from "@/components/browse/params";
-import { t } from "@/i18n";
+import { browseHref, filterApiParams, parseFilters, type RawParams } from "@/components/browse/params";
+import { getLang, t } from "@/i18n";
 import { browse } from "@/i18n/browse";
 import { common } from "@/i18n/common";
 
@@ -22,12 +22,12 @@ export default function MapPage({ searchParams }: { searchParams: Promise<RawPar
 }
 
 async function MapInner({ searchParams }: { searchParams: Promise<RawParams> }) {
-  const [sp, s, c] = await Promise.all([searchParams, t(browse), t(common)]);
+  const [sp, s, c, lang] = await Promise.all([searchParams, t(browse), t(common), getLang()]);
   const filters = parseFilters(sp);
   return (
     <>
       <h1 className="sr-only">{s.metaMapTitle}</h1>
-      <MapBrowser s={s} category={filters.category} listHref={browseHref(filters, { page: 1 })} negotiable={c.negotiable} />
+      <MapBrowser s={s} lang={lang} filterQuery={filterApiParams(filters).toString()} listHref={browseHref(filters, { page: 1 })} negotiable={c.negotiable} />
     </>
   );
 }

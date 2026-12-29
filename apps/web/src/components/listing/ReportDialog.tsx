@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, useTransition } from "react";
 import { errorText, type ListingStrings } from "@/i18n/listing";
+import { networkFail } from "@/lib/network-fail";
 import { reportTarget } from "./actions";
 import { FlagIcon } from "./Icons";
 import { REPORT_REASONS, type ReportReason } from "./types";
@@ -42,7 +43,7 @@ export function ReportDialog({ listingId, commentId, signedIn, s }: { listingId:
     if (!reason) return setError(errorText(s, "reason_required"));
     setError(null);
     startTransition(async () => {
-      const r = await reportTarget(commentId ? "comment" : "listing", commentId ?? listingId, reason, note);
+      const r = await reportTarget(commentId ? "comment" : "listing", commentId ?? listingId, reason, note).catch(networkFail);
       if (r.ok || r.code === "already_reported") {
         setDone(true);
         if (!r.ok) setError(message(r.code));

@@ -6,6 +6,8 @@ import az.sifte.core.model.ListingCard
 import az.sifte.core.model.UnitLabelAz
 import az.sifte.core.model.formatAzn
 import az.sifte.core.model.priceMainLabel
+import az.sifte.core.ui.LatLng
+import kotlin.math.log2
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -280,6 +282,17 @@ fun clampBbox(west: Double, south: Double, east: Double, north: Double): String?
     }
     return "${f(w)},${f(s)},${f(e)},${f(n)}"
 }
+
+/** The part of the world a map shows, in degrees. */
+internal data class MapArea(val west: Double, val south: Double, val east: Double, val north: Double) {
+    /** Centre and web-mercator zoom (256-pixel tiles) that show this area on a map [widthPx] wide. */
+    fun camera(widthPx: Int): MapCamera? {
+        if (widthPx <= 0 || east <= west) return null
+        return MapCamera(LatLng((south + north) / 2, (west + east) / 2), log2(360.0 * widthPx / (256.0 * (east - west))))
+    }
+}
+
+internal data class MapCamera(val center: LatLng, val zoom: Double)
 
 /** "40 ₼ / sot" for a service card: the price basis, even when only one unit is offered (shared rule, quantity 1). */
 fun servicePriceLabel(card: ListingCard, unitLabel: String? = card.unit?.let { UnitLabelAz[it] ?: it }): String? =

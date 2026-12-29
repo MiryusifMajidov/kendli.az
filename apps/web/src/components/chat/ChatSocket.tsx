@@ -6,6 +6,7 @@ import type { ChatMessage } from "./types";
 
 export interface ReadEvent {
   conversationId: string;
+  readerId: string;
   readAt: string;
 }
 

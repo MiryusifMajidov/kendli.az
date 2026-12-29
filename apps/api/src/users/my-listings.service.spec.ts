@@ -67,11 +67,11 @@ describe('MyListingsService', () => {
     expect(emit).toHaveBeenCalledWith(Events.ListingTextEdited, { listingId: 'l1', userId: 'u1' });
   });
 
-  it("PATCH price only in 'post' mode does not re-run the text checks", async () => {
+  it("PATCH price only in 'post' mode re-runs the checks, which include the price limits", async () => {
     const current = { status: 'active', title: 'Torpaq', description: '', priceTotalQ: 5_000, category: 'land' };
     const { svc, emit } = service([[{ id: 'u1' }], [current], [], [row('l1', { status: 'active' })]], 'post');
     await svc.edit('u1', 'l1', { priceMode: 'total', amountQ: 10_000, quantity: 10 });
-    expect(emit).not.toHaveBeenCalledWith(Events.ListingTextEdited, expect.anything());
+    expect(emit).toHaveBeenCalledWith(Events.ListingTextEdited, { listingId: 'l1', userId: 'u1' });
   });
 
   it("PATCH title in 'pre' mode sends the listing back to pending", async () => {
@@ -94,6 +94,21 @@ describe('MyListingsService', () => {
     expect(sets[0]).toHaveProperty('location');
     expect(sets[1]).toHaveProperty('boundary');
     expect(sets[1].boundary).not.toBeNull();
+  });
+
+  it('PATCH boundary alone sends a rejected listing back to moderation', async () => {
+    const current = { status: 'rejected', title: 'Torpaq', description: '', priceTotalQ: 5_000, category: 'land' };
+    const { fake, svc } = service([[{ id: 'u1' }], [current], [], [], [row('l1', { status: 'pending' })]]);
+    await svc.edit('u1', 'l1', { boundary: null });
+    expect(fake.calls.find((c) => c.method === 'set')?.args[0]).toMatchObject({ status: 'pending' });
+  });
+
+  it('PATCH refuses a deal type the stored unit does not fit', async () => {
+    const current = { status: 'active', title: 'Traktor', description: '', priceTotalQ: 5_000, category: 'machinery', unit: 'eded', dealType: 'sale' };
+    const { svc } = service([[{ id: 'u1' }], [current]]);
+    await expect(svc.edit('u1', 'l1', { dealType: 'rent' })).rejects.toMatchObject({
+      status: 422, response: { code: 'deal_type_unit_mismatch' },
+    });
   });
 
   it('PATCH boundary null removes the outline', async () => {

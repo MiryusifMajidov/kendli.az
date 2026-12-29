@@ -6,7 +6,10 @@ import { requireSession } from "@/lib/server/session";
 import { serverApi } from "@/lib/server/api";
 import { getLang, t } from "@/i18n";
 import { account, accountErrors } from "@/i18n/account";
+import { common } from "@/i18n/common";
+import { post } from "@/i18n/post";
 import { EditListingForm } from "@/components/account/EditListingForm";
+import { EditPhotos } from "@/components/account/EditPhotos";
 import { StatusBadge } from "@/components/account/StatusBadge";
 import { notFoundOn } from "@/components/account/data";
 import { unitLabel } from "@/components/account/units";
@@ -19,9 +22,10 @@ type Props = { params: Promise<{ id: string }> };
 async function Edit({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await requireSession(`/kabinet/elan/${id}/redakte`);
-  const [s, errors, lang, full] = await Promise.all([
+  const [s, errors, c, lang, full] = await Promise.all([
     t(account),
     t(accountErrors),
+    t(common),
     getLang(),
     serverApi<ListingFullDto>(`/listings/${encodeURIComponent(id)}/full`).catch(notFoundOn),
   ]);
@@ -44,6 +48,7 @@ async function Edit({ params }: { params: Promise<{ id: string }> }) {
           <EditListingForm
             listing={{
               id: l.id,
+              category: l.category,
               title: l.title,
               description: l.description ?? "",
               dealType: l.dealType,
@@ -58,6 +63,11 @@ async function Edit({ params }: { params: Promise<{ id: string }> }) {
           />
         )}
       </div>
+      {l.status !== "archived" && (
+        <div className="rounded-[var(--radius-card)] border border-line bg-white p-4 sm:p-6">
+          <EditPhotos listingId={l.id} initial={full.photos.map((p) => ({ id: p.id, url: p.urls["400"] }))} s={post[lang]} cancel={c.cancel} />
+        </div>
+      )}
     </div>
   );
 }

@@ -22,7 +22,8 @@ async function Done({ searchParams }: { searchParams: SearchParams }) {
   const id = typeof sp.id === "string" && UUID.test(sp.id) ? sp.id : null;
   const photosFailed = sp.photos === "failed";
   await requireSession(id ? `/elan-yerlesdir/hazir?id=${id}` : "/elan-yerlesdir");
-  const s: PostStrings = post[await getLang()];
+  const lang = await getLang();
+  const s: PostStrings = post[lang];
 
   const [full, { promotions }] = await Promise.all([
     id ? serverApi<FullListing>(`/listings/${id}/full`).catch(() => null) : null,
@@ -97,7 +98,7 @@ async function Done({ searchParams }: { searchParams: SearchParams }) {
       <aside className="flex flex-col gap-3">
         <Badge tone={live ? "active" : "pending"}>{live ? s.statusActive : s.statusPending}</Badge>
         <div inert>
-          <ListingCard item={card} negotiable="—" />
+          <ListingCard item={card} negotiable="—" lang={lang} />
         </div>
       </aside>
     </div>

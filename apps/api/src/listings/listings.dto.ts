@@ -6,6 +6,8 @@ import { BoundaryInput } from './boundary.js';
 export const MAX_PRICE_Q = 10_000_000_000;
 
 const base = {
+  /** Made once per draft, so a retry after a lost reply returns the first listing. */
+  clientId: z.uuid().optional(),
   dealType: z.enum(['sale', 'rent']).default('sale'),
   title: z.string().trim().min(3).max(60),
   description: z.string().trim().max(1000).default(''),

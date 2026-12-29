@@ -1,11 +1,13 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { deleteAccount, setFontScale, setLanguage, setNotificationPref, updateName } from "@/lib/actions/account";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Segmented } from "@/components/ui/Choice";
 import { errorText, type AccountErrorStrings, type AccountStrings } from "@/i18n/account";
+import { networkFail } from "@/lib/network-fail";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 type Msg = { ok: boolean; text: string } | null;
@@ -38,7 +40,7 @@ export function NameSetting({ name, s, errors }: { name: string | null; s: Accou
         }
         setFieldError(undefined);
         start(async () => {
-          const r = await updateName(v);
+          const r = await updateName(v).catch(networkFail);
           setMsg(r.ok ? { ok: true, text: s.settingSaved } : { ok: false, text: errorText(errors, r.code) });
         });
       }}
@@ -71,7 +73,7 @@ export function LanguageSetting({ lang, s, errors }: { lang: "az" | "ru"; s: Acc
           setValue(v);
           setMsg(null);
           start(async () => {
-            const r = await setLanguage(v);
+            const r = await setLanguage(v).catch(networkFail);
             if (!r.ok) setMsg({ ok: false, text: errorText(errors, r.code) });
           });
         }}
@@ -102,7 +104,7 @@ export function FontSetting({ scale, s, errors }: { scale: number; s: AccountStr
           setValue(v);
           setMsg(null);
           start(async () => {
-            const r = await setFontScale(Number(v));
+            const r = await setFontScale(Number(v)).catch(networkFail);
             setMsg(r.ok ? { ok: true, text: s.settingSaved } : { ok: false, text: errorText(errors, r.code) });
           });
         }}
@@ -143,7 +145,7 @@ export function NotificationPrefs({
                     setState((p) => ({ ...p, [type]: enabled }));
                     setMsg(null);
                     start(async () => {
-                      const r = await setNotificationPref(type, enabled);
+                      const r = await setNotificationPref(type, enabled).catch(networkFail);
                       if (!r.ok) {
                         setState((p) => ({ ...p, [type]: !enabled }));
                         setMsg({ ok: false, text: errorText(errors, r.code) });
@@ -190,8 +192,14 @@ export function DeleteAccount({ s, cancel, errors }: { s: AccountStrings; cancel
         }}
         onConfirm={() =>
           start(async () => {
-            const r = await deleteAccount();
-            if (r && !r.ok) setError(errorText(errors, r.code));
+            try {
+              const r = await deleteAccount();
+              if (r && !r.ok) setError(errorText(errors, r.code));
+            } catch (err) {
+              // The redirect after a successful deletion arrives as an error too.
+              unstable_rethrow(err);
+              setError(errors.network);
+            }
           })
         }
       />

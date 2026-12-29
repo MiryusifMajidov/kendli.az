@@ -1,10 +1,13 @@
 import { derivePrice, type PriceMode } from '@sifte/shared';
 import type { ModerationMode } from '../config/env.js';
+import { detectLang, type Lang } from '../translation/translation.logic.js';
 
 /** Pure decisions for the users module, kept free of Nest and the database so they are unit-tested. */
 
 export const VERIFICATION_MIN_ACCOUNT_AGE_DAYS = 30;
 const DAY_MS = 24 * 3600 * 1000;
+/** An hour short of the age at which the purge deletes unused ID photos (UNUSED_VERIFICATION_IMAGE_AGE_MS). */
+export const VERIFICATION_UPLOAD_MAX_AGE_MS = 23 * 3600 * 1000;
 
 /** "+994501234567" -> "+994 ** *** ** 67": enough for the owner to recognise, useless to a shoulder-surfer. */
 export function maskPhone(phone: string): string {
@@ -70,6 +73,11 @@ export interface EditableListing {
   priceTotalQ: number | null;
   /** Needed to allow a negotiable price, which only service listings may have. */
   category?: 'land' | 'machinery' | 'market' | 'service';
+  dealType?: 'sale' | 'rent';
+  unit?: string | null;
+  /** Tell a cheaper price apart from a smaller quantity. */
+  priceUnitQ?: number | null;
+  quantity?: string | null;
 }
 
 export type EditPrice =
@@ -84,11 +92,14 @@ export interface ListingEditInput {
   dealType?: 'sale' | 'rent';
   village?: string | null;
   districtId?: number | null;
+  /** The plot outline is stored in another table; it only matters here as a change. */
+  boundaryChanged?: boolean;
 }
 
 export interface ListingEditPatch {
   title?: string;
   description?: string;
+  lang?: Lang;
   priceTotalQ?: number | null;
   priceUnitQ?: number | null;
   priceMode?: 'total' | 'unit' | 'negotiable';
@@ -103,15 +114,27 @@ export interface ListingEditPatch {
 export const MAX_PRICE_Q = 100_000_000_000;
 
 export type ListingEditPlan =
-  | { ok: false; code: 'listing_archived' | 'listing_sold' | 'invalid_price' }
+  | { ok: false; code: 'listing_archived' | 'listing_sold' | 'invalid_price' | 'deal_type_unit_mismatch' }
   | { ok: true; patch: ListingEditPatch; priceDrop: { oldTotalQ: number; newTotalQ: number } | null };
 
 /**
- * Turns an owner's edit into a column patch. In 'pre' moderation mode, text changes on a live (or rejected)
- * listing send it back to moderation because they are what moderators review. In 'post' mode a live listing
- * stays live (moderators review after the fact), but a rejected one still goes back to 'pending' so a
- * moderator's removal cannot be undone by re-wording it. Price and location edits never change the status. Sold listings stay
- * public (comments, chat), so their text is frozen rather than changed without review.
+ * The edit form cannot change the unit, so a new deal type must fit the stored one: machinery is sold per
+ * piece and rented per hour, day or month, and services are never rented.
+ */
+function dealTypeFits(current: EditableListing, dealType: 'sale' | 'rent'): boolean {
+  if (dealType === current.dealType) return true;
+  if (current.category === 'service') return dealType === 'sale';
+  if (current.category === 'machinery') return (dealType === 'sale') === (current.unit === 'eded');
+  return true;
+}
+
+/**
+ * Turns an owner's edit into a column patch. Any change to a rejected listing sends it back to 'pending': the
+ * owner was told to fix it and resend, and a moderator's removal is never undone without a new review. In 'pre'
+ * moderation mode, text changes on a live listing do the same because they are what moderators review; in
+ * 'post' mode it stays live (moderators review after the fact). Price and location edits never change the
+ * status of a live listing. Sold listings stay public (comments, chat), so their text is frozen rather than
+ * changed without review.
  * A price drop is only reported for active listings: nobody should be alerted about one they cannot buy.
  */
 export function planListingEdit(
@@ -129,6 +152,13 @@ export function planListingEdit(
   const textChanged = patch.title !== undefined || patch.description !== undefined;
   if (textChanged && current.status === 'sold') return { ok: false, code: 'listing_sold' };
 
+  if (textChanged) {
+    patch.lang = detectLang(`${patch.title ?? current.title} ${patch.description ?? current.description}`);
+  }
+
+  if (input.dealType !== undefined && !dealTypeFits(current, input.dealType)) {
+    return { ok: false, code: 'deal_type_unit_mismatch' };
+  }
   if (input.dealType !== undefined) patch.dealType = input.dealType;
   if (input.village !== undefined) patch.village = input.village;
   if (input.districtId !== undefined) patch.districtId = input.districtId;
@@ -146,12 +176,16 @@ export function planListingEdit(
     patch.priceUnitQ = derived.unitQ;
     patch.priceMode = input.price.mode;
     patch.quantity = String(input.price.quantity);
-    if (current.status === 'active' && current.priceTotalQ !== null && derived.totalQ < current.priceTotalQ) {
+    // Selling part of the stock lowers the total too; that is a drop only if the unit price fell as well.
+    const onlyLessStock =
+      current.priceUnitQ != null && Number(current.quantity) !== input.price.quantity && derived.unitQ >= current.priceUnitQ;
+    if (current.status === 'active' && current.priceTotalQ !== null && derived.totalQ < current.priceTotalQ && !onlyLessStock) {
       priceDrop = { oldTotalQ: current.priceTotalQ, newTotalQ: derived.totalQ };
     }
   }
 
-  if (textChanged && (current.status === 'rejected' || (current.status === 'active' && moderationMode === 'pre'))) {
+  const resubmitted = current.status === 'rejected' && (Object.keys(patch).length > 0 || input.boundaryChanged === true);
+  if (resubmitted || (textChanged && current.status === 'active' && moderationMode === 'pre')) {
     patch.status = 'pending';
   }
 

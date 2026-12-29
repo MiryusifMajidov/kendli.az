@@ -4,9 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Debug builds talk to the staging server by default so the app works on a real phone.
+// Debug builds talk to the LIVE service by default, so the app works on a real phone: what you post there is public.
 // Override with -Psifte.apiUrl=http://10.0.2.2:3000/api for a local API on the emulator.
-val debugApiUrl: String = providers.gradleProperty("sifte.apiUrl").getOrElse("http://201.58.231.39/api")
+val debugApiUrl: String = providers.gradleProperty("sifte.apiUrl").getOrElse("https://sifte.az/api")
 
 // The upload key never enters git. Its four values come from ~/.gradle/gradle.properties (see docs/store/README.md);
 // without them release builds still compile, unsigned.
@@ -82,6 +82,7 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.coil.network)
+    implementation(libs.firebase.messaging)
 }
 
 dependencies {

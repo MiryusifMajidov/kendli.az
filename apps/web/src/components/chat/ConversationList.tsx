@@ -8,6 +8,7 @@ import { VerifiedMark } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import type { InboxStrings } from "@/i18n/inbox";
 import { loadConversations } from "@/lib/actions/inbox";
+import { networkFail } from "@/lib/network-fail";
 import { POLL_MS, useChatSocket } from "./ChatSocket";
 import { localizePreview, previewOf, shortStamp, type Lang } from "./format";
 import type { ConversationSummary } from "./types";
@@ -43,7 +44,7 @@ export function ConversationList({ initial, s, lang }: { initial: ConversationSu
       message(m) {
         if (!knownIds.current.has(m.conversationId)) {
           // A brand-new conversation: fetch the list to get its listing and party.
-          void loadConversations().then((r) => r.ok && setItems(r.data));
+          void loadConversations().catch(networkFail).then((r) => r.ok && setItems(r.data));
           return;
         }
         setItems((prev) => {
@@ -64,14 +65,14 @@ export function ConversationList({ initial, s, lang }: { initial: ConversationSu
         setItems((prev) => prev.map((c) => (c.id === e.conversationId && c.id === activeConversationId(window.location.pathname) ? { ...c, unreadCount: 0 } : c)));
       },
       resync() {
-        void loadConversations().then((r) => r.ok && setItems(r.data));
+        void loadConversations().catch(networkFail).then((r) => r.ok && setItems(r.data));
       },
     });
   }, [subscribe, userId, s]);
 
   useEffect(() => {
     if (live) return;
-    const t = setInterval(() => void loadConversations().then((r) => r.ok && setItems(r.data)), POLL_MS);
+    const t = setInterval(() => void loadConversations().catch(networkFail).then((r) => r.ok && setItems(r.data)), POLL_MS);
     return () => clearInterval(t);
   }, [live]);
 

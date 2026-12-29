@@ -26,7 +26,7 @@ class KoinGraphTest {
         module {
             includes(
                 networkModule("http://localhost/api"), uiModule,
-                feedModule, listingsModule, detailModule, authModule, postModule, inboxModule, profileModule,
+                feedModule, listingsModule, detailModule, authModule, postModule, inboxModule, profileModule, pushModule,
             )
         }.verify(extraTypes = listOf(Context::class, SavedStateHandle::class, String::class, BrowseTab::class, Function1::class, DataStore::class))
     }

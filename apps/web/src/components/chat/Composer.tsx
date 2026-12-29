@@ -6,7 +6,8 @@ import { duration } from "./format";
 
 const MAX_SECONDS = 60;
 const nowMs = () => Date.now();
-const MIME_CANDIDATES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+/** MP4 first: the iPhone app cannot play WebM or Ogg. */
+const MIME_CANDIDATES = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
 
 interface Recording {
   recorder: MediaRecorder;

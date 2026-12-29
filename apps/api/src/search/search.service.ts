@@ -1,14 +1,14 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { and, count, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, sql } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
 import { correlated } from '../common/correlated.js';
 import { landDetails, listings, users } from '../database/schema/index.js';
 import { cardPhotoUrl, commentsCount, firstPhotoKey, likesCount } from '../common/listing-cards.js';
 import type { Env } from '../config/env.js';
 import type { MapQueryInput, SearchQueryInput } from './search.dto.js';
-import { buildFilterSpec, parseBbox } from './search.rules.js';
-import { isVip, orderForSort, relevanceOf, sellerVisible, whereForSpec } from './search-sql.js';
+import { buildFilterSpec, parseBbox, type SearchFilterSpec } from './search.rules.js';
+import { isVip, orderForSort, relevanceOf, whereForSpec } from './search-sql.js';
 import { parseQuery, type ParsedQuery } from './query-parser.js';
 
 /** Additive fields of the search response. */
@@ -105,15 +105,7 @@ export class SearchService {
       db.select({ total: count() }).from(listings).where(where),
     ]);
 
-    // Typo matching (<%) needs a lower word-similarity threshold than pg_trgm's default; SET LOCAL keeps
-    // it to this transaction. Without fuzzy terms the two queries run as before, in parallel.
-    const fuzzy = spec.textTerms.some((t) => t.fuzzy);
-    const [rows, [{ total }]] = fuzzy
-      ? await this.db.transaction(async (tx) => {
-          await tx.execute(sql`select set_config('pg_trgm.word_similarity_threshold', ${String(FUZZY_THRESHOLD)}, true)`);
-          return run(tx as unknown as Database);
-        })
-      : await run(this.db);
+    const [rows, [{ total }]] = await this.withTypoMatching(spec, run);
 
     const items = rows.map(({ photoKey, ...card }) => ({
       ...card,
@@ -122,14 +114,30 @@ export class SearchService {
     return { items, total, page: q.page, limit: q.limit };
   }
 
+  /**
+   * Typo matching (<%) needs a lower word-similarity threshold than pg_trgm's default; SET LOCAL keeps it to
+   * this transaction. Without fuzzy terms the queries run directly, in parallel.
+   */
+  private withTypoMatching<T>(spec: SearchFilterSpec, run: (db: Database) => Promise<T>): Promise<T> {
+    if (!spec.textTerms.some((t) => t.fuzzy)) return run(this.db);
+    return this.db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('pg_trgm.word_similarity_threshold', ${String(FUZZY_THRESHOLD)}, true)`);
+      return run(tx as unknown as Database);
+    });
+  }
+
   async mapPoints(q: MapQueryInput) {
     const bbox = parseBbox(q.bbox);
     if (!bbox) throw new BadRequestException({ code: 'bbox_invalid' });
     const envelope = sql`ST_MakeEnvelope(${bbox.minLng}, ${bbox.minLat}, ${bbox.maxLng}, ${bbox.maxLat}, 4326)`;
-    const where: SQL[] = [eq(listings.status, 'active'), sellerVisible(this.db), sql`${listings.location} && ${envelope}`];
-    if (q.category) where.push(eq(listings.category, q.category));
+    let input = q;
+    if (q.smart && q.q) {
+      const { parsed, text } = parseQuery(q.q, await this.terms.districtIndex());
+      input = applyParsedQuery(q, parsed, text);
+    }
+    const spec = buildFilterSpec(input);
 
-    const rows = await this.db
+    const rows = await this.withTypoMatching(spec, async (db) => db
       .select({
         id: listings.id,
         title: listings.title,
@@ -141,9 +149,9 @@ export class SearchService {
         hasBoundary: correlated(sql<boolean>`exists (select 1 from ${landDetails} where ${landDetails.listingId} = ${listings.id} and ${landDetails.boundary} is not null)`),
       })
       .from(listings)
-      .where(and(...where))
+      .where(and(...whereForSpec(this.db, spec), sql`${listings.location} && ${envelope}`))
       .orderBy(desc(isVip), desc(listings.bumpedAt))
-      .limit(MAP_POINT_LIMIT);
+      .limit(MAP_POINT_LIMIT));
 
     return rows.flatMap(({ location, ...point }) =>
       location ? [{ ...point, hasBoundary: point.hasBoundary === true, lat: location.y, lng: location.x }] : [],

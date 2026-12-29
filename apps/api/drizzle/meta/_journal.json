@@ -85,6 +85,13 @@
       "when": 1797979212715,
       "tag": "0011_apple_refresh_token",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798530921399,
+      "tag": "0012_listing_client_id",
+      "breakpoints": true
     }
   ]
 }

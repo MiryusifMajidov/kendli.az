@@ -104,6 +104,7 @@ export class ListingPhotosService {
             height: p.height,
           })),
         );
+        await this.resubmitRejected(tx, listingId);
       });
     } catch (err) {
       await this.media.deleteMany(uploadedKeys);
@@ -121,6 +122,7 @@ export class ListingPhotosService {
         .returning();
       if (!row) throw new NotFoundException({ code: 'photo_not_found' });
       await this.writePositions(tx, (await this.rows(tx, listingId)).map((p) => p.id));
+      await this.resubmitRejected(tx, listingId);
       return row;
     });
     await this.media.deleteMany(photoObjectKeys(removed.objectKey));
@@ -137,6 +139,14 @@ export class ListingPhotosService {
       await this.writePositions(tx, photoIds);
     });
     return this.viewRows(await this.rows(this.db, listingId));
+  }
+
+  /** Changing the photos may be the fix the moderator asked for, so a rejected listing goes back to the queue. */
+  private async resubmitRejected(tx: Tx, listingId: string) {
+    await tx
+      .update(listings)
+      .set({ status: 'pending', updatedAt: new Date() })
+      .where(and(eq(listings.id, listingId), eq(listings.status, 'rejected')));
   }
 
   private async writePositions(tx: Tx, orderedIds: string[]) {

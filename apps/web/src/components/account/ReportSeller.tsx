@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { reportSeller } from "@/lib/actions/account";
 import { Textarea } from "@/components/ui/Field";
 import { errorText, type AccountErrorStrings, type AccountStrings } from "@/i18n/account";
+import { networkFail } from "@/lib/network-fail";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 const REASONS = ["fraud", "fake", "offensive", "other"] as const;
@@ -39,7 +40,7 @@ export function ReportSeller({ sellerId, s, cancel, errors }: { sellerId: string
         }}
         onConfirm={() =>
           start(async () => {
-            const r = await reportSeller(sellerId, reason, note);
+            const r = await reportSeller(sellerId, reason, note).catch(networkFail);
             if (r.ok) {
               setOpen(false);
               setSent(true);

@@ -33,11 +33,11 @@ const TEXT: Record<Lang, { rent: string; views: string; negotiable: string; loca
 };
 
 /** Unit price only in the seller's chosen unit; hidden for single items and for 'ədəd'. */
-export function unitPriceLabel(item: Pick<ListingCardData, "priceUnitQ" | "unit" | "quantity">, lang: Lang = "az") {
+export function unitPriceLabel(item: Pick<ListingCardData, "priceUnitQ" | "unit" | "quantity">, lang: Lang) {
   return priceLabels({ priceTotalQ: 0, priceUnitQ: item.priceUnitQ, unit: item.unit, quantity: item.quantity }, lang).perUnit;
 }
 
-export function ListingCard({ item, viewsLabel, negotiable, lang = "az" }: { item: ListingCardData; viewsLabel?: string; negotiable?: string; lang?: Lang }) {
+export function ListingCard({ item, viewsLabel, negotiable, lang }: { item: ListingCardData; viewsLabel?: string; negotiable?: string; lang: Lang }) {
   const t = TEXT[lang];
   const { main, perUnit } = priceLabels(item, lang);
   return (

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { getTableName, type Table } from 'drizzle-orm';
 import { Events } from '../common/events.js';
 import type { ModerationMode } from '../config/env.js';
 import { fakeDb, type RecordedCall } from '../testing/fake-db.js';
@@ -47,16 +48,19 @@ describe('AdminListingsService rejection reason', () => {
 
 describe('AdminListingsService.approve', () => {
   it('publishes a pending listing, clears its flags and announces it', async () => {
-    const { fake, emit, svc } = make([[{ status: 'pending', userId: 'u1' }], [], []]);
-    await expect(svc.approve('l1')).resolves.toEqual({ id: 'l1', status: 'active' });
+    const { fake, emit, svc } = make([[{ status: 'pending', userId: 'u1' }], [], [], []]);
+    await expect(svc.approve('l1', 'm1')).resolves.toEqual({ id: 'l1', status: 'active' });
     expect(fake.arg(1, 'set')).toMatchObject({ status: 'active', rejectionReason: null });
-    expect(fake.callsOf(2)[0].method).toBe('delete');
+    // The reports that hid it are answered, so one more report cannot hide it again.
+    expect(getTableName(fake.arg(2, 'update') as Table)).toBe('reports');
+    expect(fake.arg(2, 'set')).toMatchObject({ status: 'dismissed', decidedBy: 'm1', decidedAt: expect.any(Date) });
+    expect(fake.callsOf(3)[0].method).toBe('delete');
     expect(emit).toHaveBeenCalledWith(Events.ListingApproved, { listingId: 'l1', userId: 'u1' });
   });
 
   it('OK on a live flagged listing only clears the flags, without a second "published" notice', async () => {
     const { fake, emit, svc } = make([[{ status: 'active', userId: 'u1' }], []]);
-    await expect(svc.approve('l1')).resolves.toEqual({ id: 'l1', status: 'active' });
+    await expect(svc.approve('l1', 'm1')).resolves.toEqual({ id: 'l1', status: 'active' });
     expect(fake.calls.some((c) => c.method === 'update')).toBe(false);
     expect(fake.callsOf(1)[0].method).toBe('delete');
     expect(emit).not.toHaveBeenCalled();
@@ -64,12 +68,12 @@ describe('AdminListingsService.approve', () => {
 
   it('refuses listings that are already rejected, sold or archived', async () => {
     const { svc } = make([[{ status: 'rejected', userId: 'u1' }]]);
-    await expect(svc.approve('l1')).rejects.toMatchObject({ response: { code: 'listing_not_pending' } });
+    await expect(svc.approve('l1', 'm1')).rejects.toMatchObject({ response: { code: 'listing_not_pending' } });
   });
 
   it('404s for an unknown listing', async () => {
     const { svc } = make([[]]);
-    await expect(svc.approve('l1')).rejects.toMatchObject({ response: { code: 'listing_not_found' } });
+    await expect(svc.approve('l1', 'm1')).rejects.toMatchObject({ response: { code: 'listing_not_found' } });
   });
 });
 

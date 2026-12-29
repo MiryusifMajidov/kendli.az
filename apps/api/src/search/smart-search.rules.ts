@@ -4,7 +4,7 @@ import {
 } from './search.normalize.js';
 import { expandWord, type ListingCategory } from './synonyms.js';
 import type { ParsedQuery } from './query-parser.js';
-import type { SearchQueryInput } from './search.dto.js';
+import type { SearchFiltersInput } from './search.dto.js';
 
 /** One query word and everything it may match, as regex patterns over the normalised listing text. */
 export interface TextTerm {
@@ -216,8 +216,8 @@ export function displayQuery(q: string): string {
  * is used only where the client set nothing, and never where it would contradict an explicit filter.
  * The remaining words become the free text. An area means "at least that many sot".
  */
-export function applyParsedQuery(q: SearchQueryInput, parsed: ParsedQuery, text: string): SearchQueryInput {
-  const out: SearchQueryInput = { ...q, q: text.trim() || undefined };
+export function applyParsedQuery<T extends SearchFiltersInput>(q: T, parsed: ParsedQuery, text: string): T {
+  const out: T = { ...q, q: text.trim() || undefined };
   const explicitCategory = q.category;
   if (parsed.districtId !== undefined) out.districtId ??= parsed.districtId;
   if (parsed.priceMaxQ !== undefined && q.priceMax === undefined) {

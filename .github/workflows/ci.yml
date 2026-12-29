@@ -2,15 +2,19 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # The iOS branches have their own workflow (ios.yml).
+    branches-ignore: [ios-pilot, ios-screens]
   pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# A branch of this repository is already checked on push, so its pull request does not run the same jobs again.
+# Pull requests from forks and from the iOS branches have no such run.
 jobs:
   api-web:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository || contains(fromJSON('["ios-pilot", "ios-screens"]'), github.head_ref)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -38,6 +42,7 @@ jobs:
         run: npx next build
 
   android:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository || contains(fromJSON('["ios-pilot", "ios-screens"]'), github.head_ref)
     runs-on: ubuntu-latest
     defaults:
       run: { working-directory: apps/android }

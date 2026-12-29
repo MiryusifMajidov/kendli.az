@@ -3,10 +3,12 @@ import { Cron } from '@nestjs/schedule';
 import { and, desc, eq, isNull, lte, sql } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
 import { users, verificationRequests } from '../database/schema/index.js';
+import { MediaService } from '../media/media.service.js';
 import { loadActiveAccount } from './account-access.js';
 import type { SubmitVerificationInput } from './users.dto.js';
 import {
   VERIFICATION_MIN_ACCOUNT_AGE_DAYS,
+  VERIFICATION_UPLOAD_MAX_AGE_MS,
   isOwnVerificationKey,
   verificationEligibility,
   verificationRefusal,
@@ -24,7 +26,10 @@ function pgErrorCode(err: unknown): string | undefined {
 export class VerificationService {
   private readonly logger = new Logger(VerificationService.name);
 
-  constructor(@Inject(DB) private readonly db: Database) {}
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    private readonly media: MediaService,
+  ) {}
 
   async status(userId: string) {
     const user = await loadActiveAccount(this.db, userId);
@@ -61,6 +66,7 @@ export class VerificationService {
     });
     if (refusal === 'verification_pending' || refusal === 'already_verified') throw new ConflictException({ code: refusal });
     if (refusal) throw new ForbiddenException({ code: refusal });
+    await this.assertFreshUploads([input.frontKey, input.selfieKey]);
 
     try {
       const [created] = await this.db
@@ -74,6 +80,15 @@ export class VerificationService {
         throw new ConflictException({ code: 'verification_pending' });
       }
       throw err;
+    }
+  }
+
+  /** The nightly purge deletes unused uploads after a day, so a request may only point at photos well inside it. */
+  private async assertFreshUploads(keys: string[]) {
+    const oldest = Date.now() - VERIFICATION_UPLOAD_MAX_AGE_MS;
+    const stored = await Promise.all(keys.map((key) => this.media.storedAt(key)));
+    if (stored.some((at) => at === null || at.getTime() < oldest)) {
+      throw new BadRequestException({ code: 'invalid_verification_key' });
     }
   }
 

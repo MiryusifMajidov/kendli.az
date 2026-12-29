@@ -4,8 +4,10 @@ import az.sifte.core.model.PriceMode
 import az.sifte.core.ui.LatLng
 import java.io.IOException
 import az.sifte.core.network.ApiException
+import az.sifte.core.network.SifteJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -279,5 +281,22 @@ class PostValidationTest {
         assertEquals(PostError.Server, postErrorOf(ApiException(502, "unknown")))
         assertEquals(PostError.Network, postErrorOf(IOException("offline")))
         assertNotNull(postErrorOf(IllegalStateException()))
+    }
+
+    @Test fun onlyAnUnchangedRetryKeepsItsClientId() {
+        val body = PostValidation.buildRequest(validLand(), landTypes, year)!!
+        val first = body.withClientId(null)
+        assertNotNull(first.clientId)
+        val restored = SifteJson.decodeFromString(CreateListingBody.serializer(), SifteJson.encodeToString(CreateListingBody.serializer(), first))
+        assertEquals(first, body.withClientId(restored))
+        val edited = body.copy(amountQ = 1_000L).withClientId(first)
+        assertEquals(1_000L, edited.amountQ)
+        assertNotEquals(first.clientId, edited.clientId)
+        assertNotEquals(first.clientId, body.withClientId(null).clientId)
+    }
+
+    @Test fun dailyListingLimitHasItsOwnText() {
+        assertEquals(PostError.ListingLimit, postErrorOf(ApiException(429, "listing_rate_limited")))
+        assertEquals(PostError.RateLimited, postErrorOf(ApiException(429, "rate_limited")))
     }
 }

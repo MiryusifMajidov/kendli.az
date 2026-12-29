@@ -5,7 +5,7 @@ import { ListingDetailService } from './listing-detail.service.js';
 const listingRow = (category: string) => ({
   listing: {
     id: 'l1', userId: 'u1', category, status: 'active', title: 'Torpaq', location: null, otherText: null,
-    rejectionReason: null, vipUntil: null,
+    rejectionReason: null, vipUntil: null, clientId: 'draft-1',
   },
   type: { nameAz: 'Həyətyanı', nameRu: 'Приусадебный', isOther: false },
   seller: { id: 'u1', name: 'Əli', avatarUrl: null, verifiedLevel: 0, memberSince: new Date(), deletedAt: null, blockedAt: null },
@@ -45,5 +45,6 @@ describe('ListingDetailService.getFull land boundary', () => {
     const fake = fakeDb([[listingRow('service')], [{ listingId: 'l1', ownEquipment: true, priceBasis: 'ha' }], []]);
     const res = await new ListingDetailService(fake.db, {} as never, fakeConfig).getFull('l1', undefined);
     expect(res.details).toEqual({ ownEquipment: true, priceBasis: 'ha' });
+    expect(res.listing).not.toHaveProperty('clientId');
   });
 });

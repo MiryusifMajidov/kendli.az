@@ -51,6 +51,7 @@ actual fun OsmMap(
     /** When this changes (e.g. the seller picked a district), the map flies there at [focusZoom]. */
     focus: LatLng?,
     focusZoom: Double,
+    focusVersion: Int,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -84,7 +85,7 @@ actual fun OsmMap(
         lifecycle.addObserver(obs)
         onDispose { lifecycle.removeObserver(obs); map.onDetach() }
     }
-    LaunchedEffect(focus) { focus?.let { map.controller.animateTo(GeoPoint(it.lat, it.lng), focusZoom, 600L) } }
+    LaunchedEffect(focus, focusVersion) { focus?.let { map.controller.animateTo(GeoPoint(it.lat, it.lng), focusZoom, 600L) } }
     // clipToBounds: the map view must never paint over the header or buttons around it.
     AndroidView(factory = { map }, modifier = modifier.clipToBounds(), update = { view ->
         view.overlays.removeAll { it is Marker || it is Polygon }

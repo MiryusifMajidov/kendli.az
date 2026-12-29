@@ -282,10 +282,7 @@ class ProfileViewModel(
     }
 
     fun signOut() {
-        viewModelScope.launch {
-            session.tokens()?.refreshToken?.let { runCatching { api.logout(it) } }
-            session.signOut()
-        }
+        viewModelScope.launch { session.signOut { api.logout(it) } }
     }
 
     fun noticeShown() = _state.update { it.copy(notice = null) }

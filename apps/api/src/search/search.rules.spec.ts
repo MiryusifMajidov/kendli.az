@@ -159,8 +159,10 @@ describe('photoUrls', () => {
 describe('canViewListing', () => {
   const l = (status: string, sellerHidden = false) => ({ status, ownerId: 'u1', sellerHidden });
 
-  it('shows active listings to everyone and others only to the owner', () => {
+  it('shows active and sold listings to everyone and others only to the owner', () => {
     expect(canViewListing(l('active'), undefined)).toBe(true);
+    expect(canViewListing(l('sold'), undefined)).toBe(true);
+    expect(canViewListing(l('sold', true), 'u2')).toBe(false);
     expect(canViewListing(l('pending'), undefined)).toBe(false);
     expect(canViewListing(l('pending'), 'u2')).toBe(false);
     expect(canViewListing(l('rejected'), 'u1')).toBe(true);

@@ -14,7 +14,8 @@ open Sifte.xcodeproj
 Mac olmadan: GitHub Actions-da `iOS` iş axını simulyator üçün yığır və ekran görüntüsünü artefakt kimi saxlayır.
 Windows-da iOS kodunun kompilyasiyasını yoxlamaq olur: `./gradlew :ios:compileKotlinIosArm64`.
 
-- Debug test serverinə, Release `https://sifte.az/api` ünvanına qoşulur.
+- Debug və Release eyni canlı xidmətə (`https://sifte.az/api`) qoşulur: Debug-da yerləşdirilən elanı hamı görür. Lokal API üçün
+  `SIFTE_API_URL` dəyərini dəyişin, məsələn `xcodebuild … SIFTE_API_URL=http://localhost:3000/api` (Debug-da HTTP-yə icazə var).
 - Google girişi: serverdə `GOOGLE_IOS_CLIENT_ID`. Apple girişi: serverdə `APPLE_BUNDLE_ID=az.sifte.app` və Apple Developer
   hesabında "Sign in with Apple" icazəsi.
 - Bütün ekranlar Android ilə ortaqdır. Fərqli olanlar: xəritə (Apple Maps), səslə axtarış (klaviaturanın mikrofonu), dil (iPhone ayarlarında).

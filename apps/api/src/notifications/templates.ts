@@ -1,4 +1,6 @@
 import { formatAzn } from '@sifte/shared';
+import { REPORT_REASON_LABELS } from '../moderation/moderation.constants.js';
+import type { PushChannel } from './push/push-sender.js';
 
 export type Lang = 'az' | 'ru';
 
@@ -34,6 +36,12 @@ export interface RenderedText {
   body: string;
 }
 
+/** Text a moderator typed stays as it is; only report codes are translated. */
+function rejectionReason(lang: Lang, reason: string): string {
+  const labels: Record<string, Record<Lang, string>> = REPORT_REASON_LABELS;
+  return Object.hasOwn(labels, reason) ? labels[reason][lang] : reason;
+}
+
 const TITLE_MAX = 120;
 const BODY_MAX = 300;
 
@@ -54,7 +62,7 @@ function renderAz(p: TemplateParams): RenderedText {
     case 'listing_rejected':
       return {
         title: 'Elanınız qəbul olunmadı',
-        body: `${quoted('az', p.listingTitle)} elanı dərc olunmadı.${p.reason ? ` Səbəb: ${p.reason}` : ''} Düzəldib yenidən göndərə bilərsiniz.`,
+        body: `${quoted('az', p.listingTitle)} elanı dərc olunmadı.${p.reason ? ` Səbəb: ${rejectionReason('az', p.reason)}` : ''} Düzəldib yenidən göndərə bilərsiniz.`,
       };
     case 'listing_moved':
       return {
@@ -99,7 +107,7 @@ function renderRu(p: TemplateParams): RenderedText {
     case 'listing_rejected':
       return {
         title: 'Объявление не прошло проверку',
-        body: `Объявление ${quoted('ru', p.listingTitle)} не опубликовано.${p.reason ? ` Причина: ${p.reason}` : ''} Исправьте его и отправьте снова.`,
+        body: `Объявление ${quoted('ru', p.listingTitle)} не опубликовано.${p.reason ? ` Причина: ${rejectionReason('ru', p.reason)}` : ''} Исправьте его и отправьте снова.`,
       };
     case 'listing_moved':
       return {
@@ -147,4 +155,9 @@ const MARKETING_TYPES: ReadonlySet<NotificationType> = new Set(['price_dropped',
 
 export function isMarketing(type: NotificationType): boolean {
   return MARKETING_TYPES.has(type);
+}
+
+/** Chat has its own Android channel; everything else shares one. */
+export function pushChannel(type: NotificationType): PushChannel {
+  return type === 'message' ? 'messages' : 'updates';
 }

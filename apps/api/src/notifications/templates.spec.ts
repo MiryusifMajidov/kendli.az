@@ -1,4 +1,5 @@
-import { NOTIFICATION_TYPES, clip, isMarketing, renderNotification, type TemplateParams } from './templates.js';
+import { reportReasonEnum } from '../database/schema/index.js';
+import { NOTIFICATION_TYPES, clip, isMarketing, pushChannel, renderNotification, type TemplateParams } from './templates.js';
 
 const samples: TemplateParams[] = [
   { type: 'listing_approved', listingTitle: 'Traktor MTZ-82' },
@@ -44,6 +45,17 @@ describe('renderNotification', () => {
     expect(without.body).not.toContain('Причина');
   });
 
+  it('translates report codes in a rejection for the recipient', () => {
+    const body = (lang: 'az' | 'ru', reason: string) =>
+      renderNotification(lang, { type: 'listing_rejected', listingTitle: 'X', reason }).body;
+    expect(body('az', 'wrong_price')).toContain('Səbəb: Qiymət səhvdir');
+    expect(body('ru', 'wrong_price')).toContain('Причина: Неверная цена');
+    for (const code of reportReasonEnum.enumValues) {
+      expect(body('az', code)).not.toContain(code);
+      expect(body('ru', code)).not.toContain(code);
+    }
+  });
+
   it('formats the new price in manat', () => {
     const { body } = renderNotification('ru', { type: 'price_dropped', listingTitle: 'Alma', newTotalQ: 8_500_000 });
     expect(body).toContain('85 000 ₼');
@@ -78,5 +90,11 @@ describe('clip', () => {
 describe('isMarketing', () => {
   it('caps only price drops and saved-search alerts', () => {
     expect(NOTIFICATION_TYPES.filter(isMarketing)).toEqual(['price_dropped', 'saved_search']);
+  });
+});
+
+describe('pushChannel', () => {
+  it('puts only chat messages on the messages channel', () => {
+    expect(NOTIFICATION_TYPES.filter((t) => pushChannel(t) === 'messages')).toEqual(['message']);
   });
 });

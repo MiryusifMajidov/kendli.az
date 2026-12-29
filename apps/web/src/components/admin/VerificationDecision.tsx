@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { decideVerification } from "@/lib/actions/admin";
 import { adminErrorText, type AdminStrings } from "@/i18n/admin";
+import { networkFail } from "@/lib/network-fail";
 import { ReasonPicker } from "./ReasonPicker";
 
 export function VerificationDecision({ id, s }: { id: string; s: AdminStrings }) {
@@ -23,7 +24,7 @@ export function VerificationDecision({ id, s }: { id: string; s: AdminStrings })
     setFieldError(undefined);
     start(async () => {
       setError(undefined);
-      const r = await decideVerification(id, approved, approved ? undefined : text);
+      const r = await decideVerification(id, approved, approved ? undefined : text).catch(networkFail);
       if (!r.ok) setError(adminErrorText(s, r.code));
     });
   };

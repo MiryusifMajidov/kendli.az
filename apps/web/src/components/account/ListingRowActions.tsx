@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { deleteListing, markListingSold } from "@/lib/actions/account";
 import { buttonClass } from "@/components/ui/Button";
 import { errorText, type AccountErrorStrings } from "@/i18n/account";
+import { networkFail } from "@/lib/network-fail";
 import { ConfirmDialog } from "./ConfirmDialog";
 import type { ListingStatus } from "./StatusBadge";
 
@@ -48,7 +49,7 @@ export function ListingRowActions({
     const action = dialog === "sold" ? markListingSold : deleteListing;
     setError(null);
     start(async () => {
-      const r = await action(id);
+      const r = await action(id).catch(networkFail);
       if (r.ok) setDialog(null);
       else setError(errorText(errors, r.code));
     });

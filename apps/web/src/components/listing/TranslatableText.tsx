@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { errorText, type ListingStrings } from "@/i18n/listing";
+import { networkFail } from "@/lib/network-fail";
 import { translateListing } from "./actions";
 import { LanguagesIcon } from "./Icons";
 
@@ -17,7 +18,7 @@ export function TranslatableText({ listingId, text, target, emptyText, s }: { li
     if (showing) return setShowing(false);
     if (translated) return setShowing(true);
     startTransition(async () => {
-      const r = await translateListing(listingId, target);
+      const r = await translateListing(listingId, target).catch(networkFail);
       if (r.ok) {
         setTranslated({ title: r.title, text: r.text });
         setShowing(true);

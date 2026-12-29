@@ -27,6 +27,8 @@ export interface ConversationSummary {
   lastMessage: string | null;
   unreadCount: number;
   updatedAt: string;
+  /** The viewer blocked the other person; a block from the other side is not told. */
+  blockedByMe: boolean;
 }
 
 export interface NotificationItem {

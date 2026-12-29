@@ -51,4 +51,12 @@ class AppConfigTest {
         assertEquals(ClientConfig(LoginOptions(null, phone = true), promotions = true), appConfig.load(fresh = true))
         assertEquals(true, appConfig.config.value?.promotions)
     }
+
+    @Test fun `push settings are optional`() = runTest {
+        assertNull(appConfig.load().push)
+        body = """{"login":{},"promotions":false,"push":null}"""
+        assertNull(appConfig.load(fresh = true).push)
+        body = """{"login":{},"push":{"projectId":"p","applicationId":"1:2:android:3","apiKey":"k","senderId":"2"}}"""
+        assertEquals(PushConfig("p", "1:2:android:3", "k", "2"), appConfig.load(fresh = true).push)
+    }
 }

@@ -82,9 +82,8 @@ fun titleIssue(title: String): TitleIssue? {
     }
 }
 
-/** Renting is offered for land and machinery only; produce and services are always "sale". */
-fun dealTypeEditable(category: az.sifte.core.model.Category) =
-    category == az.sifte.core.model.Category.Land || category == az.sifte.core.model.Category.Machinery
+/** Land only: machinery is sold per piece and rented per hour or day, and the unit cannot be edited; the rest is always "sale". */
+fun dealTypeEditable(category: az.sifte.core.model.Category) = category == az.sifte.core.model.Category.Land
 
 /** Whether a price can be split into a unit price: one item or the "ədəd" unit has no meaningful unit price. */
 fun hasUnitPrice(unit: String?, quantity: Double?): Boolean =

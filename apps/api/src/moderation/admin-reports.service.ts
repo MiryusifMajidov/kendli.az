@@ -2,20 +2,33 @@ import {
   BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { and, desc, eq, isNull, or, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, or, type SQL } from 'drizzle-orm';
+import type { Redis } from 'ioredis';
+import { forgetAccountStatus } from '../auth/auth.guard.js';
+import { mediaObjectPath } from '../chat/chat.rules.js';
 import { DB, type Database } from '../database/database.module.js';
-import { comments, listings, reports, users } from '../database/schema/index.js';
+import { comments, listings, messages, reports, users } from '../database/schema/index.js';
 import { Events, type ListingDecisionEvent } from '../common/events.js';
-import { PAGE_SIZE } from './moderation.constants.js';
+import { isPrivateKey } from '../media/media.helpers.js';
+import { MediaService } from '../media/media.service.js';
+import { REDIS } from '../redis/redis.module.js';
+import { PAGE_SIZE, REPORT_REASON_LABELS } from './moderation.constants.js';
 import type { ReportsQueryInput } from './moderation.dto.js';
 import { isoMicros, pastCursor } from './keyset.js';
-import { decodeCursor, encodeCursor, upheldAction } from './moderation.rules.js';
+import { decodeCursor, encodeCursor, upheldAction, type ReportTargetType } from './moderation.rules.js';
+
+/** What was reported, so a moderator can judge it. Only the reported message, never the conversation. */
+export type ReportContent =
+  | { kind: 'comment'; text: string; listingId: string }
+  | { kind: 'message'; messageType: string; text: string | null; mediaUrl: string | null };
 
 @Injectable()
 export class AdminReportsService {
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly events: EventEmitter2,
+    @Inject(REDIS) private readonly redis: Redis,
+    private readonly media: MediaService,
   ) {}
 
   /** Newest first, so fresh complaints are handled while the context is still current. */
@@ -48,10 +61,37 @@ export class AdminReportsService {
       .limit(PAGE_SIZE + 1);
     const items = rows.slice(0, PAGE_SIZE);
     const last = items.at(-1);
+    const content = await this.contentOf(items);
     return {
-      items: items.map(({ cursorTs: _, ...i }) => i),
+      items: items.map(({ cursorTs: _, ...i }) => ({ ...i, content: content.get(i.targetId) ?? null })),
       nextCursor: rows.length > PAGE_SIZE && last ? encodeCursor({ t: last.cursorTs, id: last.id }) : null,
     };
+  }
+
+  /** Reported comments and messages by target id; listings and users have a page of their own to look at. */
+  private async contentOf(items: { targetType: ReportTargetType; targetId: string }[]) {
+    const ids = (type: ReportTargetType) => items.filter((i) => i.targetType === type).map((i) => i.targetId);
+    const commentIds = ids('comment');
+    const messageIds = ids('message');
+    const content = new Map<string, ReportContent>();
+    if (commentIds.length) {
+      const rows = await this.db
+        .select({ id: comments.id, body: comments.body, listingId: comments.listingId })
+        .from(comments)
+        .where(inArray(comments.id, commentIds));
+      for (const c of rows) content.set(c.id, { kind: 'comment', text: c.body, listingId: c.listingId });
+    }
+    if (messageIds.length) {
+      const rows = await this.db
+        .select({ id: messages.id, type: messages.type, body: messages.body, mediaKey: messages.mediaKey })
+        .from(messages)
+        .where(inArray(messages.id, messageIds));
+      for (const m of rows) {
+        const mediaUrl = m.mediaKey && !isPrivateKey(m.mediaKey) ? this.media.publicUrl(mediaObjectPath(m.mediaKey)) : null;
+        content.set(m.id, { kind: 'message', messageType: m.type, text: m.body, mediaUrl });
+      }
+    }
+    return content;
   }
 
   /** Applies the decision to the target and closes every open report about the same target. */
@@ -72,13 +112,19 @@ export class AdminReportsService {
 
       let rejectedListing: { userId: string } | undefined;
       switch (action) {
-        case 'reject_listing':
+        case 'reject_listing': {
+          const [owner] = await tx.select({ lang: users.lang }).from(users).where(eq(users.id, report.targetUserId));
           [rejectedListing] = await tx
             .update(listings)
-            .set({ status: 'rejected', updatedAt: now })
+            .set({
+              status: 'rejected',
+              rejectionReason: REPORT_REASON_LABELS[report.reason][owner?.lang ?? 'az'],
+              updatedAt: now,
+            })
             .where(and(eq(listings.id, report.targetId), or(eq(listings.status, 'pending'), eq(listings.status, 'active'))))
             .returning({ userId: listings.userId });
           break;
+        }
         case 'delete_comment':
           await tx.update(comments).set({ deletedAt: now }).where(and(eq(comments.id, report.targetId), isNull(comments.deletedAt)));
           break;
@@ -92,6 +138,7 @@ export class AdminReportsService {
       return { closed: closed.length, rejectedListing };
     });
 
+    if (action === 'block_user') await forgetAccountStatus(this.redis, report.targetId);
     if (result.rejectedListing) {
       this.events.emit(Events.ListingRejected, {
         listingId: report.targetId, userId: result.rejectedListing.userId, reason: report.reason,
@@ -106,6 +153,7 @@ export class AdminReportsService {
     if (!target) throw new NotFoundException({ code: 'user_not_found' });
     if (target.role === 'admin') throw new ForbiddenException({ code: 'cannot_block_admin' });
     await this.db.update(users).set({ blockedAt: blocked ? new Date() : null }).where(eq(users.id, targetId));
+    await forgetAccountStatus(this.redis, targetId);
     return { id: targetId, blocked };
   }
 }

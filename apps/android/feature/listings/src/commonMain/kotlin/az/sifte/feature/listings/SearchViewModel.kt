@@ -78,6 +78,8 @@ class SearchViewModel(
     private var loadJob: Job? = null
     private var refreshJob: Job? = null
     private var districtsJob: Job? = null
+    /** District names come translated from the server. */
+    private var districtsLang: String? = null
     /** Set after the suggest endpoint answered 404 (not deployed yet): stop asking for this screen. */
     private var suggestMissing = false
     private val suggestCache = LinkedHashMap<String, SuggestResponse>()
@@ -160,8 +162,11 @@ class SearchViewModel(
     }
 
     fun ensureDistricts() {
-        if (_state.value.districts.isNotEmpty() || districtsJob?.isActive == true) return
-        districtsJob = viewModelScope.launch { attempt { api.districts() }.onSuccess { list -> _state.update { it.copy(districts = list) } } }
+        val lang = appLanguage()
+        if ((_state.value.districts.isNotEmpty() && districtsLang == lang) || districtsJob?.isActive == true) return
+        districtsJob = viewModelScope.launch {
+            attempt { api.districts(lang) }.onSuccess { list -> districtsLang = lang; _state.update { it.copy(districts = list) } }
+        }
     }
 
     /** A category tile: Torpaq and Texnika share a tab, so the tab is told which one to show. Returns the tab to open. */

@@ -6,7 +6,7 @@ import { DB, type Database } from '../database/database.module.js';
 import {
   landDetails, listingPhotos, listingTypes, listings, machineryDetails, marketDetails, serviceDetails, users,
 } from '../database/schema/index.js';
-import type { AccessClaims } from '../auth/tokens.service.js';
+import { optionalUserId } from '../common/optional-user.js';
 import type { Env } from '../config/env.js';
 import { boundaryFromGeoJson, sotFromSquareMeters } from '../listings/boundary.js';
 import { canViewListing, photoUrls } from './search.rules.js';
@@ -43,14 +43,8 @@ export class ListingDetailService {
   }
 
   /** The endpoint is public; a token only matters for owners previewing their own non-active listing. */
-  async viewerIdFrom(authorization: string | undefined): Promise<string | undefined> {
-    const [scheme, token] = (authorization ?? '').split(' ');
-    if (scheme !== 'Bearer' || !token) return undefined;
-    try {
-      return (await this.jwt.verifyAsync<AccessClaims>(token)).sub;
-    } catch {
-      return undefined;
-    }
+  viewerIdFrom(authorization: string | undefined): Promise<string | undefined> {
+    return optionalUserId(this.jwt, authorization);
   }
 
   async getFull(id: string, viewerId: string | undefined) {
@@ -108,7 +102,7 @@ export class ListingDetailService {
     ]);
     const boundary = plot ? boundaryFromGeoJson(plot.geoJson) : null;
 
-    const { location, userId: _userId, otherText, rejectionReason, ...listing } = row.listing;
+    const { location, userId: _userId, clientId: _clientId, otherText, rejectionReason, ...listing } = row.listing;
     const { deletedAt: _deletedAt, blockedAt: _blockedAt, ...seller } = row.seller;
     return {
       listing: {

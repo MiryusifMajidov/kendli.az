@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { inboxError, type InboxStrings } from "@/i18n/inbox";
 import { blockUser, reportTarget } from "@/lib/actions/inbox";
+import { networkFail } from "@/lib/network-fail";
 
 type Reason = "fraud" | "offensive" | "fake" | "other";
 
@@ -115,7 +116,7 @@ function ReportDialog({ s, userId, onClose }: { s: InboxStrings; userId: string;
     }
     setBusy(true);
     setError(null);
-    const r = await reportTarget("user", userId, reason, note);
+    const r = await reportTarget("user", userId, reason, note).catch(networkFail);
     setBusy(false);
     if (r.ok || r.code === "already_reported") setDone(true);
     else setError(inboxError(s, r.code));
@@ -171,7 +172,7 @@ function BlockDialog({ s, userId, onClose, onDone }: { s: InboxStrings; userId: 
           disabled={busy}
           onClick={async () => {
             setBusy(true);
-            const r = await blockUser(userId);
+            const r = await blockUser(userId).catch(networkFail);
             setBusy(false);
             if (r.ok) onDone();
             else setError(inboxError(s, r.code));

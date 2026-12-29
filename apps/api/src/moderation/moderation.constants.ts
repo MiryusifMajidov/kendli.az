@@ -31,9 +31,23 @@ export const PRICE_LIMITS = {
 
 export const MAX_LISTINGS_PER_DAY = 20;
 export const AUTO_HIDE_REPORT_COUNT = 3;
+/** ID photos of a decided request are kept this long to handle appeals. */
 export const VERIFICATION_IMAGE_RETENTION_DAYS = 30;
+/** ID photos that no request uses are deleted at this age; submitting a request refuses uploads close to it. */
+export const UNUSED_VERIFICATION_IMAGE_AGE_MS = 24 * 3600 * 1000;
 export const SIGNED_URL_TTL_S = 600;
 export const PAGE_SIZE = 30;
+
+/** Shown to the owner as the rejection reason when a report on the listing is upheld. */
+export const REPORT_REASON_LABELS = {
+  fraud: { az: 'Fırıldaqçılıq', ru: 'Мошенничество' },
+  fake: { az: 'Saxta elan', ru: 'Фальшивое объявление' },
+  sold: { az: 'Artıq satılıb', ru: 'Уже продано' },
+  wrong_price: { az: 'Qiymət səhvdir', ru: 'Неверная цена' },
+  wrong_category: { az: 'Səhv bölmədədir', ru: 'Не тот раздел' },
+  offensive: { az: 'Təhqiramiz məzmun', ru: 'Оскорбительное содержание' },
+  other: { az: 'Başqa səbəb', ru: 'Другая причина' },
+} as const;
 
 export const FlagCodes = {
   BannedScam: 'banned_words_scam',

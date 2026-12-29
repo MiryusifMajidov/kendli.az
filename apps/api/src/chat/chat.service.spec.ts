@@ -6,7 +6,7 @@ const inboxRow = {
   id: 'c1', lastMessageAt: new Date('2026-12-10T10:00:00Z'), listingId: 'l1', listingTitle: 'Traktor',
   listingPriceTotalQ: 1_000_000, photoKey: 'listings/l1/p1', otherUserId: 'u2', otherName: 'Vəli',
   otherAvatarUrl: null, otherVerifiedLevel: 1, otherDeletedAt: null, lastType: 'text', lastBody: 'Salam',
-  unreadCount: 2,
+  unreadCount: 2, blockedByMe: true,
 };
 
 const make = (results: unknown[][]) => {
@@ -28,6 +28,7 @@ describe('ChatService.getConversation', () => {
       otherParty: { id: 'u2', name: 'Vəli', deleted: false },
       lastMessage: 'Salam',
       unreadCount: 2,
+      blockedByMe: true,
     });
   });
   it('404s for a missing thread or a non-participant (the query is scoped to the caller)', async () => {

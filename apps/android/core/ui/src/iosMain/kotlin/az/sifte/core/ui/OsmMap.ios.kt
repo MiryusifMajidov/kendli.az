@@ -74,6 +74,7 @@ actual fun OsmMap(
     polygon: List<LatLng>,
     focus: LatLng?,
     focusZoom: Double,
+    focusVersion: Int,
 ) {
     // MKMapView keeps its delegate and gesture target weakly; the composition keeps this one alive.
     val controller = remember { MapController(center ?: picked ?: AZERBAIJAN, zoom) }
@@ -82,7 +83,7 @@ actual fun OsmMap(
         controller.onPinClick = onPinClick
         controller.onBounds = onBounds
     }
-    LaunchedEffect(focus) { focus?.let { controller.show(it, focusZoom, animated = true) } }
+    LaunchedEffect(focus, focusVersion) { focus?.let { controller.show(it, focusZoom, animated = true) } }
     UIKitView(
         factory = { controller.map },
         modifier = modifier.clipToBounds(),

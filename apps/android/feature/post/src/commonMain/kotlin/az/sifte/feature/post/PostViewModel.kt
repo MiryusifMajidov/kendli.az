@@ -20,11 +20,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
  * What survives process death (Android often kills the app while the camera app is open on cheap phones):
- * the step, the draft, and — once the listing exists — its id and how many photos already reached the server,
- * so a restored wizard never creates the listing twice.
+ * the step, the draft, the request already [sent] for it, and — once the listing exists — its id and how many photos already reached
+ * the server, so a restored wizard never creates the listing twice.
  */
 @Serializable
 internal data class SavedPost(
@@ -32,6 +34,7 @@ internal data class SavedPost(
     val draft: PostDraft,
     val listingId: String? = null,
     val uploaded: Int = 0,
+    val sent: CreateListingBody? = null,
 )
 
 /** A list that loads from the network: the screen shows a spinner, an error with retry, or the items. */
@@ -99,6 +102,14 @@ data class PostUiState(
 }
 
 /**
+ * The request with its clientId. Sent again unchanged after a lost reply it keeps the id, so the listing is not published
+ * twice. Anything edited since [sent] gets a new id: the server would answer with the first version and drop the edits.
+ */
+@OptIn(ExperimentalUuidApi::class)
+internal fun CreateListingBody.withClientId(sent: CreateListingBody?): CreateListingBody =
+    if (sent?.clientId != null && copy(clientId = sent.clientId) == sent) sent else copy(clientId = Uuid.random().toString())
+
+/**
  * One draft across the four steps of "Elan yerləşdir". The draft lives here, so rotation and going
  * back and forth between steps never lose what the seller typed.
  */
@@ -121,6 +132,9 @@ class PostViewModel(
     /** The created listing while its photos upload. */
     private var listingId: String? = restored?.listingId
 
+    /** The last request to create the listing; its reply may have been lost. */
+    private var sent: CreateListingBody? = restored?.sent
+
     private var typesJob: Job? = null
     private var villageJob: Job? = null
     /**
@@ -142,7 +156,7 @@ class PostViewModel(
                         is SubmitState.Failed -> submit.listingId
                         else -> null
                     }
-                    SavedPost(s.step, s.draft, activeId, if (activeId != null) uploaded else 0)
+                    SavedPost(s.step, s.draft, activeId, if (activeId != null) uploaded else 0, sent)
                 }
                 .distinctUntilChanged()
                 .collect { savedState[SAVED_KEY] = SifteJson.encodeToString(SavedPost.serializer(), it) }
@@ -471,8 +485,9 @@ class PostViewModel(
         }
         viewModelScope.launch {
             val id = existingId ?: run {
-                val body = PostValidation.buildRequest(s.draft, s.typesForForm, s.currentYear)
+                val body = PostValidation.buildRequest(s.draft, s.typesForForm, s.currentYear)?.withClientId(sent)
                 if (body == null) { _state.update { it.copy(submit = SubmitState.Failed(PostError.Validation, null)) }; return@launch }
+                sent = body
                 _state.update { it.copy(submit = SubmitState.Creating) }
                 try {
                     api.create(body).id

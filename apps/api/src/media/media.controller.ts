@@ -19,7 +19,7 @@ import { FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from '@nestj
 import type { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer-options.interface.js';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { AuthGuard, CurrentUserId } from '../auth/auth.guard.js';
-import type { AccessClaims } from '../auth/tokens.service.js';
+import { optionalUserId } from '../common/optional-user.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { ListingPhotosService } from './listing-photos.service.js';
 import { ReorderPhotos, VoiceUploadBody, type ReorderPhotosInput, type VoiceUploadBodyInput } from './media.dto.js';
@@ -66,7 +66,7 @@ export class MediaController {
     @Param('listingId', new ParseUUIDPipe()) listingId: string,
     @Headers('authorization') authorization: string | undefined,
   ) {
-    return this.photos.list(listingId, await this.optionalUserId(authorization));
+    return this.photos.list(listingId, (await optionalUserId(this.jwt, authorization)) ?? null);
   }
 
   @Post('listings/:listingId/photos')
@@ -162,17 +162,6 @@ export class MediaController {
     if (!front || !selfie) throw new BadRequestException({ code: 'verification_files_required' });
     await this.quota.take('verification', userId);
     return this.userMedia.uploadVerification(userId, front, selfie);
-  }
-
-  /** An absent or invalid token just means an anonymous viewer here. */
-  private async optionalUserId(authorization: string | undefined): Promise<string | null> {
-    const [scheme, token] = (authorization ?? '').split(' ');
-    if (scheme !== 'Bearer' || !token) return null;
-    try {
-      return (await this.jwt.verifyAsync<AccessClaims>(token)).sub;
-    } catch {
-      return null;
-    }
   }
 }
 

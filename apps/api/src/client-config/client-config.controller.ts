@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiTags } from '@nestjs/swagger';
 import type { Env } from '../config/env.js';
+import { parseServiceAccount } from '../notifications/push/fcm-push-sender.js';
 
 /**
  * What this server offers, so the web and the apps show only what works. Lets phone login or promotions be
@@ -22,6 +23,17 @@ export class ClientConfigController {
         phone: this.config.get('PHONE_LOGIN', { infer: true }) === 'on',
       },
       promotions: this.config.get('PAYMENT_PROVIDER', { infer: true }) !== 'off',
+      push: this.push(),
     };
+  }
+
+  /** Public Firebase client values only; the service account itself never leaves the server. */
+  private push() {
+    const applicationId = this.config.get('FCM_ANDROID_APP_ID', { infer: true });
+    const apiKey = this.config.get('FCM_ANDROID_API_KEY', { infer: true });
+    const senderId = this.config.get('FCM_SENDER_ID', { infer: true });
+    const account = this.config.get('FCM_SERVICE_ACCOUNT_JSON', { infer: true });
+    if (!applicationId || !apiKey || !senderId || !account) return null;
+    return { projectId: parseServiceAccount(account).project_id, applicationId, apiKey, senderId };
   }
 }

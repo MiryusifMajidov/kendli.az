@@ -12,7 +12,11 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -112,5 +116,40 @@ class SifteHttpAuthTest {
         }
         runCatching { client.get("me") }
         assertNull(store.tokens)
+    }
+
+    @Test fun `a public page that rejects an expired token is asked again with the new one`() = runTest {
+        val session = SessionManager(MemoryStore(Tokens("old", "r1")))
+        val client = http(session) {
+            when {
+                it.isRefresh -> ok("""{"accessToken":"new","refreshToken":"r2"}""")
+                it.bearer == "old" -> error(HttpStatusCode.Unauthorized, "token_invalid")
+                else -> ok(it.bearer ?: "guest")
+            }
+        }
+        assertEquals("new", client.get("listings/1/full").bodyAsText())
+        session.signOut()
+        assertEquals("guest", client.get("listings/1/full").bodyAsText())
+    }
+
+    @Test fun `leaving tells the server while the tokens still work, and is not stopped by a failure`() = runTest {
+        val store = MemoryStore(Tokens("a", "ra"))
+        val session = SessionManager(store)
+        val steps = mutableListOf<String>()
+        session.beforeSignOut = { steps += "push ${store.tokens?.accessToken}"; throw IOException("no network") }
+        session.signOut { steps += "revoke $it"; throw IOException("no network") }
+        assertEquals(listOf("push a", "revoke ra"), steps)
+        assertNull(store.tokens)
+        assertEquals(false, session.signedIn.value)
+    }
+
+    @Test fun `closing the screen does not stop a sign-out`() = runTest {
+        val store = MemoryStore(Tokens("a", "ra"))
+        val session = SessionManager(store)
+        val leaving = launch { session.signOut { delay(1_000) } }
+        yield()
+        leaving.cancelAndJoin()
+        assertNull(store.tokens)
+        assertEquals(false, session.signedIn.value)
     }
 }

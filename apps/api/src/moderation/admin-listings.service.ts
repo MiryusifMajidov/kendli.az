@@ -6,7 +6,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { and, asc, desc, eq, exists, inArray, isNotNull, ne, or, type SQL } from 'drizzle-orm';
 import type { Env, ModerationMode } from '../config/env.js';
 import { DB, type Database } from '../database/database.module.js';
-import { listingFlags, listingTypes, listings, users } from '../database/schema/index.js';
+import { listingFlags, listingTypes, listings, reports, users } from '../database/schema/index.js';
 import {
   Events, type ListingDecisionEvent, type ListingMovedEvent,
 } from '../common/events.js';
@@ -114,9 +114,10 @@ export class AdminListingsService {
   /**
    * "OK" from a moderator: a pending listing goes live, a live one simply stays. Either way its flags are
    * cleared, which takes it out of the queue. Only a pending -> active change tells the owner and saved
-   * searches, since a live listing was already announced when it was published.
+   * searches, since a live listing was already announced when it was published. It also dismisses the reports
+   * that hid the listing; left open, they would count again and the next single report would hide it.
    */
-  async approve(listingId: string) {
+  async approve(listingId: string, moderatorId: string) {
     const published = await this.db.transaction(async (tx) => {
       const [current] = await tx
         .select({ status: listings.status, userId: listings.userId })
@@ -132,6 +133,10 @@ export class AdminListingsService {
           .update(listings)
           .set({ status: 'active', rejectionReason: null, updatedAt: new Date() })
           .where(eq(listings.id, listingId));
+        await tx
+          .update(reports)
+          .set({ status: 'dismissed', decidedBy: moderatorId, decidedAt: new Date() })
+          .where(and(eq(reports.targetType, 'listing'), eq(reports.targetId, listingId), eq(reports.status, 'open')));
       }
       // Flags have been reviewed; clearing them keeps a later re-flag from mixing with old reasons.
       await tx.delete(listingFlags).where(eq(listingFlags.listingId, listingId));

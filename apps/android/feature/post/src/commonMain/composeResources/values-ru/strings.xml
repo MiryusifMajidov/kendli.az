@@ -217,6 +217,7 @@
     <string name="post_error_upload_rate_limited">Слишком много фото. Попробуйте через час.</string>
     <string name="post_error_file_too_large">Фото слишком большое. Выберите другое.</string>
     <string name="post_error_image_unreadable">Не удалось открыть фото. Выберите другое.</string>
+    <string name="post_error_listing_limit">Сегодня вы разместили слишком много объявлений. Попробуйте завтра.</string>
     <string name="post_error_rate_limited">Слишком часто. Попробуйте чуть позже.</string>
     <string name="post_error_listing_gone">Объявление не найдено. Подайте его заново.</string>
     <string name="post_error_server">Ошибка на сервере. Попробуйте чуть позже.</string>

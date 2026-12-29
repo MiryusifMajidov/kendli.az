@@ -15,18 +15,21 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import az.sifte.core.designsystem.SifteColors
 import az.sifte.core.navigation.FeedRoute
 import az.sifte.core.navigation.LandMachineryRoute
@@ -52,15 +55,33 @@ private val TABS = listOf(
     Tab(ProfileRoute, ProfileRoute::class, R.string.tab_profile, Icons.Outlined.Person),
 )
 
+/** The same listing, seller or chat is already on top: opening it again would only add a second copy. */
+private fun NavController.isShowing(route: Any): Boolean {
+    val entry = currentBackStackEntry ?: return false
+    return entry.destination.hasRoute(route::class) && runCatching { entry.toRoute<Any>(route::class) }.getOrNull() == route
+}
+
 private fun NavDestination?.isTab(): Boolean = this != null && TABS.any { hasRoute(it.type) }
 
-/** Five tabs at the bottom; every other screen opens full-screen above them. The feed bar is dark. */
+/**
+ * Five tabs at the bottom; every other screen opens full-screen above them. The feed bar is dark.
+ * [requested]: a route from a link or a notification, opened as soon as the first screen is there; then [onOpened].
+ * [onDarkScreen] says whether the status bar needs light icons.
+ */
 @Composable
-fun SifteApp() {
+internal fun SifteApp(requested: Any?, onOpened: () -> Unit, onDarkScreen: (Boolean) -> Unit) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val onFeed = destination?.hasRoute(FeedRoute::class) == true
+    // Until the first screen is known it is the feed that is about to open.
+    LaunchedEffect(onFeed, destination == null) { onDarkScreen(onFeed || destination == null) }
+    LaunchedEffect(requested, destination == null) {
+        if (requested == null || destination == null) return@LaunchedEffect
+        if (!nav.isShowing(requested)) nav.navigate(requested)
+        onOpened()
+    }
+    PushEffects(entry)
     Scaffold(
         containerColor = if (onFeed) Color.Black else MaterialTheme.colorScheme.background,
         bottomBar = {

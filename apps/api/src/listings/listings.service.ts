@@ -1,7 +1,8 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { and, desc, eq, lt, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import type { Redis } from 'ioredis';
 import { Events, type ListingCreatedEvent, type ListingDecisionEvent } from '../common/events.js';
 import type { Env, ModerationMode } from '../config/env.js';
 import { boundaryGeometry } from './boundary.js';
@@ -12,7 +13,14 @@ import { DB, type Database } from '../database/database.module.js';
 import {
   landDetails, listingTypes, listings, machineryDetails, marketDetails, serviceDetails, users,
 } from '../database/schema/index.js';
+import { takeRateLimitSlot } from '../engagement/rate-limit.js';
+import { REDIS } from '../redis/redis.module.js';
+import { sellerVisible } from '../search/search-sql.js';
 import type { CreateListingInput, ListQueryInput } from './listings.dto.js';
+
+/** Above the moderation flag for too many listings (20 a day), so moderators see a flood before it is stopped. */
+export const LISTINGS_PER_DAY = 30;
+const DAY_S = 24 * 3600;
 
 type Cursor = { b: string; id: string };
 const encode = (c: Cursor) => Buffer.from(JSON.stringify(c)).toString('base64url');
@@ -25,6 +33,7 @@ export class ListingsService {
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly events: EventEmitter2,
+    @Inject(REDIS) private readonly redis: Redis,
     config: ConfigService<Env, true>,
   ) {
     this.moderationMode = config.get('MODERATION_MODE', { infer: true });
@@ -32,7 +41,7 @@ export class ListingsService {
 
   /** Active listings, newest bump first, keyset-paginated so deep pages stay fast. */
   async list(q: ListQueryInput) {
-    const where: SQL[] = [eq(listings.status, 'active')];
+    const where: SQL[] = [eq(listings.status, 'active'), sellerVisible(this.db)];
     if (q.category) where.push(eq(listings.category, q.category));
     if (q.dealType) where.push(eq(listings.dealType, q.dealType));
     if (q.districtId) where.push(eq(listings.districtId, q.districtId));
@@ -71,12 +80,17 @@ export class ListingsService {
       .select({ listing: listings, sellerName: users.name, sellerVerified: users.verifiedLevel })
       .from(listings)
       .innerJoin(users, eq(users.id, listings.userId))
-      .where(and(eq(listings.id, id), eq(listings.status, 'active')));
+      .where(and(eq(listings.id, id), eq(listings.status, 'active'), isNull(users.blockedAt), isNull(users.deletedAt)));
     if (!row) throw new NotFoundException({ code: 'listing_not_found' });
-    return row;
+    const { clientId: _clientId, ...listing } = row.listing;
+    return { ...row, listing };
   }
 
   async create(userId: string, input: CreateListingInput) {
+    // A retry of a draft that already arrived: checked first, so it needs no rate-limit slot.
+    const existing = await this.findByClientId(userId, input.clientId);
+    if (existing) return existing;
+
     const price = priceColumns(input);
     if (!price) throw new BadRequestException({ code: 'price_invalid' });
 
@@ -91,12 +105,16 @@ export class ListingsService {
     const location = input.location ?? (boundary ? boundary.centroid : undefined);
     // Post-moderation: the listing is live at once and moderators remove bad ones afterwards.
     const publishNow = this.moderationMode === 'post';
+    if (!(await takeRateLimitSlot(this.redis, `rl:listing-create:${userId}`, LISTINGS_PER_DAY, DAY_S))) {
+      throw new HttpException({ code: 'listing_rate_limited' }, HttpStatus.TOO_MANY_REQUESTS);
+    }
 
     const created = await this.db.transaction(async (tx) => {
       const [created] = await tx
         .insert(listings)
         .values({
           userId,
+          clientId: input.clientId,
           category: input.category,
           typeId: input.typeId,
           otherText: input.otherText,
@@ -115,7 +133,10 @@ export class ListingsService {
           status: publishNow ? 'active' : 'pending',
           ...(publishNow ? { bumpedAt: new Date() } : {}),
         })
+        // Two sends of the same draft at once: the second waits here, then finds the first one's listing below.
+        .onConflictDoNothing({ target: [listings.userId, listings.clientId] })
         .returning({ id: listings.id, status: listings.status });
+      if (!created) return undefined;
 
       const listingId = created.id;
       switch (input.category) {
@@ -132,6 +153,7 @@ export class ListingsService {
       }
       return created;
     });
+    if (!created) return (await this.findByClientId(userId, input.clientId))!;
     // Moderation runs its automatic checks on this event (flags only in 'post' mode).
     this.events.emit(Events.ListingCreated, { listingId: created.id, userId } satisfies ListingCreatedEvent);
     // Published straight away: same event as a moderator approval, so the owner hears 'Elanınız dərc olundu'
@@ -140,6 +162,15 @@ export class ListingsService {
       this.events.emit(Events.ListingApproved, { listingId: created.id, userId } satisfies ListingDecisionEvent);
     }
     return created;
+  }
+
+  private async findByClientId(userId: string, clientId: string | undefined) {
+    if (!clientId) return undefined;
+    const [row] = await this.db
+      .select({ id: listings.id, status: listings.status })
+      .from(listings)
+      .where(and(eq(listings.userId, userId), eq(listings.clientId, clientId)));
+    return row;
   }
 
   listTypes(category?: 'land' | 'machinery' | 'market' | 'service') {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useTransition, type CSSProperties } from "react";
 import { errorText, type ListingStrings } from "@/i18n/listing";
+import { networkFail } from "@/lib/network-fail";
 import { recordEvent, setReaction } from "./actions";
 import { BookmarkIcon, HeartIcon, ShareIcon } from "./Icons";
 
@@ -69,7 +70,7 @@ export function ReactionButtons({
     setState(kind === "like" ? { ...prev, liked: on, likes: Math.max(0, prev.likes + (on ? 1 : -1)) } : { ...prev, saved: on });
     setMessage(null);
     startTransition(async () => {
-      const r = await setReaction(listingId, kind, on);
+      const r = await setReaction(listingId, kind, on).catch(networkFail);
       if (!r.ok) {
         setState(prev);
         setMessage(r.code === "auth" ? s.signInToReact : errorText(s, r.code));

@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -171,7 +172,9 @@ internal fun PlotMapEditor(
     val corners = draft.boundary
     // A plot of 20 sot is ~45 m wide: corners can only be placed sensibly when zoomed in to street level.
     var spanDeg by remember { mutableStateOf(1.0) }
+    var mapCenter by remember { mutableStateOf<LatLng?>(null) }
     var drawFocus by remember { mutableStateOf<LatLng?>(null) }
+    var focusVersion by remember { mutableIntStateOf(0) }
     val tooFar = drawing && spanDeg > MAX_DRAW_SPAN_DEG
     LaunchedEffect(drawing) {
         if (drawing && corners.isEmpty()) drawFocus = draft.point ?: target?.center
@@ -222,14 +225,19 @@ internal fun PlotMapEditor(
                                     listOfNotNull(draft.point?.let { MapPin("pin", it.lat, it.lng, null) })
                             } else emptyList(),
                             onPick = if (drawing) { p -> if (!tooFar) vm.addCorner(p) } else vm::pickPoint,
-                            onBounds = { w, so, e, n -> spanDeg = maxOf(e - w, n - so) },
+                            onBounds = { w, so, e, n ->
+                                spanDeg = maxOf(e - w, n - so)
+                                mapCenter = LatLng((so + n) / 2, (w + e) / 2)
+                            },
                             polygon = if (isLand) corners else emptyList(),
                             focus = state.gpsFocus ?: drawFocus,
                             focusZoom = GPS_ZOOM,
+                            focusVersion = focusVersion,
                         )
                         if (tooFar) {
                             Surface(
-                                onClick = { drawFocus = null; drawFocus = target?.center ?: draft.point },
+                                // With no place chosen yet: closer to wherever the map is now.
+                                onClick = { drawFocus = target?.center ?: draft.point ?: mapCenter; focusVersion++ },
                                 shape = RoundedCornerShape(14.dp),
                                 color = SifteColors.Ink.copy(alpha = 0.88f),
                                 modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { errorText, type ListingStrings } from "@/i18n/listing";
+import { networkFail, networkFailUnlessRedirect } from "@/lib/network-fail";
 import { recordView, revealContact, startConversation } from "./actions";
 import { MessageIcon, PhoneIcon, WhatsAppIcon } from "./Icons";
 import type { Result } from "./types";
@@ -19,12 +20,12 @@ export function ContactActions({ listingId, hasPhone, s }: { listingId: string; 
   const [unavailable, setUnavailable] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const [msgState, msgAction, msgPending] = useActionState<Result | null, FormData>(startConversation.bind(null, listingId), null);
+  const [msgState, msgAction, msgPending] = useActionState<Result | null, FormData>(() => startConversation(listingId).catch(networkFailUnlessRedirect), null);
 
   function reveal(channel: "phone" | "whatsapp") {
     setError(null);
     startTransition(async () => {
-      const r = await revealContact(listingId, channel);
+      const r = await revealContact(listingId, channel).catch(networkFail);
       if (r.ok) {
         setContact({ phone: r.phone, whatsappUrl: r.whatsappUrl });
         if (channel === "whatsapp") window.open(r.whatsappUrl, "_blank", "noopener,noreferrer");

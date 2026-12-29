@@ -79,8 +79,8 @@ class ListingsApi(private val http: SifteHttp) {
 
     private fun lang(): String = appLanguage()
 
-    suspend fun districts(): List<District> = apiCall {
-        http.client.get("geo/districts") { parameter("lang", lang()) }.body()
+    suspend fun districts(lang: String = lang()): List<District> = apiCall {
+        http.client.get("geo/districts") { parameter("lang", lang) }.body()
     }
 
     suspend fun types(category: String): List<ListingType> = apiCall {

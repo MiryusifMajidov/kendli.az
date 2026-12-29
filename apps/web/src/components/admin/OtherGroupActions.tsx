@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/Choice";
 import { createTypeAndMove, moveOtherGroup } from "@/lib/actions/admin";
 import { adminErrorText, type AdminStrings } from "@/i18n/admin";
+import { networkFail } from "@/lib/network-fail";
 import { emptyDraft, TypeFields, validateDraft, type TypeDraft, type TypeErrors } from "./TypeFields";
 
 type Category = "land" | "machinery" | "market" | "service";
@@ -32,7 +33,7 @@ export function OtherGroupActions({ category, normalizedText, types, canCreate, 
       if (!idNum) return setTypeError(s.typeRequired);
       setTypeError(undefined);
       start(async () => {
-        const r = await moveOtherGroup(category, normalizedText, idNum);
+        const r = await moveOtherGroup(category, normalizedText, idNum).catch(networkFail);
         if (!r.ok) setError(adminErrorText(s, r.code));
       });
       return;
@@ -44,7 +45,7 @@ export function OtherGroupActions({ category, normalizedText, types, canCreate, 
       const r = await createTypeAndMove(
         { category, slug: draft.slug.trim(), nameAz: draft.nameAz.trim(), nameRu: draft.nameRu.trim() },
         normalizedText,
-      );
+      ).catch(networkFail);
       if (!r.ok) {
         if (r.code === "slug_taken") setErrors({ slug: s.errSlugTaken });
         else setError(r.code === "forbidden" ? s.adminOnly : adminErrorText(s, r.code));

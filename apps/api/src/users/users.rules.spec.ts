@@ -87,7 +87,38 @@ describe('planListingEdit (pre-moderation)', () => {
   });
   it('keeps a pending listing pending after a text edit', () => {
     const plan = planPre({ ...active, status: 'pending' }, { title: 'Yeni ad' });
-    expect(plan).toEqual({ ok: true, patch: { title: 'Yeni ad' }, priceDrop: null });
+    expect(plan).toEqual({ ok: true, patch: { title: 'Yeni ad', lang: 'az' }, priceDrop: null });
+  });
+  it('sends a rejected listing back to moderation after any real change, but not after none', () => {
+    const rejected: EditableListing = { ...active, status: 'rejected' };
+    expect(planPre(rejected, { price: { mode: 'total', amountQ: 900_000, quantity: 1 } })).toMatchObject({ patch: { status: 'pending' } });
+    expect(planPre(rejected, { districtId: 4 })).toMatchObject({ patch: { status: 'pending' } });
+    expect(planPre(rejected, { boundaryChanged: true })).toMatchObject({ patch: { status: 'pending' } });
+    expect(planPre(rejected, { title: rejected.title, boundaryChanged: false })).toMatchObject({ patch: {} });
+    expect(planPre(rejected, { title: rejected.title })).toEqual({ ok: true, patch: {}, priceDrop: null });
+  });
+  it('re-detects the language when the text is rewritten', () => {
+    expect(planPre(active, { title: 'Продаётся трактор', description: 'В хорошем состоянии' })).toMatchObject({ patch: { lang: 'ru' } });
+  });
+  it('does not call a smaller quantity a price drop', () => {
+    const potatoes: EditableListing = { ...active, priceTotalQ: 50_000, priceUnitQ: 50, quantity: '1000.000' };
+    const edit = (amountQ: number, quantity: number) => planPre(potatoes, { price: { mode: 'unit', amountQ, quantity } });
+    expect(edit(50, 500)).toMatchObject({ priceDrop: null });
+    expect(edit(60, 500)).toMatchObject({ priceDrop: null });
+    expect(edit(40, 500)).toMatchObject({ priceDrop: { oldTotalQ: 50_000, newTotalQ: 20_000 } });
+    expect(edit(40, 1000)).toMatchObject({ priceDrop: { oldTotalQ: 50_000, newTotalQ: 40_000 } });
+  });
+  it('accepts only a deal type the stored unit fits', () => {
+    const refused = { ok: false, code: 'deal_type_unit_mismatch' };
+    const machine = (dealType: 'sale' | 'rent', unit: string): EditableListing => ({ ...active, category: 'machinery', dealType, unit });
+    expect(planPre(machine('sale', 'eded'), { dealType: 'rent' })).toEqual(refused);
+    expect(planPre(machine('rent', 'gun'), { dealType: 'sale' })).toEqual(refused);
+    // Resending the current value is no change, and a listing broken earlier can still be repaired.
+    expect(planPre(machine('sale', 'eded'), { dealType: 'sale' })).toMatchObject({ ok: true });
+    expect(planPre(machine('rent', 'eded'), { dealType: 'sale' })).toMatchObject({ ok: true });
+    const service: EditableListing = { ...active, category: 'service', dealType: 'sale', unit: 'ha' };
+    expect(planPre(service, { dealType: 'rent' })).toEqual(refused);
+    expect(planPre({ ...active, category: 'land', dealType: 'sale', unit: 'ha' }, { dealType: 'rent' })).toMatchObject({ ok: true });
   });
   it('reports a price drop only for active listings', () => {
     const cheaper = { price: { mode: 'total' as const, amountQ: 500_000, quantity: 1 } };
@@ -139,7 +170,7 @@ describe('planListingEdit (post-moderation)', () => {
 
   it('keeps an active listing live when the title or description changes', () => {
     expect(planPost(active, { title: 'MTZ traktor satılır', description: 'Təzə' })).toEqual({
-      ok: true, patch: { title: 'MTZ traktor satılır', description: 'Təzə' }, priceDrop: null,
+      ok: true, patch: { title: 'MTZ traktor satılır', description: 'Təzə', lang: 'az' }, priceDrop: null,
     });
   });
   it('still sends a rejected listing back to pending so a removal is not undone by re-wording', () => {

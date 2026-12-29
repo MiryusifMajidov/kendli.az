@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { and, count, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
-import { conversations, listingPhotos, listings, messages, users } from '../database/schema/index.js';
+import { conversations, listingPhotos, listings, messages, userBlocks, users } from '../database/schema/index.js';
 import type { Env } from '../config/env.js';
 import { cardPhotoUrl } from '../common/listing-cards.js';
 import { Events, type MessageCreatedEvent } from '../common/events.js';
@@ -84,6 +84,8 @@ export class ChatService {
         otherVerifiedLevel: users.verifiedLevel,
         otherDeletedAt: users.deletedAt,
         otherCanCall: sql<boolean>`${users.phone} is not null and ${users.id} = ${conversations.sellerId}`,
+        blockedByMe: sql<boolean>`exists (select 1 from ${userBlocks}
+          where ${userBlocks.blockerId} = ${userId} and ${userBlocks.blockedId} = ${users.id})`,
         // Same ordering as message paging so type and body always come from the same row.
         lastType: sql<MessageType | null>`(select m.type from messages m
           where m.conversation_id = ${conversations.id} order by m.created_at desc, m.id desc limit 1)`,
@@ -123,6 +125,8 @@ export class ChatService {
         /** Only a seller who has a number can be called; buyers are never exposed. */
         canCall: r.otherDeletedAt === null && r.otherCanCall,
       },
+      /** Only the viewer's own block, so nobody learns from here that they were blocked. */
+      blockedByMe: r.blockedByMe,
       lastMessage: r.lastType ? buildPreview(r.lastType, r.lastBody) : null,
       unreadCount: r.unreadCount,
       updatedAt: r.lastMessageAt,

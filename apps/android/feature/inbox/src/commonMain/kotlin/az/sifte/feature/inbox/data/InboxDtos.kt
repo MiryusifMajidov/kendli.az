@@ -34,6 +34,8 @@ import kotlinx.serialization.json.JsonElement
     val lastMessage: String? = null,
     val unreadCount: Int = 0,
     val updatedAt: String? = null,
+    /** I blocked the other person. */
+    val blockedByMe: Boolean = false,
 )
 
 /** A chat message as the API and the socket `message` event send it. [type]: text | voice | image. */

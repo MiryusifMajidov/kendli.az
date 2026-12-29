@@ -1,11 +1,16 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import type { Redis } from 'ioredis';
 import { AppleTokensService } from '../auth/apple-tokens.service.js';
+import { forgetAccountStatus } from '../auth/auth.guard.js';
 import { DB, type Database } from '../database/database.module.js';
 import { correlated } from '../common/correlated.js';
 import {
   likes, listings, notificationPrefs, notifications, pushTokens, saves, savedSearches, userIdentities, users, verificationRequests,
 } from '../database/schema/index.js';
+import { ownedAvatarKey } from '../media/media.helpers.js';
+import { MediaService } from '../media/media.service.js';
+import { REDIS } from '../redis/redis.module.js';
 import { loadActiveAccount } from './account-access.js';
 import type { UpdateProfileInput } from './users.dto.js';
 import { maskPhone } from './users.rules.js';
@@ -15,6 +20,8 @@ export class ProfileService {
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly appleTokens: AppleTokensService,
+    @Inject(REDIS) private readonly redis: Redis,
+    private readonly media: MediaService,
   ) {}
 
   async me(userId: string) {
@@ -58,18 +65,24 @@ export class ProfileService {
   }
 
   /**
-   * Soft delete: personal fields are cleared, live listings disappear from the feed and an open ID check is
-   * closed so moderators never review documents of an account that no longer exists.
+   * Soft delete: personal fields and the profile photo are removed, public listings are taken down and an open
+   * ID check is closed so moderators never review documents of an account that no longer exists. A blocked
+   * account cannot be deleted: signing in again would start a fresh, unblocked one.
    */
   async remove(userId: string) {
-    const identities = await this.db.transaction(async (tx) => {
+    const { identities, avatarUrl } = await this.db.transaction(async (tx) => {
       const now = new Date();
-      const deleted = await tx
+      const [user] = await tx
+        .select({ avatarUrl: users.avatarUrl, blockedAt: users.blockedAt })
+        .from(users)
+        .where(and(eq(users.id, userId), isNull(users.deletedAt)))
+        .for('update');
+      if (!user) throw new NotFoundException({ code: 'user_not_found' });
+      if (user.blockedAt) throw new ForbiddenException({ code: 'user_blocked' });
+      await tx
         .update(users)
         .set({ deletedAt: now, phone: null, name: null, avatarUrl: null })
-        .where(and(eq(users.id, userId), isNull(users.deletedAt)))
-        .returning({ id: users.id });
-      if (deleted.length === 0) throw new NotFoundException({ code: 'user_not_found' });
+        .where(eq(users.id, userId));
       // Forget the Google account and the phone; signing in with them again starts a new, empty account.
       const forgotten = await tx.delete(userIdentities).where(eq(userIdentities.userId, userId)).returning({ refreshToken: userIdentities.refreshToken });
       // Private data nobody else needs. Messages and comments stay for the other side, without a name.
@@ -79,13 +92,16 @@ export class ProfileService {
       await tx
         .update(listings)
         .set({ status: 'archived', updatedAt: now })
-        .where(and(eq(listings.userId, userId), inArray(listings.status, ['active', 'pending'])));
+        .where(and(eq(listings.userId, userId), inArray(listings.status, ['active', 'pending', 'sold'])));
       await tx
         .update(verificationRequests)
         .set({ status: 'rejected', reason: 'account_deleted', decidedAt: now })
         .where(and(eq(verificationRequests.userId, userId), eq(verificationRequests.status, 'pending')));
-      return forgotten;
+      return { identities: forgotten, avatarUrl: user.avatarUrl };
     });
+    await forgetAccountStatus(this.redis, userId);
+    const avatar = ownedAvatarKey(this.media.publicBaseUrl, avatarUrl, userId);
+    if (avatar) await this.media.deleteMany([avatar]);
     for (const { refreshToken } of identities) if (refreshToken) await this.appleTokens.revoke(refreshToken);
   }
 

@@ -6,6 +6,7 @@ import { formatAzn } from "@sifte/shared";
 import { buyPromotion } from "@/lib/actions/account";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { errorText, fill, type AccountErrorStrings, type AccountStrings } from "@/i18n/account";
+import { networkFail } from "@/lib/network-fail";
 
 type PromoType = "bump" | "vip7" | "vip30";
 
@@ -45,7 +46,7 @@ export function PromoteForm({
         e.preventDefault();
         setError(null);
         start(async () => {
-          const r = await buyPromotion(listingId, type);
+          const r = await buyPromotion(listingId, type).catch(networkFail);
           if (!r.ok) setError(errorText(errors, r.code));
           else if ("paid" in r) setState("paid");
           else {

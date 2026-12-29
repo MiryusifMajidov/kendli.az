@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { VerifiedMark } from "@/components/ui/Badge";
 import { errorText, fmt, type ListingStrings } from "@/i18n/listing";
+import { networkFail } from "@/lib/network-fail";
 import { addComment, deleteComment, loadComments } from "./actions";
 import { TrashIcon } from "./Icons";
 import { ReportDialog } from "./ReportDialog";
@@ -49,7 +50,7 @@ export function Comments({
     if (text.length > MAX) return setError(errorText(s, "comment_too_long"));
     setError(null);
     startTransition(async () => {
-      const r = await addComment(listingId, text);
+      const r = await addComment(listingId, text).catch(networkFail);
       if (!r.ok) return setError(errorText(s, r.code));
       setItems(r.items);
       setCursor(r.nextCursor);
@@ -61,7 +62,7 @@ export function Comments({
   function remove(id: string) {
     if (!window.confirm(s.commentDeleteConfirm)) return;
     startTransition(async () => {
-      const r = await deleteComment(id);
+      const r = await deleteComment(id).catch(networkFail);
       if (!r.ok && r.code !== "comment_not_found") return setStatus(errorText(s, r.code));
       setItems((list) => list.filter((c) => c.id !== id));
       setCount((c) => Math.max(0, c - 1));
@@ -72,7 +73,7 @@ export function Comments({
   function more() {
     if (!cursor) return;
     startTransition(async () => {
-      const r = await loadComments(listingId, cursor);
+      const r = await loadComments(listingId, cursor).catch(networkFail);
       if (!r.ok) return setStatus(errorText(s, r.code));
       setItems((list) => [...list, ...r.items.filter((n) => !list.some((o) => o.id === n.id))]);
       setCursor(r.nextCursor);

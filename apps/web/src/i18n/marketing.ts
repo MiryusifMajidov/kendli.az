@@ -329,13 +329,17 @@ export const infoPages: Record<Lang, InfoPages> = {
           paragraphs: [],
           list: [
             "Google ilə daxil olduqda Google-dan aldığımız məlumatlar: Google hesabınızın daimi nömrəsi (ID) — sizi növbəti dəfə tanımaq üçün, e-poçt ünvanınız — hansı hesabla daxil olduğunuzu sizə göstərmək üçün, adınız — ilk girişdə saytdakı adınız kimi təklif etmək üçün;",
+            "iPhone tətbiqində Apple ilə daxil olduqda Apple-dan aldığımız məlumatlar: Apple hesabınızın daimi nömrəsi (ID), e-poçt ünvanınız (və ya Apple-ın gizli ünvanı) və hesabınızı siləndə Apple ilə əlaqəni ləğv etmək üçün açar;",
             "saytda görünən adınız və profil şəkliniz, əgər özünüz əlavə etsəniz;",
             "telefon nömrəniz, əgər hesab nömrə ilə açılıbsa;",
             "elanlarınız: mətn, qiymət, şəkillər və səsli təsvir;",
             "saytda yazdığınız mesajlar və şərhlər;",
             "elan üçün özünüzün xəritədə seçdiyiniz yer (kənd və ya təxmini nöqtə);",
             "satıcı təsdiqi üçün göndərdiyiniz şəxsiyyət vəsiqəsinin şəkilləri və selfi;",
-            "bəyəndiyiniz, saxladığınız elanlar və yadda saxladığınız axtarışlar.",
+            "bəyəndiyiniz, saxladığınız elanlar və yadda saxladığınız axtarışlar;",
+            "göndərdiyiniz şikayətlər: səbəb və yazdığınız qeyd;",
+            "elanlara baxış, zəng və paylaşma statistikası: təkrar baxışları saymamaq üçün adınız və ya IP ünvanınız deyil, hesabınızdan və ya IP ünvanı ilə brauzer məlumatından düzəldilmiş kod yazılır; bu qeydlər 90 gündən sonra silinir;",
+            "Android tətbiqində bildirişlərə icazə versəniz, telefonun bildiriş kodu (push token): yalnız Google Firebase vasitəsilə bildiriş çatdırmaq üçün istifadə olunur, hesabdan çıxanda və hesab silinəndə silinir.",
           ],
         },
         {
@@ -352,7 +356,7 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Kim görür",
           paragraphs: [
-            "Elanınız, adınız və elanın yeri hamıya görünür. E-poçt ünvanınızı başqa istifadəçilər görmür. Hesabınızda telefon nömrəsi varsa, o, alıcı “Nömrəni göstər” və ya “WhatsApp” düyməsinə basdıqda göstərilir. Mesajlarınızı yalnız yazışmanın tərəfləri və şikayət olduqda moderator görür.",
+            "Elanınız, adınız və elanın yeri hamıya görünür. E-poçt ünvanınızı başqa istifadəçilər görmür. Hesabınızda telefon nömrəsi varsa, o, alıcı “Nömrəni göstər” və ya “WhatsApp” düyməsinə basdıqda göstərilir. Mesajlarınızı yalnız yazışmanın tərəfləri görür. Mesajdan şikayət olunsa, moderator yalnız həmin mesajı görür.",
           ],
         },
         {
@@ -361,19 +365,20 @@ export const infoPages: Record<Lang, InfoPages> = {
           list: [
             "yer — elan verəndə olduğunuz yeri xəritədə tapmaq üçün; yalnız elan üçün seçdiyiniz nöqtə saxlanılır;",
             "mikrofon — səsli mesaj yazmaq üçün;",
-            "kamera — satıcı təsdiqi üçün şəkil çəkmək üçün.",
+            "kamera — elanın şəkillərini və satıcı təsdiqi üçün şəkilləri çəkmək üçün.",
           ],
         },
         {
           heading: "Harada saxlanılır",
           paragraphs: [
             "Məlumatlar Avropada yerləşən serverlərdə saxlanılır.",
+            "Nasazlıq olsa məlumatı bərpa etmək üçün ehtiyat nüsxələr çıxarırıq. Serverdəki nüsxələr 14 gün, ayrıca yerdə saxlanılan nüsxələr 6 aya qədər qalır, sonra silinir. Sildiyiniz məlumat bu müddət bitənə qədər ehtiyat nüsxələrdə qala bilər.",
           ],
         },
         {
           heading: "Şəxsiyyət vəsiqəsinin şəkilləri",
           paragraphs: [
-            "Şəxsiyyət vəsiqəsinin şəkillərini yalnız moderator görür. Təsdiq barədə qərar verildikdən sonra 30 gün ərzində bu şəkillər silinir.",
+            "Şəxsiyyət vəsiqəsinin şəkillərini yalnız moderator görür. Təsdiq barədə qərar verildikdən sonra 30 gün ərzində bu şəkillər silinir. Ayrıca yerdə saxlanılan ehtiyat nüsxələrdə onlar 6 aya qədər qala bilər.",
           ],
         },
         {
@@ -400,9 +405,9 @@ export const infoPages: Record<Lang, InfoPages> = {
           heading: "Nə silinir",
           paragraphs: [],
           list: [
-            "adınız, telefon nömrəniz və e-poçt ünvanınız;",
-            "Google hesabınızla əlaqə;",
-            "bildirişləriniz, bəyəndiyiniz və saxladığınız elanlar, yadda saxladığınız axtarışlar.",
+            "adınız, profil şəkliniz, telefon nömrəniz və e-poçt ünvanınız;",
+            "Google və ya Apple hesabınızla əlaqə;",
+            "telefonun bildiriş kodu (push token), bildirişləriniz, bəyəndiyiniz və saxladığınız elanlar, yadda saxladığınız axtarışlar.",
           ],
         },
         {
@@ -411,7 +416,8 @@ export const infoPages: Record<Lang, InfoPages> = {
           list: [
             "elanlarınız saytdan götürülür və başqalarına görünmür, amma fırıldaq və şikayətləri araşdırmaq üçün arxivdə qalır;",
             "göndərdiyiniz mesajlar qarşı tərəfdə, şərhləriniz elanın altında adınız olmadan qalır;",
-            "satıcı təsdiqi üçün göndərdiyiniz şəkillər qərardan və ya hesab silinəndən sonra 30 gün ərzində silinir.",
+            "satıcı təsdiqi üçün göndərdiyiniz şəkillər qərardan və ya hesab silinəndən sonra 30 gün ərzində silinir;",
+            "ehtiyat nüsxələrdə məlumat 14 gün, ayrıca yerdə saxlanılan nüsxələrdə 6 aya qədər qala bilər, sonra silinir.",
           ],
         },
       ],
@@ -600,13 +606,17 @@ export const infoPages: Record<Lang, InfoPages> = {
           paragraphs: [],
           list: [
             "данные, которые мы получаем от Google при входе: постоянный номер (ID) вашего аккаунта Google — чтобы узнать вас в следующий раз, адрес эл. почты — чтобы показать вам, через какой аккаунт вы вошли, имя — чтобы при первом входе предложить его как имя на сайте;",
+            "данные, которые мы получаем от Apple при входе в приложении для iPhone: постоянный номер (ID) вашего аккаунта Apple, адрес эл. почты (или скрытый адрес Apple) и ключ, чтобы отменить связь с Apple при удалении аккаунта;",
             "ваше имя на сайте и фото профиля, если вы сами их добавите;",
             "ваш номер телефона, если аккаунт создан по номеру;",
             "ваши объявления: текст, цена, фотографии и голосовое описание;",
             "сообщения и комментарии, которые вы пишете на сайте;",
             "место, которое вы сами выбрали на карте для объявления (село или примерная точка);",
             "фотографии удостоверения личности и селфи, которые вы отправили для проверки продавца;",
-            "объявления, которые вам понравились или которые вы сохранили, и сохранённые поиски.",
+            "объявления, которые вам понравились или которые вы сохранили, и сохранённые поиски;",
+            "жалобы, которые вы отправили: причина и ваша заметка;",
+            "статистика просмотров, звонков и пересылок объявлений: чтобы не считать повторные просмотры, мы записываем не имя и не IP-адрес, а код, созданный из аккаунта или из IP-адреса и данных браузера; эти записи удаляются через 90 дней;",
+            "если вы разрешили уведомления в приложении для Android — код уведомлений телефона (push-токен): он нужен только для доставки уведомлений через Google Firebase и удаляется при выходе из аккаунта и при удалении аккаунта.",
           ],
         },
         {
@@ -623,7 +633,7 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Кто это видит",
           paragraphs: [
-            "Ваше объявление, имя и место объявления видны всем. Адрес вашей эл. почты другие пользователи не видят. Если в аккаунте есть номер телефона, он показывается, когда покупатель нажимает «Показать номер» или «WhatsApp». Ваши сообщения видят только участники переписки, а при жалобе — модератор.",
+            "Ваше объявление, имя и место объявления видны всем. Адрес вашей эл. почты другие пользователи не видят. Если в аккаунте есть номер телефона, он показывается, когда покупатель нажимает «Показать номер» или «WhatsApp». Ваши сообщения видят только участники переписки. Если на сообщение пожаловались, модератор видит только это сообщение.",
           ],
         },
         {
@@ -632,19 +642,20 @@ export const infoPages: Record<Lang, InfoPages> = {
           list: [
             "местоположение — чтобы найти вас на карте при подаче объявления; сохраняется только точка, которую вы выбрали для объявления;",
             "микрофон — чтобы записать голосовое сообщение;",
-            "камера — чтобы сделать фото для проверки продавца.",
+            "камера — чтобы сделать фото для объявления и для проверки продавца.",
           ],
         },
         {
           heading: "Где хранятся данные",
           paragraphs: [
             "Данные хранятся на серверах, расположенных в Европе.",
+            "Чтобы восстановить данные после сбоя, мы делаем резервные копии. Копии на сервере хранятся 14 дней, копии в отдельном месте — до 6 месяцев, затем удаляются. Удалённые вами данные могут оставаться в резервных копиях до конца этого срока.",
           ],
         },
         {
           heading: "Фотографии удостоверения личности",
           paragraphs: [
-            "Фотографии удостоверения видит только модератор. Они удаляются в течение 30 дней после решения по проверке.",
+            "Фотографии удостоверения видит только модератор. Они удаляются в течение 30 дней после решения по проверке. В резервных копиях, которые хранятся в отдельном месте, они могут оставаться до 6 месяцев.",
           ],
         },
         {
@@ -671,9 +682,9 @@ export const infoPages: Record<Lang, InfoPages> = {
           heading: "Что удаляется",
           paragraphs: [],
           list: [
-            "ваше имя, номер телефона и адрес эл. почты;",
-            "связь с аккаунтом Google;",
-            "ваши уведомления, понравившиеся и сохранённые объявления, сохранённые поиски.",
+            "ваше имя, фото профиля, номер телефона и адрес эл. почты;",
+            "связь с аккаунтом Google или Apple;",
+            "код уведомлений телефона (push-токен), ваши уведомления, понравившиеся и сохранённые объявления, сохранённые поиски.",
           ],
         },
         {
@@ -682,7 +693,8 @@ export const infoPages: Record<Lang, InfoPages> = {
           list: [
             "объявления снимаются с сайта и не видны другим, но остаются в архиве для разбора мошенничества и жалоб;",
             "отправленные сообщения остаются у собеседника, а комментарии под объявлением — без вашего имени;",
-            "фото для проверки продавца удаляются в течение 30 дней после решения или удаления аккаунта.",
+            "фото для проверки продавца удаляются в течение 30 дней после решения или удаления аккаунта;",
+            "в резервных копиях данные могут оставаться 14 дней, а в копиях, которые хранятся в отдельном месте, — до 6 месяцев, затем удаляются.",
           ],
         },
       ],

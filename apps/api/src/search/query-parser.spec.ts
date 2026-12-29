@@ -56,6 +56,7 @@ describe('parseQuery', () => {
   it('does not take a plain word for a longer district name', () => {
     expect(parse('qaz satılır').parsed.districtId).toBeUndefined();
     expect(parse('alma').parsed.districtId).toBeUndefined();
+    for (const q of ['гуси', 'гуся', 'qazı', 'газы']) expect(parse(q)).toEqual({ parsed: {}, text: q });
   });
 
   it.each([

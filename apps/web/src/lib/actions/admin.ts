@@ -55,6 +55,12 @@ export async function decideReport(id: string, upheld: boolean): Promise<AdminRe
   return run(() => serverApi(`/admin/reports/${id}/decide`, { method: "POST", body: JSON.stringify({ upheld }) }).then(() => undefined));
 }
 
+/** Blocks an account (administrators only; the API checks the role). */
+export async function blockAccount(userId: string): Promise<AdminResult> {
+  if (!UUID.test(userId)) return invalid;
+  return run(() => serverApi(`/admin/users/${userId}/block`, { method: "POST" }).then(() => undefined));
+}
+
 export async function decideVerification(id: string, approved: boolean, reason?: string): Promise<AdminResult> {
   const r = cleanReason(reason, !approved);
   if (!UUID.test(id) || typeof approved !== "boolean" || r === null) return invalid;

@@ -6,6 +6,8 @@ import az.sifte.core.model.Page
 import az.sifte.core.network.SifteHttp
 import az.sifte.core.network.apiCall
 import io.ktor.client.call.body
+import io.ktor.client.plugins.timeout
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.delete
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -228,12 +230,14 @@ class ProfileApi(private val http: SifteHttp) {
 
     suspend fun uploadAvatar(jpeg: ByteArray): AvatarResponse = apiCall {
         client.post("media/avatar") {
+            slowUpload()
             setBody(MultiPartFormDataContent(formData { append("avatar", jpeg, jpegHeaders("avatar.jpg")) }))
         }.body()
     }
 
     suspend fun uploadVerification(front: ByteArray, selfie: ByteArray): VerificationKeys = apiCall {
         client.post("media/verification") {
+            slowUpload()
             setBody(
                 MultiPartFormDataContent(
                     formData {
@@ -279,6 +283,9 @@ class ProfileApi(private val http: SifteHttp) {
     suspend fun logout(refreshToken: String) {
         apiCall { client.post("auth/logout") { contentType(ContentType.Application.Json); setBody(RefreshBody(refreshToken)) } }
     }
+
+    /** Rural 3G: photos can take far longer than the client's default 20 s. */
+    private fun HttpRequestBuilder.slowUpload() = timeout { requestTimeoutMillis = 120_000; socketTimeoutMillis = 60_000 }
 
     private fun pathOf(kind: String) = if (kind == SavedKind.LIKES) "likes" else "saves"
 

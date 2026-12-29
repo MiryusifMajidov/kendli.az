@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ACCESS_COOKIE, getSession, REFRESH_COOKIE, SUGGESTED_NAME_COOKIE } from "@/lib/server/session";
 import { serverApi, ServerApiError } from "@/lib/server/api";
 import { safeNext } from "@/lib/safe-next";
+import { getLang } from "@/i18n";
 
 interface Tokens { accessToken: string; refreshToken: string; expiresIn: number; isNewUser?: boolean }
 
@@ -69,13 +70,13 @@ export async function loginWithGoogle(idToken: string, next: string): Promise<Ac
   redirect(`/giris/ad?next=${encodeURIComponent(target)}`);
 }
 
-/** Saves the public name chosen in the name step and goes on to where the user was heading. */
+/** Saves the public name chosen in the name step, with the language used so far (it drives notifications), and goes on to where the user was heading. */
 export async function saveFirstName(name: string, next: string): Promise<ActionResult> {
   const clean = String(name).trim();
   if (clean.length < 1 || clean.length > 80) return { ok: false, code: "validation_failed" };
   if (!(await getSession())) return { ok: false, code: "auth_required" };
   try {
-    await serverApi("/me", { method: "PATCH", body: JSON.stringify({ name: clean }) });
+    await serverApi("/me", { method: "PATCH", body: JSON.stringify({ name: clean, lang: await getLang() }) });
   } catch (e) {
     return { ok: false, code: failCode(e) };
   }

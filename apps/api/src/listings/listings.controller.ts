@@ -5,6 +5,7 @@ import { ContactService } from './contact.service.js';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { optionalUserId } from '../common/optional-user.js';
 import { AuthGuard, CurrentUserId } from '../auth/auth.guard.js';
 import { CreateListing, ListQuery, type CreateListingInput, type ListQueryInput } from './listings.dto.js';
 import { ListingsService } from './listings.service.js';
@@ -26,9 +27,7 @@ export class ListingsController {
     @Ip() ip: string,
     @Req() req: Request,
   ) {
-    let userId: string | undefined;
-    const [scheme, token] = (req.headers.authorization ?? '').split(' ');
-    if (scheme === 'Bearer' && token) userId = await this.jwt.verifyAsync<{ sub: string }>(token).then((c) => c.sub, () => undefined);
+    const userId = await optionalUserId(this.jwt, req.headers.authorization);
     return this.contact.reveal(id, { userId, ip, channel: body.channel });
   }
 

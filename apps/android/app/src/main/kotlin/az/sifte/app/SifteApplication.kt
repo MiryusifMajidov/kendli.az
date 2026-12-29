@@ -32,9 +32,10 @@ class SifteApplication : Application(), SingletonImageLoader.Factory {
             androidContext(this@SifteApplication)
             modules(
                 networkModule(BuildConfig.API_URL), uiModule,
-                feedModule, listingsModule, detailModule, authModule, postModule, inboxModule, profileModule,
+                feedModule, listingsModule, detailModule, authModule, postModule, inboxModule, profileModule, pushModule,
             )
         }
+        get<Push>(Push::class.java).start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader {

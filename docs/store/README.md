@@ -88,6 +88,52 @@ silinməni istəyə bilər: bəli. Hamısının məqsədi *App functionality*:
 | Voice or sound recordings | Səsli mesaj, könüllü |
 | Other in-app messages, Other user-generated content | Yazışma, şərh, elan |
 | Approximate və Precise location | Könüllü; elan üçün seçilən nöqtə |
+| Device or other IDs | Yalnız push açılanda: bildiriş üçün Firebase cihaz identifikatoru (aşağıda) |
+
+## Android bildirişləri (push)
+
+Serverdə dörd dəyər olmayınca push bağlıdır: tətbiq cihazı qeydə almır, server bildirişi yalnız loga yazır.
+
+1. [Firebase Console](https://console.firebase.google.com) → *Add project* → mövcud Google Cloud layihəsini (`sifte-518614`)
+   seçin. Google Analytics lazım deyil, söndürün: yuxarıdakı "analitika yoxdur" cavabı doğru qalsın.
+2. *Add app* → Android, paket `az.sifte.app`. `google-services.json` faylını yükləyin. Repozitoriyaya **qoymayın**,
+   yalnız dəyərlər lazımdır:
+
+   | Serverdəki dəyişən | `google-services.json` |
+   | --- | --- |
+   | `FCM_ANDROID_APP_ID` | `mobilesdk_app_id` (`1:...:android:...`) |
+   | `FCM_ANDROID_API_KEY` | `api_key` → `current_key` |
+   | `FCM_SENDER_ID` | `project_number` |
+
+   Bu üçü açıq dəyərdir, tətbiqə `GET /api/config` ilə verilir.
+3. *Project settings → Service accounts → Generate new private key*. Faylı bir sətrə salıb tək dırnaqda
+   `FCM_SERVICE_ACCOUNT_JSON='{...}'` kimi yazın. Bu **gizli** açardır: yalnız serverdəki `.env` faylında olur.
+   Bir sətrə salmaq: `node -p "JSON.stringify(JSON.parse(require('fs').readFileSync('key.json','utf8')))"`.
+4. Dəyərləri `/srv/sifte/src/infra/.env` faylına yazın, `api` konteynerini yenidən yaradın (`infra/launch.md`).
+   `https://sifte.az/api/config` cavabında `push` artıq `null` olmamalıdır.
+5. Play Console → *App content → Data safety*: **Device or other IDs** əlavə edin. Toplanır: bəli. Məqsəd:
+   *App functionality*. Bunu push açılmazdan əvvəl göndərin. Məxfilik səhifəsində də bildiriş identifikatoru yazılmalıdır.
+6. Yoxlama: iki hesab, iki telefon; birindən mesaj yazın, o birində tətbiq bağlı olsun. Android 13+ icazə soruşur.
+
+## Android: saytın linkləri tətbiqdə açılsın (app links)
+
+1. Play Console → *App integrity → App signing*: **SHA-256** barmaq izini götürün (*App signing key certificate*). Play-dən
+   kənar quraşdırılan yığım üçün *Upload key certificate* izini də əlavə edin.
+2. Serverdə vergüllə yazın və `web` konteynerini yenidən yaradın: `ANDROID_CERT_SHA256=AA:BB:...,CC:DD:...`
+3. `https://sifte.az/.well-known/assetlinks.json` açılmalı, içində `az.sifte.app` və bu izlər olmalıdır. Dəyişən boşdursa, 404.
+4. Tətbiqi yenidən quraşdırın və yoxlayın: `adb shell pm get-app-links az.sifte.app` → `sifte.az: verified`.
+
+Barmaq izləri gizli deyil. Google girişi üçün lazım olan SHA-1 başqa izdir, qarışdırmayın.
+
+## iPhone bildirişləri: nə qalır
+
+Yuxarıdakılar yalnız Android üçündür. iPhone üçün əlavə lazımdır:
+
+- Apple Developer-də `az.sifte.app` üçün *Push Notifications* və APNs açarı (`.p8`, Key ID, Team ID);
+- açarı Firebase-ə yükləmək və orada iOS tətbiqi yaratmaq, yaxud serverdən birbaşa APNs-ə göndərmək;
+- `apps/ios`: `aps-environment` entitlement, icazə sorğusu, cihaz tokenini serverə göndərən kod, bildirişə toxunanda açılan ekran;
+- yeni provisioning profile və yeni yığım;
+- App Store Connect → App Privacy: *Device ID*, məqsəd *App Functionality*.
 
 ## Yükləməzdən əvvəl
 

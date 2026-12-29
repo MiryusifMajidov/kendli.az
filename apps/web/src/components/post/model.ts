@@ -34,6 +34,8 @@ export interface LatLng {
 
 /** Body of POST /listings (see apps/api/src/listings/listings.dto.ts). */
 export interface CreateListingPayload {
+  /** One id per draft: a repeated send returns the listing already created. */
+  clientId?: string;
   category: Category;
   dealType: "sale" | "rent";
   title: string;

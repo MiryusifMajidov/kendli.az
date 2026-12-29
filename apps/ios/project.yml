@@ -28,8 +28,9 @@ targets:
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../android/ios/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
         OTHER_LDFLAGS: [$(inherited), -framework, SifteShared, -lsqlite3]
       configs:
-        # Until the domain is live, debug builds talk to the test server, like the Android debug build.
-        Debug: { SIFTE_API_URL: "http://201.58.231.39/api" }
+        # Debug builds talk to the LIVE service too, like the Android debug build: what you post there is public.
+        # For a local API: xcodebuild ... SIFTE_API_URL=http://localhost:3000/api, or change the value in Xcode.
+        Debug: { SIFTE_API_URL: "https://sifte.az/api" }
         Release: { SIFTE_API_URL: "https://sifte.az/api" }
     preBuildScripts:
       - name: Build shared Kotlin framework
@@ -38,6 +39,7 @@ targets:
           cd "$SRCROOT/../android"
           ./gradlew :ios:embedAndSignAppleFrameworkForXcode
     postBuildScripts:
+      # Only for a local API without HTTPS (see SIFTE_API_URL above).
       - name: Allow plain HTTP in debug builds
         basedOnDependencyAnalysis: false
         # Naming the plist as an input makes Xcode run this after it has written the file.

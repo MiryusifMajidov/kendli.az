@@ -8,7 +8,10 @@ import kotlinx.io.readByteArray
 import az.sifte.core.network.SifteHttp
 import az.sifte.core.network.absolute
 import az.sifte.core.network.apiCall
+import az.sifte.feature.inbox.logic.ChatMessage
+import az.sifte.feature.inbox.logic.toChatMessage
 import io.ktor.client.call.body
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.delete
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
@@ -75,7 +78,10 @@ class InboxApi(private val http: SifteHttp) {
                         },
                     )
                 },
-            ).body()
+            ) {
+                // Rural 3G: a minute of voice can take longer than the client's default 20 s.
+                timeout { requestTimeoutMillis = 120_000; socketTimeoutMillis = 60_000 }
+            }.body()
         }
     }
 
@@ -116,6 +122,8 @@ class InboxApi(private val http: SifteHttp) {
             setBody(ContactBody("phone"))
         }.body()
     }
+
+    fun toChatMessage(message: MessageDto): ChatMessage = message.toChatMessage().copy(mediaUrl = absoluteUrl(message.mediaUrl))
 
     /** Media URLs from the API are site-relative ("/media/…"); the player needs them absolute. */
     fun absoluteUrl(url: String?): String? = http.absolute(url)

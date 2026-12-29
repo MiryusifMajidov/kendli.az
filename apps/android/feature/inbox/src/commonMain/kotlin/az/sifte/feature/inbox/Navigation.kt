@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import az.sifte.core.navigation.ChatRoute
 import az.sifte.core.navigation.InboxRoute
 import az.sifte.feature.inbox.data.InboxApi
+import az.sifte.feature.inbox.data.Outbox
 import az.sifte.feature.inbox.ui.ChatScreen
 import az.sifte.feature.inbox.ui.ChatViewModel
 import az.sifte.feature.inbox.ui.InboxScreen
@@ -18,6 +19,7 @@ import org.koin.dsl.module
 /** Koin bindings of this feature (view models, API classes). */
 val inboxModule: Module = module {
     singleOf(::InboxApi)
+    single { Outbox(get(), get()) }
     // One socket per open chat screen; the view model closes it.
     includes(inboxPlatformModule)
     viewModelOf(::InboxViewModel)

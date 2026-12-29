@@ -1,5 +1,6 @@
 package az.sifte.feature.listings
 
+import az.sifte.core.ui.appLanguage
 import az.sifte.core.ui.nowMillis
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,6 +41,8 @@ class BrowseViewModel(
     private var queryJob: Job? = null
     private var typesJob: Job? = null
     private var districtsJob: Job? = null
+    /** District names come translated from the server. */
+    private var districtsLang: String? = null
 
     init {
         launcher.take(tab)?.let { saved -> _state.update { it.copy(filters = saved, queryText = saved.q) } }
@@ -83,9 +86,9 @@ class BrowseViewModel(
         reload()
     }
 
-    /** The filter sheet needs districts; fetch them again if the first try failed. */
+    /** The filter sheet needs districts; fetch them again if the first try failed or the app language changed. */
     fun ensureDistricts() {
-        if (_state.value.districts.isEmpty()) loadDistricts()
+        if (_state.value.districts.isEmpty() || districtsLang != appLanguage()) loadDistricts()
     }
 
     fun loadMore() {
@@ -217,8 +220,9 @@ class BrowseViewModel(
 
     private fun loadDistricts() {
         if (districtsJob?.isActive == true) return
+        val lang = appLanguage()
         districtsJob = viewModelScope.launch {
-            attempt { api.districts() }.onSuccess { list -> _state.update { it.copy(districts = list) } }
+            attempt { api.districts(lang) }.onSuccess { list -> districtsLang = lang; _state.update { it.copy(districts = list) } }
         }
     }
 

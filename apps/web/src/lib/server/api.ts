@@ -11,6 +11,11 @@ export class ServerApiError extends Error {
   }
 }
 
+/** The account behind the session was deleted or blocked, or its token is no longer accepted. */
+export function isSessionOver(e: unknown): boolean {
+  return e instanceof ServerApiError && (e.status === 401 || (e.status === 403 && e.code === "account_blocked"));
+}
+
 /**
  * Calls the API from server components and server actions, attaching the visitor's address and, when signed in,
  * the user's token. Inside "use cache" there is no visitor: pass `auth: false, visitor: false` there.

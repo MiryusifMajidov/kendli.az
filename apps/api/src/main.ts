@@ -13,11 +13,14 @@ async function bootstrap() {
   // Behind Caddy: trust the proxy so @Ip() and rate limits see the real client address.
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
 
-  const doc = SwaggerModule.createDocument(
-    app,
-    new DocumentBuilder().setTitle('siftə.az API').setVersion('0.1.0').addBearerAuth().build(),
-  );
-  SwaggerModule.setup('api/docs', app, doc, { jsonDocumentUrl: 'api/openapi.json' });
+  // The API description is for developers only; production does not publish it.
+  if (process.env.APP_ENV !== 'production') {
+    const doc = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder().setTitle('siftə.az API').setVersion('0.1.0').addBearerAuth().build(),
+    );
+    SwaggerModule.setup('api/docs', app, doc, { jsonDocumentUrl: 'api/openapi.json' });
+  }
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);

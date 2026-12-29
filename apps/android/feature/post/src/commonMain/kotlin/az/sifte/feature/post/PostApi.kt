@@ -92,6 +92,8 @@ import kotlinx.serialization.json.jsonPrimitive
     val service: ServiceBody? = null,
     /** Land only: the plot outline as [lng, lat] pairs (GeoJSON order), open ring; the server closes it. */
     val boundary: List<List<Double>>? = null,
+    /** A UUID: the server answers a repeated one with the listing it already made. See [withClientId]. */
+    val clientId: String? = null,
 )
 
 // ---- Responses ----

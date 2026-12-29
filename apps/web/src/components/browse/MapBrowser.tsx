@@ -9,7 +9,6 @@ import { buttonClass } from "@/components/ui/Button";
 import { api } from "@/lib/api";
 import { fill, type BrowseStrings } from "@/i18n/browse";
 import { ListIcon } from "./parts";
-import type { Category } from "./params";
 
 interface MapPoint {
   id: string;
@@ -44,7 +43,7 @@ function clampBbox([w, s, e, n]: [number, number, number, number]): string | nul
  * #pin-<id> in the URL (the shared Map follows marker hrefs), which selects it here without a page load;
  * the browser's back button therefore steps back through the pins the user looked at.
  */
-export function MapBrowser({ s, category, listHref, negotiable }: { s: BrowseStrings; category?: Category; listHref: string; negotiable: string }) {
+export function MapBrowser({ s, lang, filterQuery, listHref, negotiable }: { s: BrowseStrings; lang: "az" | "ru"; filterQuery: string; listHref: string; negotiable: string }) {
   const [points, setPoints] = useState<MapPoint[]>([]);
   const [status, setStatus] = useState<Status>("idle");
   const [selected, setSelected] = useState<MapPoint | null>(null);
@@ -58,8 +57,8 @@ export function MapBrowser({ s, category, listHref, negotiable }: { s: BrowseStr
       const ctrl = new AbortController();
       inflight.current = ctrl;
       setStatus("loading");
-      const qs = new URLSearchParams({ bbox });
-      if (category) qs.set("category", category);
+      const qs = new URLSearchParams(filterQuery);
+      qs.set("bbox", bbox);
       api<MapPoint[]>(`/listings/map?${qs}`, { signal: ctrl.signal })
         .then((rows) => {
           pointsRef.current = rows;
@@ -70,7 +69,7 @@ export function MapBrowser({ s, category, listHref, negotiable }: { s: BrowseStr
           if (!ctrl.signal.aborted) setStatus("error");
         });
     },
-    [category],
+    [filterQuery],
   );
 
   const onBoundsChange = useCallback(
@@ -130,8 +129,8 @@ export function MapBrowser({ s, category, listHref, negotiable }: { s: BrowseStr
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
       </button>
       <p className="pr-10 text-[22px] font-extrabold">{priceText(selected)}</p>
-      {unitPriceLabel({ priceUnitQ: selected.priceUnitQ, unit: selected.unit, quantity: null }) && (
-        <p className="text-[15px] font-bold text-field">{unitPriceLabel({ priceUnitQ: selected.priceUnitQ, unit: selected.unit, quantity: null })}</p>
+      {unitPriceLabel({ priceUnitQ: selected.priceUnitQ, unit: selected.unit, quantity: null }, lang) && (
+        <p className="text-[15px] font-bold text-field">{unitPriceLabel({ priceUnitQ: selected.priceUnitQ, unit: selected.unit, quantity: null }, lang)}</p>
       )}
       <p className="mt-1 line-clamp-2 text-base font-semibold leading-snug">{selected.title}</p>
       <Link href={`/elan/${selected.id}`} className={buttonClass("primary", "md", "mt-3 w-full")}>{s.viewListing}</Link>

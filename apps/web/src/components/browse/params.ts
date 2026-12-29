@@ -147,10 +147,16 @@ export function apiFilters(f: Filters): Record<string, string | number | string[
   return out;
 }
 
-/** Query string for GET /search/listings. */
-export function searchApiQuery(f: Filters, page: number, limit: number): string {
+/** The filters alone as API query parameters; GET /listings/map takes them next to its bbox. */
+export function filterApiParams(f: Filters): URLSearchParams {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(apiFilters(f))) p.set(k, Array.isArray(v) ? v.join(",") : String(v));
+  return p;
+}
+
+/** Query string for GET /search/listings. */
+export function searchApiQuery(f: Filters, page: number, limit: number): string {
+  const p = filterApiParams(f);
   // The API sorts unit prices only within one unit; without it the order would mix sot with hectares.
   if (f.sort === "unit_price_asc" && !p.has("unit")) {
     const unit = unitFor(f.category, f.dealType);

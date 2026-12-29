@@ -85,7 +85,7 @@ export class FcmPushSender extends PushSender {
             token,
             notification: { title: message.title, body: message.body },
             data: message.data,
-            android: { priority: 'high' },
+            android: { priority: 'high', notification: { channel_id: message.channelId } },
           },
         }),
       },

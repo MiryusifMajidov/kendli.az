@@ -47,8 +47,8 @@ export class AdminController {
 
   @Post('listings/:id/approve')
   @HttpCode(200)
-  approve(@Param('id', uuid) id: string) {
-    return this.listings.approve(id);
+  approve(@CurrentUserId() moderatorId: string, @Param('id', uuid) id: string) {
+    return this.listings.approve(id, moderatorId);
   }
 
   @Post('listings/:id/reject')

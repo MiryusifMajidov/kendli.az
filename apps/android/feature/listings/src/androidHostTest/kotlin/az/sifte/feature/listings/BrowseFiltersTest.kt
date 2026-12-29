@@ -206,4 +206,16 @@ class BrowseFiltersTest {
         assertEquals("bas", f.unit)
         assertEquals(1, f.activeCount)
     }
+
+    @Test
+    fun `the map opens again on the area last seen`() {
+        // 1080 px at zoom 10 show 360 / 2^10 * 1080 / 256 degrees.
+        val span = 360.0 / 1024 * 1080 / 256
+        val camera = MapArea(47.0, 41.0, 47.0 + span, 41.5).camera(1080)!!
+        assertEquals(10.0, camera.zoom, 1e-9)
+        assertEquals(41.25, camera.center.lat, 1e-9)
+        assertEquals(47.0 + span / 2, camera.center.lng, 1e-9)
+        assertNull(MapArea(47.0, 41.0, 47.0, 41.5).camera(1080))
+        assertNull(MapArea(47.0, 41.0, 48.0, 41.5).camera(0))
+    }
 }

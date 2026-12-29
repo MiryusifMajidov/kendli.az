@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useActionState, useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { priceLabels } from "@sifte/shared";
 import { VerifiedMark } from "@/components/ui/Badge";
 import { errorText, fmt, type ListingStrings } from "@/i18n/listing";
+import { networkFail, networkFailUnlessRedirect } from "@/lib/network-fail";
 import { loadFeedExtras, loadFeedPage, recordView, revealContact, startConversation, translateListing, type FeedExtras } from "./actions";
-import { CATEGORY_FALLBACK_PHOTO, countText, priceText, quantityText, unitPriceText } from "./format";
+import { CATEGORY_FALLBACK_PHOTO, countText, quantityText } from "./format";
 import { ChevronDown, ChevronUp, CommentIcon, EyeIcon, LanguagesIcon, MessageIcon, PhoneIcon, PinIcon } from "./Icons";
 import { RAIL_ICON, ReactionButtons, ShareButton } from "./Reactions";
 import type { Result, SearchItem } from "./types";
@@ -201,7 +203,7 @@ function FeedCard({
   const [showing, setShowing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const perUnit = unitPriceText(s, item);
+  const { main, perUnit } = priceLabels(item, lang);
   const area = item.category === "land" ? quantityText(s, item.quantity, item.unit, lang) : null;
   const categoryLabel = { land: s.land, machinery: s.machinery, market: s.market, service: s.service }[item.category];
   const typeName = extras?.typeName ? extras.typeName[lang] : null;
@@ -215,7 +217,7 @@ function FeedCard({
     if (showing) return setShowing(false);
     if (translated) return setShowing(true);
     startTransition(async () => {
-      const r = await translateListing(item.id, target);
+      const r = await translateListing(item.id, target).catch(networkFail);
       if (r.ok) {
         setTranslated(r.title || r.text);
         setShowing(true);
@@ -255,7 +257,7 @@ function FeedCard({
         </div>
         <h2 className="line-clamp-2 min-h-[2.5em] break-words text-lg font-extrabold leading-tight sm:text-xl">{showing && translated ? translated : item.title}</h2>
         <div>
-          <p className="text-2xl font-extrabold tracking-tight sm:text-3xl">{priceText(s, item.priceTotalQ)}</p>
+          <p className="text-2xl font-extrabold tracking-tight sm:text-3xl">{main ?? s.negotiable}</p>
           {perUnit && <p className="text-base font-bold text-field">{perUnit}</p>}
         </div>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-muted">
@@ -283,7 +285,7 @@ const RAIL_NOTE = "absolute right-0 top-full z-10 mt-2 w-56 rounded-xl border bo
 
 /** Opens a chat with the seller: the main action when there is no number to call. */
 function ChatButton({ listingId, note, s }: { listingId: string; note?: string; s: ListingStrings }) {
-  const [state, action, pending] = useActionState<Result | null, FormData>(startConversation.bind(null, listingId), null);
+  const [state, action, pending] = useActionState<Result | null, FormData>(() => startConversation(listingId).catch(networkFailUnlessRedirect), null);
   const message = state && !state.ok ? errorText(s, state.code) : note;
   return (
     <form action={action} className="relative flex flex-col items-center gap-1">
@@ -307,7 +309,7 @@ function CallButton({ listingId, s }: { listingId: string; s: ListingStrings }) 
   function call() {
     setNote(null);
     startTransition(async () => {
-      const r = await revealContact(listingId, "phone");
+      const r = await revealContact(listingId, "phone").catch(networkFail);
       if (r.ok) {
         setPhone(r.phone);
         window.location.href = `tel:${r.phone}`;

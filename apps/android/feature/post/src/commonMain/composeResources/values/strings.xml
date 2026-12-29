@@ -217,6 +217,7 @@
     <string name="post_error_upload_rate_limited">Çox şəkil göndərdiniz. Bir saat sonra yenidən cəhd edin.</string>
     <string name="post_error_file_too_large">Şəkil çox böyükdür. Başqa şəkil seçin.</string>
     <string name="post_error_image_unreadable">Şəkli açmaq olmadı. Başqa şəkil seçin.</string>
+    <string name="post_error_listing_limit">Bu gün çox elan yerləşdirdiniz. Sabah yenidən cəhd edin.</string>
     <string name="post_error_rate_limited">Çox tez-tez cəhd edirsiniz. Bir az sonra yenidən yoxlayın.</string>
     <string name="post_error_listing_gone">Elan tapılmadı. Yenidən yerləşdirin.</string>
     <string name="post_error_server">Serverdə xəta oldu. Bir az sonra yenidən yoxlayın.</string>

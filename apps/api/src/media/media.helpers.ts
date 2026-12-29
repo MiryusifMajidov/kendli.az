@@ -9,7 +9,8 @@ export const PRIMARY_PHOTO_SIZE: PhotoSize = 1600;
 export const PHOTO_WEBP_QUALITY = 80;
 
 export const MAX_PHOTOS_PER_LISTING = 10;
-export const MAX_PHOTOS_PER_REQUEST = 10;
+/** Uploads are buffered in memory (15 MB each), and every client sends one photo per request. */
+export const MAX_PHOTOS_PER_REQUEST = 1;
 export const MAX_PHOTO_BYTES = 15 * MB;
 export const MAX_AVATAR_BYTES = 10 * MB;
 export const MAX_VERIFICATION_BYTES = 10 * MB;
@@ -22,6 +23,8 @@ export const MAX_INPUT_PIXELS = 60_000_000;
 export const MAX_SIGNED_URL_SECONDS = 3600;
 
 export const PRIVATE_PREFIX = 'private/';
+/** ID photos; the nightly purge never looks outside this prefix. */
+export const VERIFICATION_PREFIX = `${PRIVATE_PREFIX}verification/`;
 
 export const IMAGE_MIME_TYPES: ReadonlySet<string> = new Set([
   'image/jpeg',
@@ -61,6 +64,11 @@ export interface ResizeStep {
   key: string;
 }
 
+/*
+ * Public keys: infra/Caddyfile serves only the shapes built below, so a new prefix, photo size or voice
+ * extension must be added to its @public pattern too.
+ */
+
 /** listings/{listingId}/{photoId} — stored as listing_photos.object_key. */
 export function listingPhotoPrefix(listingId: string, photoId: string): string {
   return `listings/${listingId}/${photoId}`;
@@ -88,7 +96,7 @@ export function voiceKey(userId: string, id: string, ext: VoiceFormat['ext']): s
 }
 
 export function verificationKey(userId: string, id: string, side: 'front' | 'selfie'): string {
-  return `${PRIVATE_PREFIX}verification/${userId}/${id}-${side}.webp`;
+  return `${VERIFICATION_PREFIX}${userId}/${id}-${side}.webp`;
 }
 
 /** Lets other modules (chat) accept a voice key only if this user uploaded it. */
@@ -99,7 +107,7 @@ export function isVoiceKeyOf(key: string, userId: string): boolean {
 /** Lets other modules (users) accept verification keys only if this user uploaded them. */
 export function isVerificationKeyOf(key: string, userId: string): boolean {
   return new RegExp(
-    `^${PRIVATE_PREFIX}verification/${escapeRegExp(userId)}/[0-9a-f-]{36}-(front|selfie)\\.webp$`,
+    `^${VERIFICATION_PREFIX}${escapeRegExp(userId)}/[0-9a-f-]{36}-(front|selfie)\\.webp$`,
   ).test(key);
 }
 
@@ -191,8 +199,8 @@ export function canViewListingPhotos(
 
 /**
  * Per-user upload quotas per hour; they bound storage growth from objects nothing references yet.
- * listingPhotos counts photos, not requests: a seller can post 10 photos on each of 25 listings an hour,
- * whether they send them one per request or in batches. The other kinds count requests.
+ * listingPhotos counts photos: a seller can post 10 photos on each of 25 listings an hour. The other kinds
+ * count requests.
  */
 export const UPLOAD_QUOTAS = {
   listingPhotos: 250,

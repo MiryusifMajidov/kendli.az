@@ -122,7 +122,7 @@ private fun InboxContent(nav: NavController, vm: InboxViewModel) {
     LaunchedEffect(vm) {
         vm.effects.collect { effect ->
             when (effect) {
-                is InboxEffect.Open -> nav.open(effect.target)
+                is InboxEffect.Open -> nav.navigate(effect.target.route())
                 is InboxEffect.Toast -> snackbar.showSnackbar(getString(effect.error.messageRes()))
             }
         }
@@ -168,15 +168,14 @@ private fun InboxContent(nav: NavController, vm: InboxViewModel) {
 
 private fun tabLabel(label: String, count: Int): String = if (count > 0) "$label ${if (count > 99) "99+" else count}" else label
 
-private fun NavController.open(target: NotificationTarget) {
-    when (target) {
-        is NotificationTarget.Listing -> navigate(ListingRoute(target.listingId))
-        is NotificationTarget.EditListing -> navigate(EditListingRoute(target.listingId))
-        is NotificationTarget.Chat -> navigate(ChatRoute(target.conversationId))
-        NotificationTarget.Profile -> navigate(ProfileRoute)
-        NotificationTarget.Verify -> navigate(VerifyRoute)
-        NotificationTarget.SavedSearches -> navigate(SavedSearchesRoute)
-    }
+/** The screen a notification opens, from the inbox or from the phone's notification shade. */
+fun NotificationTarget.route(): Any = when (this) {
+    is NotificationTarget.Listing -> ListingRoute(listingId)
+    is NotificationTarget.EditListing -> EditListingRoute(listingId)
+    is NotificationTarget.Chat -> ChatRoute(conversationId)
+    NotificationTarget.Profile -> ProfileRoute
+    NotificationTarget.Verify -> VerifyRoute
+    NotificationTarget.SavedSearches -> SavedSearchesRoute
 }
 
 // --- Messages ---

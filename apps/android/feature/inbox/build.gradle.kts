@@ -35,6 +35,7 @@ kotlin {
             implementation(libs.junit)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.mockk)
         }
     }
 }

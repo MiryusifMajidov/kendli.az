@@ -9,7 +9,8 @@ interface Props {
   errors: Errors;
   notices: string[];
   onAdd: (files: File[]) => void;
-  onMove: (index: number, dir: -1 | 1) => void;
+  /** Left out where the order cannot be changed. */
+  onMove?: (index: number, dir: -1 | 1) => void;
   onRemove: (key: string) => void;
 }
 
@@ -72,15 +73,17 @@ export function StepPhotos({ photos, s, errors, notices, onAdd, onMove, onRemove
               </div>
               {i === 0 && <span className="absolute left-2 top-2 rounded-md bg-field px-2 py-1 text-xs font-extrabold text-white">{s.mainPhoto}</span>}
               <div className="flex items-center justify-between gap-1 p-1.5">
-                <div className="flex gap-1">
-                  <button type="button" className={iconBtn} disabled={i === 0} onClick={() => onMove(i, -1)} aria-label={`${s.moveLeft} (${fmt(s.photoN, { n: i + 1 })})`}>
-                    <svg {...ICON}><path d="m15 18-6-6 6-6" /></svg>
-                  </button>
-                  <button type="button" className={iconBtn} disabled={i === photos.length - 1} onClick={() => onMove(i, 1)} aria-label={`${s.moveRight} (${fmt(s.photoN, { n: i + 1 })})`}>
-                    <svg {...ICON}><path d="m9 18 6-6-6-6" /></svg>
-                  </button>
-                </div>
-                <button type="button" className={`${iconBtn} text-danger`} onClick={() => onRemove(p.key)} aria-label={`${s.removePhoto} (${fmt(s.photoN, { n: i + 1 })})`}>
+                {onMove && (
+                  <div className="flex gap-1">
+                    <button type="button" className={iconBtn} disabled={i === 0} onClick={() => onMove(i, -1)} aria-label={`${s.moveLeft} (${fmt(s.photoN, { n: i + 1 })})`}>
+                      <svg {...ICON}><path d="m15 18-6-6 6-6" /></svg>
+                    </button>
+                    <button type="button" className={iconBtn} disabled={i === photos.length - 1} onClick={() => onMove(i, 1)} aria-label={`${s.moveRight} (${fmt(s.photoN, { n: i + 1 })})`}>
+                      <svg {...ICON}><path d="m9 18 6-6-6-6" /></svg>
+                    </button>
+                  </div>
+                )}
+                <button type="button" className={`${iconBtn} ml-auto text-danger`} onClick={() => onRemove(p.key)} aria-label={`${s.removePhoto} (${fmt(s.photoN, { n: i + 1 })})`}>
                   <svg {...ICON}><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg>
                 </button>
               </div>

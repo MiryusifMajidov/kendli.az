@@ -69,6 +69,10 @@ fun mergeMessages(current: List<ChatMessage>, incoming: List<ChatMessage>): List
 fun confirmSent(current: List<ChatMessage>, localId: String, sent: ChatMessage): List<ChatMessage> =
     mergeMessages(current.filterNot { it.id == localId }, listOf(sent))
 
+/** Puts this phone's own messages ([own]: sending, failed, just sent) into the thread in place of the ones shown before. */
+fun withOutbox(current: List<ChatMessage>, own: List<ChatMessage>): List<ChatMessage> =
+    mergeMessages(current.filterNot { it.id.startsWith(LOCAL_PREFIX) }, own)
+
 fun updateLocal(current: List<ChatMessage>, localId: String, change: (ChatMessage) -> ChatMessage): List<ChatMessage> =
     current.map { if (it.id == localId) change(it) else it }
 

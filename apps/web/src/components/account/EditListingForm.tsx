@@ -9,10 +9,12 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Segmented } from "@/components/ui/Choice";
 import { errorText, fill, type AccountErrorStrings, type AccountStrings } from "@/i18n/account";
+import { networkFail } from "@/lib/network-fail";
 import type { ListingStatus } from "./StatusBadge";
 
 export interface EditableListing {
   id: string;
+  category: "land" | "machinery" | "market" | "service";
   title: string;
   description: string;
   dealType: "sale" | "rent";
@@ -52,6 +54,8 @@ export function EditListingForm({
 }) {
   const ids = useId();
   const textLocked = listing.status === "sold";
+  // Machinery is priced per item for sale and per hour, day or month for rent, and the unit cannot be edited; services have no deal type.
+  const canChangeDeal = listing.category !== "machinery" && listing.category !== "service";
   const originalQty = listing.quantity != null ? Number(listing.quantity) : null;
 
   const [title, setTitle] = useState(listing.title);
@@ -100,7 +104,7 @@ export function EditListingForm({
       return;
     }
     start(async () => {
-      const r = await editListing(listing.id, input);
+      const r = await editListing(listing.id, input).catch(networkFail);
       // Edits are live at once: drop cached copies of the listing, the feed and the dashboard.
       if (r.ok) await listingChanged(listing.id).catch(() => undefined);
       if (r.ok) setMsg({ ok: true, text: r.status === "pending" && listing.status !== "pending" ? s.savedPending : s.savedOk });
@@ -127,18 +131,20 @@ export function EditListingForm({
         <Textarea id={`${ids}-desc`} rows={6} value={description} maxLength={1000} disabled={textLocked} aria-invalid={!!fieldErrors.description || undefined} onChange={(e) => setDescription(e.target.value)} />
       </Field>
 
-      <div className="flex flex-col gap-2">
-        <span className="text-base font-semibold">{s.fieldDeal}</span>
-        <Segmented
-          label={s.fieldDeal}
-          value={dealType}
-          onChange={setDealType}
-          options={[
-            { value: "sale", label: s.dealSale },
-            { value: "rent", label: s.dealRent },
-          ]}
-        />
-      </div>
+      {canChangeDeal && (
+        <div className="flex flex-col gap-2">
+          <span className="text-base font-semibold">{s.fieldDeal}</span>
+          <Segmented
+            label={s.fieldDeal}
+            value={dealType}
+            onChange={setDealType}
+            options={[
+              { value: "sale", label: s.dealSale },
+              { value: "rent", label: s.dealRent },
+            ]}
+          />
+        </div>
+      )}
 
       <fieldset className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line p-4 sm:p-5">
         <legend className="px-1 text-base font-extrabold">{s.colPrice}</legend>

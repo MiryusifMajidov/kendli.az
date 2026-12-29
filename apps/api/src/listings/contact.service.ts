@@ -1,9 +1,11 @@
 import { HttpException, HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
-import { createHash } from 'node:crypto';
 import type { Redis } from 'ioredis';
+import type { Env } from '../config/env.js';
 import { DB, type Database } from '../database/database.module.js';
 import { listingEvents, listings, users } from '../database/schema/index.js';
+import { bakuDay, viewerHash } from '../engagement/engagement.logic.js';
 import { REDIS } from '../redis/redis.module.js';
 
 const REVEALS_PER_HOUR = 30;
@@ -14,7 +16,15 @@ const REVEALS_PER_HOUR = 30;
  */
 @Injectable()
 export class ContactService {
-  constructor(@Inject(DB) private readonly db: Database, @Inject(REDIS) private readonly redis: Redis) {}
+  private readonly hashSecret: string;
+
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    @Inject(REDIS) private readonly redis: Redis,
+    config: ConfigService<Env, true>,
+  ) {
+    this.hashSecret = config.get('JWT_SECRET', { infer: true });
+  }
 
   async reveal(listingId: string, viewer: { userId?: string; ip: string; channel: 'phone' | 'whatsapp' }) {
     const viewerKey = viewer.userId ?? `ip:${viewer.ip}`;
@@ -35,11 +45,10 @@ export class ContactService {
     if (!row.phone) throw new NotFoundException({ code: 'no_phone' });
 
     if (row.ownerId !== viewer.userId) {
-      const viewerHash = createHash('sha256').update(viewerKey).digest('hex');
       await this.db.insert(listingEvents).values({
         listingId,
         type: viewer.channel === 'whatsapp' ? 'whatsapp_click' : 'phone_click',
-        viewerHash,
+        viewerHash: viewerHash({ userId: viewer.userId, ip: viewer.ip }, bakuDay(new Date()), this.hashSecret),
       });
     }
     // wa.me expects the number without "+".

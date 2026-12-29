@@ -15,14 +15,11 @@ import az.sifte.feature.inbox.data.ChatSocket
 import az.sifte.feature.inbox.data.ConversationDto
 import az.sifte.feature.inbox.data.InboxApi
 import az.sifte.feature.inbox.data.MessageDto
+import az.sifte.feature.inbox.data.Outbox
 import az.sifte.feature.inbox.logic.ChatMessage
 import az.sifte.feature.inbox.logic.InboxError
-import az.sifte.feature.inbox.logic.LOCAL_PREFIX
 import az.sifte.feature.inbox.logic.MAX_TEXT_LENGTH
-import az.sifte.feature.inbox.logic.MessageKind
 import az.sifte.feature.inbox.logic.Outgoing
-import az.sifte.feature.inbox.logic.SendStatus
-import az.sifte.feature.inbox.logic.confirmSent
 import az.sifte.feature.inbox.logic.hasUnreadIncoming
 import az.sifte.feature.inbox.logic.inboxErrorOf
 import az.sifte.feature.inbox.logic.jwtSubject
@@ -31,9 +28,8 @@ import az.sifte.feature.inbox.logic.markOutgoingRead
 import az.sifte.feature.inbox.logic.parseIsoMillis
 import az.sifte.feature.inbox.logic.mergeMessages
 import az.sifte.feature.inbox.logic.sendableText
-import az.sifte.feature.inbox.logic.toChatMessage
-import az.sifte.feature.inbox.logic.updateLocal
 import az.sifte.feature.inbox.logic.voiceSeconds
+import az.sifte.feature.inbox.logic.withOutbox
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -103,6 +99,7 @@ class ChatViewModel(
     private val api: InboxApi,
     private val socket: ChatSocket,
     private val session: SessionManager,
+    private val outbox: Outbox,
 ) : ViewModel() {
 
     val conversationId: String = savedStateHandle.toRoute<ChatRoute>().conversationId
@@ -114,7 +111,6 @@ class ChatViewModel(
     private val _effects = Channel<ChatEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
 
-    private var localCounter = 0
     private var visible = false
     private var markingRead = false
     private var lastTypingSentAt = 0L
@@ -122,6 +118,10 @@ class ChatViewModel(
     private var realtimeStarted = false
 
     init {
+        viewModelScope.launch { outbox.of(conversationId).collect { own -> _state.update { it.copy(messages = withOutbox(it.messages, own)) } } }
+        viewModelScope.launch {
+            outbox.failures.collect { (conversation, error) -> if (conversation == conversationId) _effects.trySend(ChatEffect.Toast(error)) }
+        }
         load()
     }
 
@@ -142,6 +142,7 @@ class ChatViewModel(
                         loading = false,
                         myId = myId,
                         header = conversation.toHeader(),
+                        blockedByMe = conversation.blockedByMe,
                         messages = mergeMessages(it.messages, first.items.map { m -> m.toUi() }),
                         nextCursor = first.nextCursor,
                         loadedAt = nowMillis(),
@@ -170,7 +171,7 @@ class ChatViewModel(
         viewModelScope.launch {
             try {
                 val conversation = api.conversation(conversationId)
-                _state.update { it.copy(header = conversation.toHeader()) }
+                _state.update { it.copy(header = conversation.toHeader(), blockedByMe = conversation.blockedByMe) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -227,18 +228,9 @@ class ChatViewModel(
         enqueue(Outgoing.Voice(path, seconds))
     }
 
-    fun retry(localId: String) {
-        val message = _state.value.messages.firstOrNull { it.id == localId } ?: return
-        val outgoing = message.outgoing ?: return
-        _state.update { it.copy(messages = updateLocal(it.messages, localId) { m -> m.copy(status = SendStatus.Sending) }) }
-        deliver(localId, outgoing)
-    }
+    fun retry(localId: String) = outbox.retry(conversationId, localId)
 
-    fun discard(localId: String) {
-        val message = _state.value.messages.firstOrNull { it.id == localId } ?: return
-        (message.outgoing as? Outgoing.Voice)?.let { deleteQuietly(it.filePath) }
-        _state.update { it.copy(messages = it.messages.filterNot { m -> m.id == localId }) }
-    }
+    fun discard(localId: String) = outbox.discard(conversationId, localId)
 
     fun loadOlder() {
         val s = _state.value
@@ -310,46 +302,7 @@ class ChatViewModel(
 
     private fun enqueue(outgoing: Outgoing) {
         val myId = _state.value.myId ?: return
-        val localId = LOCAL_PREFIX + (++localCounter)
-        val placeholder = ChatMessage(
-            id = localId,
-            senderId = myId,
-            kind = if (outgoing is Outgoing.Voice) MessageKind.Voice else MessageKind.Text,
-            body = (outgoing as? Outgoing.Text)?.body,
-            mediaUrl = (outgoing as? Outgoing.Voice)?.filePath,
-            durationS = (outgoing as? Outgoing.Voice)?.durationS,
-            createdAtMs = nowMillis(),
-            read = false,
-            status = SendStatus.Sending,
-            outgoing = outgoing,
-        )
-        _state.update { it.copy(messages = mergeMessages(it.messages, listOf(placeholder))) }
-        deliver(localId, outgoing)
-    }
-
-    private fun deliver(localId: String, outgoing: Outgoing) {
-        viewModelScope.launch {
-            try {
-                val sent = when (outgoing) {
-                    is Outgoing.Text -> api.sendText(conversationId, outgoing.body)
-                    is Outgoing.Voice -> {
-                        val key = outgoing.mediaKey ?: api.uploadVoice(outgoing.filePath, outgoing.durationS).key.also { key ->
-                            _state.update {
-                                it.copy(messages = updateLocal(it.messages, localId) { m -> m.copy(outgoing = outgoing.copy(mediaKey = key)) })
-                            }
-                        }
-                        api.sendVoice(conversationId, key, outgoing.durationS)
-                    }
-                }
-                _state.update { it.copy(messages = confirmSent(it.messages, localId, sent.toUi())) }
-                if (outgoing is Outgoing.Voice) deleteQuietly(outgoing.filePath)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _state.update { it.copy(messages = updateLocal(it.messages, localId) { m -> m.copy(status = SendStatus.Failed) }) }
-                _effects.trySend(ChatEffect.Toast(inboxErrorOf(e)))
-            }
-        }
+        outbox.send(conversationId, myId, outgoing)
     }
 
     // --- read receipts and realtime ---
@@ -476,7 +429,7 @@ class ChatViewModel(
         }
     }
 
-    private fun MessageDto.toUi(): ChatMessage = toChatMessage().copy(mediaUrl = api.absoluteUrl(mediaUrl))
+    private fun MessageDto.toUi(): ChatMessage = api.toChatMessage(this)
 
     private fun ConversationDto.toHeader() = ChatHeader(
         otherId = otherParty.id,

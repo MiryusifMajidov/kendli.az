@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { inboxError, type InboxStrings } from "@/i18n/inbox";
 import { loadNotifications, markAllNotificationsRead, markNotificationRead } from "@/lib/actions/inbox";
+import { networkFail } from "@/lib/network-fail";
 import { notificationHref, shortStamp, type Lang } from "./format";
 import type { NotificationItem, NotificationsPage } from "./types";
 import { useNow } from "./useNow";
@@ -36,13 +37,13 @@ export function NotificationList({ initial, s, lang }: { initial: NotificationsP
     setItems((list) => list.map((x) => (x.id === n.id ? { ...x, readAt: new Date().toISOString() } : x)));
     setUnread((u) => Math.max(0, u - 1));
     // Navigation proceeds through the link; the read mark is sent alongside.
-    void markNotificationRead(n.id);
+    void markNotificationRead(n.id).catch(networkFail);
   }
 
   async function readAll() {
     setBusy(true);
     setError(null);
-    const r = await markAllNotificationsRead();
+    const r = await markAllNotificationsRead().catch(networkFail);
     setBusy(false);
     if (!r.ok) {
       setError(inboxError(s, r.code));
@@ -58,7 +59,7 @@ export function NotificationList({ initial, s, lang }: { initial: NotificationsP
     if (!cursor) return;
     setBusy(true);
     setError(null);
-    const r = await loadNotifications(cursor);
+    const r = await loadNotifications(cursor).catch(networkFail);
     setBusy(false);
     if (!r.ok) {
       setError(inboxError(s, r.code));

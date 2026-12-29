@@ -7,6 +7,7 @@ import { t } from "@/i18n";
 import { account, accountErrors } from "@/i18n/account";
 import { VerifiedMark } from "@/components/ui/Badge";
 import { VerificationForm } from "@/components/account/VerificationForm";
+import { endSessionOn } from "@/components/account/data";
 import type { MeDto, VerificationDto } from "@/components/account/types";
 
 export const metadata: Metadata = { title: "Satıcı təsdiqi · Проверка продавца", robots: { index: false } };
@@ -32,8 +33,8 @@ async function Verify() {
   const [s, errors, v, me] = await Promise.all([
     t(account),
     t(accountErrors),
-    serverApi<VerificationDto>("/me/verification"),
-    serverApi<MeDto>("/me"),
+    serverApi<VerificationDto>("/me/verification").catch(endSessionOn),
+    serverApi<MeDto>("/me").catch(endSessionOn),
   ]);
   const e = v.eligibility;
   const verified = v.verifiedLevel >= 2;

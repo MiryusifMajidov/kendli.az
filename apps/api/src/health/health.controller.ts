@@ -5,6 +5,9 @@ import type { Redis } from 'ioredis';
 import { DB, type Database } from '../database/database.module.js';
 import { REDIS } from '../redis/redis.module.js';
 
+/** A hung connection must count as down instead of keeping the health check waiting. */
+export const HEALTH_TIMEOUT_MS = 2_000;
+
 @ApiTags('health')
 @Controller('health')
 export class HealthController {
@@ -12,12 +15,17 @@ export class HealthController {
 
   @Get()
   async check() {
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('health check timed out')), HEALTH_TIMEOUT_MS);
+    });
     try {
-      await this.db.execute(sql`select 1`);
-      await this.redis.ping();
+      await Promise.race([Promise.all([this.db.execute(sql`select 1`), this.redis.ping()]), timeout]);
       return { status: 'ok', time: new Date().toISOString() };
     } catch {
       throw new ServiceUnavailableException({ status: 'degraded' });
+    } finally {
+      clearTimeout(timer);
     }
   }
 }

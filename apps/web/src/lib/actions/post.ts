@@ -41,7 +41,9 @@ function sanitize(input: unknown): CreateListingPayload | null {
   const loc = obj(i.location);
   const lat = num(loc.lat);
   const lng = num(loc.lng);
+  const clientId = str(i.clientId, 36);
   const out: CreateListingPayload = {
+    clientId: clientId && UUID.test(clientId) ? clientId : undefined,
     category,
     dealType: i.dealType === "rent" ? "rent" : "sale",
     title,
@@ -89,11 +91,21 @@ export async function createListing(input: unknown): Promise<{ ok: true; id: str
   }
 }
 
+export interface ListingPhoto {
+  id: string;
+  /** 400 px version. */
+  url: string;
+}
+type ApiPhoto = { id: string; urls: Record<string, string> };
+/** All photos of the listing after the change. */
+type PhotosResult = { ok: true; photos: ListingPhoto[] } | { ok: false; code: string };
+const toPhoto = (p: ApiPhoto): ListingPhoto => ({ id: p.id, url: p.urls["400"] });
+
 /**
  * Uploads one already-downscaled photo. Called once per photo so each request stays under the
  * Server Action body limit (1 MB by default) and photos keep the order the seller chose.
  */
-export async function uploadListingPhoto(listingId: string, form: FormData): Promise<{ ok: true } | { ok: false; code: string }> {
+export async function uploadListingPhoto(listingId: string, form: FormData): Promise<PhotosResult> {
   if (!UUID.test(listingId)) return { ok: false, code: "listing_not_found" };
   if (!(await getSession())) return { ok: false, code: "auth_required" };
   const file = form.get("photo");
@@ -103,8 +115,19 @@ export async function uploadListingPhoto(listingId: string, form: FormData): Pro
   const body = new FormData();
   body.append("photos", file, "photo.jpg");
   try {
-    await serverApi(`/media/listings/${listingId}/photos`, { method: "POST", body });
-    return { ok: true };
+    const photos = await serverApi<ApiPhoto[]>(`/media/listings/${listingId}/photos`, { method: "POST", body });
+    return { ok: true, photos: photos.map(toPhoto) };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+export async function removeListingPhoto(listingId: string, photoId: string): Promise<PhotosResult> {
+  if (!UUID.test(listingId) || !UUID.test(photoId)) return { ok: false, code: "listing_not_found" };
+  if (!(await getSession())) return { ok: false, code: "auth_required" };
+  try {
+    const photos = await serverApi<ApiPhoto[]>(`/media/listings/${listingId}/photos/${photoId}`, { method: "DELETE" });
+    return { ok: true, photos: photos.map(toPhoto) };
   } catch (e) {
     return failure(e);
   }

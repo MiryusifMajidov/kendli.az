@@ -4,4 +4,6 @@
     <string name="tab_market">Базар</string>
     <string name="tab_services">Услуги</string>
     <string name="tab_profile">Профиль</string>
+    <string name="push_channel_messages">Сообщения</string>
+    <string name="push_channel_updates">Обновления</string>
 </resources>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { createListingType } from "@/lib/actions/admin";
 import { adminErrorText, type AdminStrings } from "@/i18n/admin";
+import { networkFail } from "@/lib/network-fail";
 import { emptyDraft, TypeFields, validateDraft, type TypeDraft, type TypeErrors } from "./TypeFields";
 
 type Category = "land" | "machinery" | "market" | "service";
@@ -26,7 +27,7 @@ export function CreateTypeForm({ category, s }: { category: Category; s: AdminSt
         setErrors(v);
         if (Object.keys(v).length) return;
         start(async () => {
-          const r = await createListingType({ category, slug: draft.slug.trim(), nameAz: draft.nameAz.trim(), nameRu: draft.nameRu.trim() });
+          const r = await createListingType({ category, slug: draft.slug.trim(), nameAz: draft.nameAz.trim(), nameRu: draft.nameRu.trim() }).catch(networkFail);
           if (r.ok) {
             setDraft(emptyDraft);
             setSuccess(true);
