@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, Headers, HttpCode, Ip, Param, ParseUUIDP
 import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthGuard, CurrentUserId } from '../auth/auth.guard.js';
+import { PUBLIC_READ_THROTTLE } from '../common/throttle.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import {
   CreateSavedSearch, LogSearch, MapQuery, SearchQuery, SuggestQuery,
@@ -30,6 +31,7 @@ export class SearchController {
   ) {}
 
   @Get('search/listings')
+  @Throttle(PUBLIC_READ_THROTTLE)
   async searchListings(@Query(new ZodValidationPipe(SearchQuery)) q: SearchQueryInput, @Ip() ip: string) {
     const result = await this.search.search(q);
     // A submitted search (page 1 with text) feeds popular suggestions; anonymous and never awaited.
@@ -58,11 +60,13 @@ export class SearchController {
   }
 
   @Get('listings/map')
+  @Throttle(PUBLIC_READ_THROTTLE)
   map(@Query(new ZodValidationPipe(MapQuery)) q: MapQueryInput) {
     return this.search.mapPoints(q);
   }
 
   @Get('listings/:id/full')
+  @Throttle(PUBLIC_READ_THROTTLE)
   async full(@Param('id', new ParseUUIDPipe()) id: string, @Headers('authorization') authorization?: string) {
     return this.detail.getFull(id, await this.detail.viewerIdFrom(authorization));
   }

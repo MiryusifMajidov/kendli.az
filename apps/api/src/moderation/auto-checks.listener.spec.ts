@@ -4,7 +4,7 @@ import { fakeDb } from '../testing/fake-db.js';
 import { AutoChecksListener } from './auto-checks.listener.js';
 
 const scamListing = {
-  userId: 'u1', category: 'market', title: 'Qoyun satılır', description: 'Əvvəlcədən ödəniş kartla',
+  userId: 'u1', category: 'market', dealType: 'sale', title: 'Qoyun satılır', description: 'Əvvəlcədən ödəniş kartla',
   otherText: null, unit: 'eded', quantity: '1', priceTotalQ: 30_000, priceUnitQ: 30_000,
 };
 

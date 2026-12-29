@@ -122,6 +122,7 @@
     <string name="post_price_amount_per">Цена за 1 %1$s</string>
     <string name="post_price_line_unit">1 %1$s = %2$s</string>
     <string name="post_price_line_total">Всего: %1$s</string>
+    <string name="post_price_line_sale">Цена: %1$s</string>
     <string name="post_rent_basis">За что указываете цену?</string>
     <string name="post_service_basis">За что указываете цену?</string>
     <string name="post_service_negotiable">Цена по договорённости</string>
@@ -168,6 +169,7 @@
     <string name="post_err_too_short">Напишите хотя бы %1$d буквы</string>
     <string name="post_err_too_long">Не больше %1$d букв</string>
     <string name="post_err_number">Напишите число правильно</string>
+    <string name="post_err_price_invalid">Напишите цену правильно, например 45 000 или 45,50</string>
     <string name="post_err_quantity_invalid">Напишите число больше нуля, например 20</string>
     <string name="post_err_decimals">После запятой не больше 3 цифр</string>
     <string name="post_err_too_big">Слишком большое число</string>
@@ -191,7 +193,7 @@
     <string name="post_place_village_first">Сначала выберите район</string>
     <string name="post_place_village_hint">Напишите название села</string>
     <string name="post_place_map">Место на карте (по желанию)</string>
-    <string name="post_place_map_hint">Нажмите на карту, туда встанет метка.</string>
+    <string name="post_place_map_hint">Нажмите на карту, туда встанет метка. Эту точку увидят все. Кнопка «Моё место» ставит примерное место.</string>
     <string name="post_place_pin_set">Место отмечено на карте.</string>
     <string name="post_location_why_title">Найти ваше место?</string>
     <string name="post_location_why_body">Если телефон знает, где вы, мы сами выберем район и поставим метку на карте. Место нужно только для этого объявления.</string>
@@ -231,7 +233,7 @@
     <string name="post_error_boundary_self_intersecting">Линии участка пересекаются. Отмечайте углы по порядку, вдоль края.</string>
 
     <!-- Map and land plot -->
-    <string name="post_place_map_hint_land">Нажмите на карту, туда встанет метка. Можно также обвести границы участка.</string>
+    <string name="post_place_map_hint_land">Нажмите на карту, туда встанет метка. Эту точку увидят все. Можно также обвести границы участка.</string>
     <string name="post_map_enlarge">Увеличить карту</string>
     <string name="post_map_title">Карта</string>
     <string name="post_map_close">Закрыть</string>

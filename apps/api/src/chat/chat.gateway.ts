@@ -1,11 +1,17 @@
-import { Logger } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
 import { JwtService } from '@nestjs/jwt';
 import { SkipThrottle } from '@nestjs/throttler';
 import {
   ConnectedSocket, MessageBody, OnGatewayConnection, OnGatewayInit, SubscribeMessage, WebSocketGateway,
 } from '@nestjs/websockets';
+import type { Redis } from 'ioredis';
 import type { Namespace, Socket } from 'socket.io';
+import { AuthEvents, type SessionsEndedEvent } from '../auth/auth.events.js';
+import { accountStatus, sessionAlive } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/tokens.service.js';
+import { DB, type Database } from '../database/database.module.js';
+import { REDIS } from '../redis/redis.module.js';
 import { TypingPayload } from './chat.dto.js';
 import { shouldForwardTyping } from './chat.rules.js';
 import { ChatRealtime, userRoom } from './chat-realtime.service.js';
@@ -27,6 +33,8 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection {
     private readonly jwt: JwtService,
     private readonly realtime: ChatRealtime,
     private readonly chat: ChatService,
+    @Inject(DB) private readonly db: Database,
+    @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
   afterInit(ns: Namespace) {
@@ -37,13 +45,24 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection {
     const token: unknown = socket.handshake.auth?.token;
     try {
       if (typeof token !== 'string' || !token) throw new Error('missing token');
-      const claims = await this.jwt.verifyAsync<AccessClaims>(token);
+      const claims = await this.jwt.verifyAsync<AccessClaims & { exp: number }>(token);
+      if ((await accountStatus(this.db, this.redis, claims.sub)) !== 'ok') throw new Error('account unavailable');
+      if (!(await sessionAlive(this.redis, claims))) throw new Error('signed out everywhere');
+      if (!socket.connected) return;
+      // A socket lives no longer than its token; clients reconnect with a fresh one.
+      const expiry = setTimeout(() => socket.disconnect(true), Math.max(0, claims.exp * 1000 - Date.now()));
+      socket.once('disconnect', () => clearTimeout(expiry));
       (socket.data as ChatSocketData).userId = claims.sub;
       await socket.join(userRoom(claims.sub));
     } catch {
       this.logger.debug(`rejected socket ${socket.id}`);
       socket.disconnect(true);
     }
+  }
+
+  @OnEvent(AuthEvents.SessionsEnded)
+  onSessionsEnded(e: SessionsEndedEvent) {
+    this.realtime.disconnectUser(e.userId);
   }
 
   @SubscribeMessage('typing')

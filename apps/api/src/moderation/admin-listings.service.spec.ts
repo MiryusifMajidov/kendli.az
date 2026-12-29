@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getTableName, type Table } from 'drizzle-orm';
+import { getTableName, type SQL, type Table } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { Events } from '../common/events.js';
 import type { ModerationMode } from '../config/env.js';
 import { fakeDb, type RecordedCall } from '../testing/fake-db.js';
@@ -39,10 +40,12 @@ describe('AdminListingsService rejection reason', () => {
     expect(fake.arg(0, 'set')).toMatchObject({ status: 'rejected', rejectionReason: 'Saxta elan' });
   });
 
-  it('hides a live listing too and tells the owner', async () => {
-    const { emit, svc } = make([[{ userId: 'u1' }]]);
+  it('hides a live or sold listing too and tells the owner', async () => {
+    const { fake, emit, svc } = make([[{ userId: 'u1' }]]);
     await expect(svc.reject('l1', { reason: 'Qadağan olunmuş məhsul' })).resolves.toEqual({ id: 'l1', status: 'rejected' });
     expect(emit).toHaveBeenCalledWith(Events.ListingRejected, { listingId: 'l1', userId: 'u1', reason: 'Qadağan olunmuş məhsul' });
+    const { params } = new PgDialect().sqlToQuery(fake.arg(0, 'where') as SQL);
+    expect(params).toEqual(['l1', 'pending', 'active', 'sold']);
   });
 });
 

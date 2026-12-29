@@ -84,7 +84,10 @@ fun SifteTheme(fontScale: Float = 1f, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val onest = onestFamily()
     val typography = remember(onest) { typography(onest) }
-    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * fontScale)) {
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale * fontScale),
+        LocalAppFontScale provides if (fontScale == 1f) null else density.fontScale * fontScale,
+    ) {
         MaterialTheme(colorScheme = SifteColorScheme, typography = typography, content = content)
     }
 }

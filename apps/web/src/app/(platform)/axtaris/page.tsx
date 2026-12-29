@@ -18,7 +18,8 @@ const MAX_PAGE = 50;
 const FEW_RESULTS = 3;
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: searchDicts[await getLang()].metaTitle };
+  // The heading repeats the typed text, so results stay out of search engines; links to listings are still followed.
+  return { title: searchDicts[await getLang()].metaTitle, robots: { index: false, follow: true } };
 }
 
 interface Page {

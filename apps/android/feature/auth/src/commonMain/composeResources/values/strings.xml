@@ -58,6 +58,7 @@
     <string name="auth_error_too_many_attempts">Çox səhv cəhd oldu. Yeni kod istəyin.</string>
     <string name="auth_error_blocked">Hesabınız bağlanıb. Kömək üçün bizə yazın.</string>
     <string name="auth_error_name_invalid">Adınızı yazın (ən çoxu 80 hərf).</string>
+    <string name="auth_error_name_not_allowed">Bu ad qəbul olunmur. Öz adınızı yazın.</string>
     <string name="auth_error_options">Giriş səhifəsi açılmadı. İnterneti yoxlayıb yenidən cəhd edin.</string>
     <string name="auth_error_login_disabled">Giriş hələlik işləmir. Bir az sonra yenidən yoxlayın.</string>
     <string name="auth_error_google_no_account">Telefonda Google hesabı yoxdur. Telefonun ayarlarında Google hesabı əlavə edib yenidən cəhd edin.</string>

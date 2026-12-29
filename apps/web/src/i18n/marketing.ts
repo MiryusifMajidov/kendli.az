@@ -91,7 +91,7 @@ export const marketing = {
     catTitle: "Что можно продать",
     catText: "Четыре раздела, у каждого своя простая форма.",
     catLandTitle: "Земельные участки",
-    catLandText: "Пашня, сад, пастбище — продажа и аренда. Цена за сот или за гектар.",
+    catLandText: "Пашня, сад, пастбище — продажа и аренда. Цена за сотку или за гектар.",
     catMachineryTitle: "Техника",
     catMachineryText: "Трактор, комбайн, плуг. Продажа или аренда по часам и по дням.",
     catMarketTitle: "Базар",
@@ -103,7 +103,7 @@ export const marketing = {
     step1Title: "Войдите через аккаунт Google",
     step1Text: "Выберите свой аккаунт Google. Отдельный пароль создавать не нужно.",
     step2Title: "Сфотографируйте и укажите цену",
-    step2Text: "4 простых шага. Приложение само посчитает цену за 1 сот или за 1 килограмм.",
+    step2Text: "4 простых шага. Приложение само посчитает цену за 1 сотку или за 1 килограмм.",
     step3Title: "Покупатель пишет вам напрямую",
     step3Text: "Вы общаетесь на сайте текстом или голосовыми сообщениями. Без посредников.",
     combineAlt: "Уборка пшеницы",
@@ -246,7 +246,7 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Təsdiqlənmiş satıcılar",
           paragraphs: [
-            "Satıcının adının yanında nişan ola bilər. Bu o deməkdir ki, satıcı saytda ən azı 30 gündür və ona qarşı əsaslı şikayət olmayıb, və ya şəxsiyyət vəsiqəsi moderator tərəfindən yoxlanılıb.",
+            "Satıcının adının yanında nişan ola bilər. Bu o deməkdir ki, satıcı saytda ən azı 30 gündür və ona qarşı əsaslı şikayət olmayıb, həm də şəxsiyyət vəsiqəsi moderator tərəfindən yoxlanılıb.",
             "Nişan etibar üçün kömək edir, amma zəmanət deyil. Pulu malı görməmiş göndərməyin.",
           ],
         },
@@ -357,6 +357,7 @@ export const infoPages: Record<Lang, InfoPages> = {
           heading: "Kim görür",
           paragraphs: [
             "Elanınız, adınız və elanın yeri hamıya görünür. E-poçt ünvanınızı başqa istifadəçilər görmür. Hesabınızda telefon nömrəsi varsa, o, alıcı “Nömrəni göstər” və ya “WhatsApp” düyməsinə basdıqda göstərilir. Mesajlarınızı yalnız yazışmanın tərəfləri görür. Mesajdan şikayət olunsa, moderator yalnız həmin mesajı görür.",
+            "Kimsə elanda və ya şərhdə “Tərcümə et” düyməsinə basanda həmin elanın və ya şərhin mətni tərcümə üçün Google Translate xidmətinə göndərilə bilər. Yazışmalardakı mesajlar göndərilmir.",
           ],
         },
         {
@@ -399,7 +400,7 @@ export const infoPages: Record<Lang, InfoPages> = {
         },
         {
           heading: "Saytda",
-          paragraphs: ["sifte.az saytına həmin hesabla daxil olun, “Ayarlar” səhifəsini açın (sifte.az/ayarlar), “Hesabı sil” düyməsinə basın və təsdiqləyin. Tətbiqi telefondan silmisinizsə, bu yol da kifayətdir."],
+          paragraphs: ["sifte.az saytına həmin hesabla daxil olun, “Ayarlar” səhifəsini açın (sifte.az/ayarlar), “Hesabı sil” düyməsinə basın və təsdiqləyin. Tətbiqi telefondan silmisinizsə, bu yol da kifayətdir.", "Apple ilə daxil olmusunuzsa, hesabı tətbiqdə silin; tətbiqi silmisinizsə, onu yenidən quraşdırın."],
         },
         {
           heading: "Nə silinir",
@@ -509,7 +510,7 @@ export const infoPages: Record<Lang, InfoPages> = {
           heading: "Как это работает",
           paragraphs: [
             "Вы входите через свой аккаунт Google, отдельный пароль создавать не нужно. Пользоваться сайтом можно бесплатно.",
-            "Объявление подаётся за 4 шага: категория, фото, описание и цена, место. Сайт сам считает цену за 1 сот, 1 килограмм или 1 час, чтобы покупателю было удобно сравнивать.",
+            "Объявление подаётся за 4 шага: категория, фото, описание и цена, место. Сайт сам считает цену за 1 сотку, 1 килограмм или 1 час, чтобы покупателю было удобно сравнивать.",
             "Покупатель пишет продавцу сообщение на сайте. Если у продавца указан номер, ему можно также позвонить или написать в WhatsApp.",
           ],
         },
@@ -523,7 +524,7 @@ export const infoPages: Record<Lang, InfoPages> = {
         {
           heading: "Проверенные продавцы",
           paragraphs: [
-            "Рядом с именем продавца может стоять значок. Это значит, что продавец на сайте не меньше 30 дней и на него не было обоснованных жалоб, или модератор проверил его удостоверение личности.",
+            "Рядом с именем продавца может стоять значок. Это значит, что продавец на сайте не меньше 30 дней и на него не было обоснованных жалоб, и модератор проверил его удостоверение личности.",
             "Значок помогает доверию, но не является гарантией. Не отправляйте деньги, не увидев товар.",
           ],
         },
@@ -560,7 +561,7 @@ export const infoPages: Record<Lang, InfoPages> = {
           heading: "Честная цена",
           paragraphs: [
             "Указывайте реальную цену товара. Нельзя ставить ложно низкую цену, чтобы привлечь покупателя.",
-            "Указывайте цену в выбранной вами единице: сот, гектар, килограмм, тонна, штука, голова, час и т. д. Сайт сам посчитает цену за единицу.",
+            "Указывайте цену в выбранной вами единице: сотка, гектар, килограмм, тонна, штука, голова, час и т. д. Сайт сам посчитает цену за единицу.",
           ],
         },
         {
@@ -634,6 +635,7 @@ export const infoPages: Record<Lang, InfoPages> = {
           heading: "Кто это видит",
           paragraphs: [
             "Ваше объявление, имя и место объявления видны всем. Адрес вашей эл. почты другие пользователи не видят. Если в аккаунте есть номер телефона, он показывается, когда покупатель нажимает «Показать номер» или «WhatsApp». Ваши сообщения видят только участники переписки. Если на сообщение пожаловались, модератор видит только это сообщение.",
+            "Когда кто-то нажимает «Перевести» в объявлении или комментарии, текст этого объявления или комментария может быть отправлен для перевода в Google Translate. Сообщения из переписки туда не отправляются.",
           ],
         },
         {
@@ -676,7 +678,7 @@ export const infoPages: Record<Lang, InfoPages> = {
         },
         {
           heading: "На сайте",
-          paragraphs: ["Войдите на sifte.az с тем же аккаунтом, откройте «Настройки» (sifte.az/ayarlar), нажмите «Удалить аккаунт» и подтвердите. Этого достаточно, даже если приложение уже удалено с телефона."],
+          paragraphs: ["Войдите на sifte.az с тем же аккаунтом, откройте «Настройки» (sifte.az/ayarlar), нажмите «Удалить аккаунт» и подтвердите. Этого достаточно, даже если приложение уже удалено с телефона.", "Если вы входили через Apple, удалите аккаунт в приложении; если оно удалено, установите его снова."],
         },
         {
           heading: "Что удаляется",
@@ -715,8 +717,8 @@ export const infoPages: Record<Lang, InfoPages> = {
           id: "qiymet",
           question: "Как считается цена за единицу?",
           answer: [
-            "Вы сами выбираете единицу: сот, гектар, килограмм, тонна, штука, голова, час и т. д. Затем пишете либо общую цену, либо цену за единицу. Вторую цену сайт посчитает сам.",
-            "Например: если 10 сотов земли стоят 5 000 ₼, то 1 сот — 500 ₼. Расчёт ведётся только в выбранной вами единице и в другие единицы не переводится.",
+            "Вы сами выбираете единицу: сотка, гектар, килограмм, тонна, штука, голова, час и т. д. Затем пишете либо общую цену, либо цену за единицу. Вторую цену сайт посчитает сам.",
+            "Например: если 10 соток земли стоят 5 000 ₼, то 1 сотка — 500 ₼. Расчёт ведётся только в выбранной вами единице и в другие единицы не переводится.",
           ],
         },
         {

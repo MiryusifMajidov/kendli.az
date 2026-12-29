@@ -13,6 +13,8 @@ class DetailErrorsTest {
         assertEquals(DetailError.AlreadyReported, detailErrorOf(ApiException(409, "already_reported")))
         assertEquals(DetailError.CannotReportSelf, detailErrorOf(ApiException(400, "cannot_report_self")))
         assertEquals(DetailError.ContactRateLimited, detailErrorOf(ApiException(429, "contact_rate_limited")))
+        assertEquals(DetailError.ReportRateLimited, detailErrorOf(ApiException(429, "report_rate_limited")))
+        assertEquals(DetailError.ConversationRateLimited, detailErrorOf(ApiException(429, "conversation_rate_limited")))
         assertEquals(DetailError.TranslationUnavailable, detailErrorOf(ApiException(503, "translation_unavailable")))
         assertEquals(DetailError.OwnListing, detailErrorOf(ApiException(403, "own_listing")))
         assertEquals(DetailError.ChatBlocked, detailErrorOf(ApiException(403, "blocked")))

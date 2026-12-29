@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { ChatSocketProvider } from "@/components/chat/ChatSocket";
 import { ConversationList, InboxPanes } from "@/components/chat/ConversationList";
-import { getConversations } from "@/components/chat/server";
+import { getConversations, nullOrEndSession } from "@/components/chat/server";
 import { getLang, t } from "@/i18n";
 import { inbox } from "@/i18n/inbox";
 import { requireSession } from "@/lib/server/session";
@@ -9,7 +9,7 @@ import { requireSession } from "@/lib/server/session";
 async function Messages({ children }: { children: React.ReactNode }) {
   const session = await requireSession("/gelenler");
   const [s, lang] = await Promise.all([t(inbox), getLang()]);
-  const conversations = await getConversations().catch(() => null);
+  const conversations = await getConversations().catch(nullOrEndSession);
   return (
     <ChatSocketProvider userId={session.userId}>
       <InboxPanes

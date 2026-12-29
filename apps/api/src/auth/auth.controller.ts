@@ -1,18 +1,21 @@
-import { BadRequestException, Body, Controller, ForbiddenException, HttpCode, Inject, Ip, NotFoundException, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, ForbiddenException, HttpCode, Inject, Ip, NotFoundException, Post, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiTags } from '@nestjs/swagger';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { normalizeAzPhone } from '../common/phone.js';
 import type { Env } from '../config/env.js';
 import { DB, type Database } from '../database/database.module.js';
-import { users } from '../database/schema/index.js';
+import { pushTokens, users } from '../database/schema/index.js';
 import { REDIS } from '../redis/redis.module.js';
 import type { Redis } from 'ioredis';
+import { nameAllowed } from '../users/name.rules.js';
 import { AppleTokensService } from './apple-tokens.service.js';
-import { forgetAccountStatus } from './auth.guard.js';
+import { AuthEvents, type SessionsEndedEvent } from './auth.events.js';
+import { AuthGuard, CurrentUserId, forgetAccountStatus } from './auth.guard.js';
 import { verifyIdToken, type ProviderAccount } from './id-token.js';
 import { IdentitiesService } from './identities.service.js';
 import { OtpService } from './otp.service.js';
@@ -42,6 +45,7 @@ export class AuthController {
     private readonly identities: IdentitiesService,
     private readonly config: ConfigService<Env, true>,
     private readonly appleTokens: AppleTokensService,
+    private readonly events: EventEmitter2,
   ) {}
 
   /** `suggestedName` is the Google name: new users see it in the name step and may change it before it is public. */
@@ -71,7 +75,9 @@ export class AuthController {
 
   private async signIn(provider: 'google' | 'apple', account: ProviderAccount) {
     const { userId, isNewUser } = await this.identities.signIn(provider, account);
-    return { ...(await this.tokens.issue(userId)), isNewUser, suggestedName: isNewUser ? account.name : null };
+    // A name that saving would refuse is not offered.
+    const suggestedName = isNewUser && account.name && nameAllowed(account.name) ? account.name : null;
+    return { ...(await this.tokens.issue(userId)), isNewUser, suggestedName };
   }
 
   private requirePhoneLogin() {
@@ -112,5 +118,17 @@ export class AuthController {
   @HttpCode(204)
   async logout(@Body(new ZodValidationPipe(Refresh)) body: z.infer<typeof Refresh>) {
     await this.tokens.revoke(body.refreshToken);
+  }
+
+  /** Signs the user out on every device, this one included; none of them gets pushes until it signs in again. */
+  @Post('logout-all')
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  async logoutAll(@CurrentUserId() userId: string) {
+    await this.tokens.revokeAll(userId);
+    await this.db.delete(pushTokens).where(eq(pushTokens.userId, userId));
+    this.events.emit(AuthEvents.SessionsEnded, { userId } satisfies SessionsEndedEvent);
+    return { ok: true };
   }
 }

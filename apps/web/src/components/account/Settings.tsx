@@ -2,12 +2,12 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { deleteAccount, setFontScale, setLanguage, setNotificationPref, updateName } from "@/lib/actions/account";
+import { deleteAccount, logoutAll, setFontScale, setLanguage, setNotificationPref, updateName } from "@/lib/actions/account";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Segmented } from "@/components/ui/Choice";
 import { errorText, type AccountErrorStrings, type AccountStrings } from "@/i18n/account";
-import { networkFail } from "@/lib/network-fail";
+import { networkFail, networkFailUnlessRedirect } from "@/lib/network-fail";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 type Msg = { ok: boolean; text: string } | null;
@@ -20,38 +20,64 @@ function Status({ msg }: { msg: Msg }) {
   );
 }
 
-export function NameSetting({ name, s, errors }: { name: string | null; s: AccountStrings; errors: AccountErrorStrings }) {
+export function NameSetting({ name, verified, s, cancel, errors }: {
+  name: string | null;
+  /** The badge vouches for the name, so a new name takes it away. */
+  verified: boolean;
+  s: AccountStrings;
+  cancel: string;
+  errors: AccountErrorStrings;
+}) {
   const id = useId();
   const [value, setValue] = useState(name ?? "");
   const [msg, setMsg] = useState<Msg>(null);
   const [fieldError, setFieldError] = useState<string | undefined>();
+  const [asking, setAsking] = useState(false);
   const [pending, start] = useTransition();
+  const clean = value.trim();
+  const losesBadge = verified && clean !== (name ?? "");
+
+  function save() {
+    setAsking(false);
+    start(async () => {
+      const r = await updateName(clean).catch(networkFail);
+      setMsg(r.ok ? { ok: true, text: s.settingSaved } : { ok: false, text: errorText(errors, r.code) });
+    });
+  }
+
   return (
     <form
       noValidate
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        const v = value.trim();
         setMsg(null);
-        if (v.length < 1 || v.length > 80) {
+        if (clean.length < 1 || clean.length > 80) {
           setFieldError(s.nameInvalid);
           return;
         }
         setFieldError(undefined);
-        start(async () => {
-          const r = await updateName(v).catch(networkFail);
-          setMsg(r.ok ? { ok: true, text: s.settingSaved } : { ok: false, text: errorText(errors, r.code) });
-        });
+        if (losesBadge) setAsking(true);
+        else save();
       }}
     >
       <Field label={s.nameLabel} htmlFor={id} hint={s.nameHint} error={fieldError}>
         <Input id={id} value={value} maxLength={80} autoComplete="name" invalid={!!fieldError} onChange={(e) => setValue(e.target.value)} />
       </Field>
+      {verified && <p className="rounded-2xl bg-[#fff1d6] p-4 text-base font-semibold text-[#7a4e00]">{s.nameVerifiedNote}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending} aria-busy={pending || undefined}>{pending ? s.saving : s.saveChanges}</Button>
         <Status msg={msg} />
       </div>
+      <ConfirmDialog
+        open={asking}
+        title={s.nameVerifiedTitle}
+        text={s.nameVerifiedText}
+        confirmLabel={s.nameVerifiedYes}
+        cancelLabel={cancel}
+        onConfirm={save}
+        onClose={() => setAsking(false)}
+      />
     </form>
   );
 }
@@ -165,6 +191,36 @@ export function NotificationPrefs({
       </ul>
       <Status msg={msg} />
     </div>
+  );
+}
+
+export function LogoutAll({ s, cancel, errors }: { s: AccountStrings; cancel: string; errors: AccountErrorStrings }) {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <>
+      <Button type="button" variant="secondary" onClick={() => setOpen(true)}>{s.logoutAll}</Button>
+      <ConfirmDialog
+        open={open}
+        title={s.logoutAllTitle}
+        text={s.logoutAllText}
+        confirmLabel={s.logoutAllYes}
+        cancelLabel={cancel}
+        pending={pending}
+        error={error}
+        onClose={() => {
+          setOpen(false);
+          setError(null);
+        }}
+        onConfirm={() =>
+          start(async () => {
+            const r = await logoutAll().catch(networkFailUnlessRedirect);
+            if (r && !r.ok) setError(errorText(errors, r.code));
+          })
+        }
+      />
+    </>
   );
 }
 

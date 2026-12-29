@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { ACCESS_COOKIE, REFRESH_COOKIE, getSession } from "@/lib/server/session";
-import { serverApi, ServerApiError } from "@/lib/server/api";
+import { isSessionOver, serverApi, ServerApiError } from "@/lib/server/api";
 import { LANG_COOKIE } from "@/i18n";
 
 export type Fail = { ok: false; code: string; retryAfter?: number; attemptsLeft?: number };
@@ -123,6 +123,20 @@ export async function setNotificationPref(type: string, enabled: boolean): Promi
   } catch (e) {
     return fail(e);
   }
+}
+
+/** Ends every session of the account, this one included. */
+export async function logoutAll(): Promise<Fail> {
+  try {
+    await serverApi("/auth/logout-all", { method: "POST" });
+  } catch (e) {
+    // A session that is already over (ended from another device) only needs its cookies removed.
+    if (!isSessionOver(e)) return fail(e);
+  }
+  const jar = await cookies();
+  jar.delete(ACCESS_COOKIE);
+  jar.delete(REFRESH_COOKIE);
+  redirect("/");
 }
 
 export async function deleteAccount(): Promise<Fail> {

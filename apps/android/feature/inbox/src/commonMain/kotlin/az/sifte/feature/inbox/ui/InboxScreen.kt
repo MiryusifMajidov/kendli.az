@@ -1,5 +1,6 @@
 package az.sifte.feature.inbox.ui
 
+import az.sifte.core.model.isVerified
 import az.sifte.feature.inbox.logic.Zone
 import az.sifte.feature.inbox.logic.systemZone
 import org.jetbrains.compose.resources.getString
@@ -246,7 +247,7 @@ private fun ConversationRow(c: ConversationDto, nowMs: Long, zone: Zone, onClick
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (c.otherParty.verifiedLevel > 0) {
+                if (isVerified(c.otherParty.verifiedLevel)) {
                     Spacer(Modifier.width(4.dp))
                     Icon(Icons.Filled.Verified, contentDescription = stringResource(Res.string.inbox_verified), tint = SifteColors.Verify, modifier = Modifier.size(18.dp))
                 }

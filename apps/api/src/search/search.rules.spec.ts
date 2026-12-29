@@ -1,6 +1,6 @@
 import { CreateSavedSearch, MapQuery, SearchQuery } from './search.dto.js';
 import {
-  areaRangesFromSot, azFold, buildFilterSpec, canViewListing, containsPattern, manatToQepik, parseBbox, photoUrls, splitWords,
+  areaRangesFromSot, unitPriceRanges, azFold, buildFilterSpec, canViewListing, containsPattern, manatToQepik, parseBbox, photoUrls, splitWords,
 } from './search.rules.js';
 
 describe('azFold', () => {
@@ -172,5 +172,21 @@ describe('canViewListing', () => {
     expect(canViewListing(l('active', true), undefined)).toBe(false);
     expect(canViewListing(l('active', true), 'u2')).toBe(false);
     expect(canViewListing(l('active', true), 'u1')).toBe(true);
+  });
+});
+
+describe('unitPriceRanges', () => {
+  it('converts between units that measure the same thing', () => {
+    expect(unitPriceRanges({ unit: 'sot', maxQ: 10_000 })).toEqual([
+      { unit: 'sot', maxQ: 10_000 }, { unit: 'ha', minQ: undefined, maxQ: 1_000_000 },
+    ]);
+    expect(unitPriceRanges({ unit: 'kq', minQ: 120 })[1]).toEqual({ unit: 'ton', minQ: 120_000, maxQ: undefined });
+    expect(unitPriceRanges({ unit: 'ton', minQ: 50_000, maxQ: 120_000 })[1]).toEqual({ unit: 'kq', minQ: 50, maxQ: 120 });
+  });
+  it('rounds to whole qəpik inside the range', () => {
+    expect(unitPriceRanges({ unit: 'ha', minQ: 333, maxQ: 777 })[1]).toEqual({ unit: 'sot', minQ: 4, maxQ: 7 });
+  });
+  it('keeps other units as they are', () => {
+    expect(unitPriceRanges({ unit: 'gun', maxQ: 5 })).toEqual([{ unit: 'gun', maxQ: 5 }]);
   });
 });

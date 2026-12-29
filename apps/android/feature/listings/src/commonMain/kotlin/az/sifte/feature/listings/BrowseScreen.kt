@@ -58,7 +58,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Egg
-import androidx.compose.material3.AlertDialog
+import az.sifte.core.designsystem.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -106,7 +106,6 @@ import androidx.navigation.NavController
 import az.sifte.core.designsystem.SifteColors
 import az.sifte.core.model.Category
 import az.sifte.core.model.ListingCard
-import az.sifte.core.navigation.BrowseMapRoute
 import az.sifte.core.navigation.ListingRoute
 import az.sifte.core.navigation.LoginRoute
 import az.sifte.core.navigation.PostRoute
@@ -222,7 +221,7 @@ private fun BrowseScreen(state: BrowseUiState, vm: BrowseViewModel, nav: NavCont
                 ToolButton(
                     text = stringResource(Res.string.listings_map),
                     icon = Icons.Outlined.Map,
-                    onClick = { nav.navigate(BrowseMapRoute(state.filters.category.api)) },
+                    onClick = { nav.navigate(mapRouteOf(state.filters)) },
                     modifier = Modifier.weight(1f),
                 )
             }

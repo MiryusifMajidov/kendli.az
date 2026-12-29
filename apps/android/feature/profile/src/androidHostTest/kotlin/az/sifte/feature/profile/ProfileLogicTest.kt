@@ -36,6 +36,7 @@ class ProfileLogicTest {
 
     @Test fun `parses manat amounts into qepik`() {
         assertEquals(120_000L, parseManatToQ("1 200"))
+        assertEquals(4_500_000L, parseManatToQ("45.000"))
         assertEquals(1_250L, parseManatToQ("12,5"))
         assertEquals(55L, parseManatToQ("0.55"))
         assertEquals(50L, parseManatToQ(",5"))
@@ -45,7 +46,8 @@ class ProfileLogicTest {
     @Test fun `rejects bad amounts`() {
         assertNull(parseManatToQ(""))
         assertNull(parseManatToQ("0"))
-        assertNull(parseManatToQ("1,234"))
+        assertNull(parseManatToQ("0,234"))
+        assertNull(parseManatToQ("1234,567"))
         assertNull(parseManatToQ("1.2.3"))
         assertNull(parseManatToQ("abc"))
         assertNull(parseManatToQ("-5"))
@@ -93,7 +95,7 @@ class ProfileLogicTest {
 
     @Test fun `invalid fields are reported`() {
         val l = listing()
-        val plan = planEdit(l, initialForm(l).copy(title = "ab", priceText = "1,234", description = "x".repeat(1001)))
+        val plan = planEdit(l, initialForm(l).copy(title = "ab", priceText = "1,2345", description = "x".repeat(1001)))
         assertEquals(EditPlan.Invalid(TitleIssue.TooShort, descriptionTooLong = true, priceInvalid = true), plan)
     }
 

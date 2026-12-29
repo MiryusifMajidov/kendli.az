@@ -53,6 +53,7 @@
     <string name="feed_err_not_found">Этого объявления больше нет.</string>
     <string name="feed_err_rate_limited">Слишком часто. Попробуйте чуть позже.</string>
     <string name="feed_err_contact_limit">Вы открыли слишком много номеров. Попробуйте через час.</string>
+    <string name="feed_err_conversation_limit">Вы начали слишком много новых чатов. Попробуйте чуть позже. В открытых чатах можно писать дальше.</string>
     <string name="feed_err_no_phone">У этого продавца нет номера. Напишите ему сообщение.</string>
     <string name="feed_err_demo_listing">Это пример объявления, у продавца нет номера.</string>
     <string name="feed_err_translation_unavailable">Перевод пока не работает</string>

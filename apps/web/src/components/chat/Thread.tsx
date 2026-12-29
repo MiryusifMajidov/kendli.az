@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatAzn } from "@sifte/shared";
 import { VerifiedMark } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { inboxError, type InboxStrings } from "@/i18n/inbox";
-import { loadMessages, markConversationRead, sendTextMessage, sendVoiceMessage } from "@/lib/actions/inbox";
+import { loadMessages, markConversationRead, sendTextMessage, sendVoiceMessage, unblockUser } from "@/lib/actions/inbox";
 import { networkFail } from "@/lib/network-fail";
 import { CallButton } from "./CallButton";
 import { POLL_MS, useChatSocket } from "./ChatSocket";
@@ -40,6 +41,10 @@ export function Thread({ conversation, initialPage, s, lang }: {
   const [olderError, setOlderError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingMessage[]>([]);
   const [blocked, setBlocked] = useState(conversation.blockedByMe);
+  /** The API refused a message because of a block, without saying whose. */
+  const [refused, setRefused] = useState(false);
+  const [unblocking, setUnblocking] = useState(false);
+  const [unblockError, setUnblockError] = useState<string | null>(null);
 
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -148,7 +153,7 @@ export function Thread({ conversation, initialPage, s, lang }: {
 
   // ---- sending -------------------------------------------------------------------------------
   const failCode = (code: string) => {
-    if (code === "blocked") setBlocked(true);
+    if (code === "blocked") setRefused(true);
     return inboxError(s, code);
   };
 
@@ -191,9 +196,23 @@ export function Thread({ conversation, initialPage, s, lang }: {
     }
   }
 
+  async function unblock() {
+    setUnblocking(true);
+    setUnblockError(null);
+    const r = await unblockUser(other.id).catch(networkFail);
+    setUnblocking(false);
+    if (!r.ok) {
+      setUnblockError(inboxError(s, r.code));
+      return;
+    }
+    setBlocked(false);
+    setRefused(false);
+    router.refresh();
+  }
+
   // ---- render --------------------------------------------------------------------------------
   const lastMine = [...messages].reverse().find((m) => m.senderId === userId);
-  const disabled = blocked || other.deleted;
+  const disabled = blocked || refused || other.deleted;
 
   return (
     <section aria-label={otherName} className="flex h-[calc(100dvh-300px)] min-h-[440px] flex-col lg:h-[calc(100dvh-260px)] lg:min-h-[520px]">
@@ -224,7 +243,7 @@ export function Thread({ conversation, initialPage, s, lang }: {
           )}
         </div>
         {other.canCall && <CallButton listingId={conversation.listing.id} otherUserId={other.id} s={s} lang={lang} />}
-        {!other.deleted && <ThreadMenu s={s} otherUserId={other.id} onBlocked={() => setBlocked(true)} />}
+        {!other.deleted && <ThreadMenu s={s} otherUserId={other.id} blocked={blocked} onBlocked={() => setBlocked(true)} onUnblock={() => void unblock()} />}
       </header>
 
       <Link
@@ -310,11 +329,17 @@ export function Thread({ conversation, initialPage, s, lang }: {
       </div>
 
       {disabled ? (
-        <p role="status" className="border-t border-line bg-ground px-4 py-4 text-center text-base font-semibold text-ink-2">
-          {other.deleted ? inboxError(s, "user_unavailable") : s.blocked}
-        </p>
+        <div className="flex flex-col items-center gap-3 border-t border-line bg-ground px-4 py-4 text-center text-base font-semibold text-ink-2">
+          <p role="status">{other.deleted ? inboxError(s, "user_unavailable") : blocked ? s.blocked : inboxError(s, "blocked")}</p>
+          {blocked && !other.deleted && (
+            <Button type="button" variant="secondary" disabled={unblocking} aria-busy={unblocking || undefined} onClick={() => void unblock()}>
+              {unblocking ? s.unblocking : s.unblock}
+            </Button>
+          )}
+          {unblockError && <p role="alert" className="text-sm text-danger">{unblockError}</p>}
+        </div>
       ) : (
-        <Composer s={s} disabled={disabled} onSendText={sendText} onSendVoice={sendVoice} />
+        <Composer s={s} isSeller={conversation.isSeller} disabled={disabled} onSendText={sendText} onSendVoice={sendVoice} />
       )}
     </section>
   );

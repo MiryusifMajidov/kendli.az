@@ -169,7 +169,8 @@ class PostViewModel(
         // upload loop skips missing files so the "already uploaded" index stays right.
         val draft = if (id == null) saved.draft.copy(photos = saved.draft.photos.filter { isFile(it.path) }) else saved.draft
         return PostUiState(
-            step = saved.step.coerceIn(1, PostUiState.STEPS),
+            // A price an older version accepted ("10,") is corrected where its message shows, not behind a dead button.
+            step = saved.step.coerceIn(1, if (id == null && PostValidation.priceUnreadable(draft)) 3 else PostUiState.STEPS),
             draft = draft,
             submit = if (id != null) SubmitState.Failed(PostError.Interrupted, id) else SubmitState.Idle,
         )
@@ -380,7 +381,7 @@ class PostViewModel(
             _state.update { it.copy(locationProblem = LocationProblem.OutsideCountry) }
             return
         }
-        draft { it.copy(point = point) }
+        draft { it.copy(point = point, pointFromPhone = false) }
         _state.update { it.copy(locationProblem = null, mapOnDistrict = false, gpsFocus = null) }
     }
 
@@ -397,7 +398,7 @@ class PostViewModel(
                 here == null -> _state.update { it.copy(locating = false, locationProblem = LocationProblem.NotFound) }
                 !PostValidation.insideAzerbaijan(here.lat, here.lng) -> _state.update { it.copy(locating = false, locationProblem = LocationProblem.OutsideCountry) }
                 else -> {
-                    draft { it.copy(point = here) }
+                    draft { it.copy(point = pinFor(it.category, here), pointFromPhone = true) }
                     _state.update { it.copy(mapVersion = it.mapVersion + 1, mapOnDistrict = false, gpsFocus = null) }
                     val district = runCatching { api.reverse(here.lat, here.lng, _state.value.lang) }.getOrElse { e -> if (e is CancellationException) throw e else null }
                     _state.update { it.copy(locating = false) }

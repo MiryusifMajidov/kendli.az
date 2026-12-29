@@ -1,6 +1,7 @@
 package az.sifte.feature.inbox.ui
 
 import org.jetbrains.compose.resources.StringResource
+import az.sifte.feature.inbox.logic.QuickReply
 import az.sifte.feature.inbox.res.*
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringArrayResource
@@ -26,6 +27,14 @@ fun InboxError.messageRes(): StringResource = when (this) {
     InboxError.UploadLimit -> Res.string.inbox_err_upload_limit
     InboxError.SignedOut -> Res.string.inbox_err_signed_out
     InboxError.Generic -> Res.string.inbox_err_generic
+}
+
+fun QuickReply.textRes(): StringResource = when (this) {
+    QuickReply.StillSelling -> Res.string.inbox_quick_still_selling
+    QuickReply.SendAddress -> Res.string.inbox_quick_send_address
+    QuickReply.CallMe -> Res.string.inbox_quick_call_me
+    QuickReply.IsItStillSold -> Res.string.inbox_quick_is_it_sold
+    QuickReply.WhereToSee -> Res.string.inbox_quick_where_to_see
 }
 
 @Composable

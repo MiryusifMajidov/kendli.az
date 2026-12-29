@@ -456,6 +456,7 @@ internal fun FeedMessage.textRes(): StringResource = when (this) {
     FeedMessage.NotFound -> Res.string.feed_err_not_found
     FeedMessage.RateLimited -> Res.string.feed_err_rate_limited
     FeedMessage.ContactRateLimited -> Res.string.feed_err_contact_limit
+    FeedMessage.ConversationRateLimited -> Res.string.feed_err_conversation_limit
     FeedMessage.DemoListing -> Res.string.feed_err_demo_listing
     FeedMessage.NoPhone -> Res.string.feed_err_no_phone
     FeedMessage.TranslationUnavailable -> Res.string.feed_err_translation_unavailable

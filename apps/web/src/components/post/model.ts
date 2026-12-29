@@ -1,6 +1,7 @@
 import { derivePrice, UNITS } from "@sifte/shared";
 import type { PostStrings } from "@/i18n/post";
-import { approxAreaSqM, checkOutline, cleanOutline, sotFromSqM, type BoundaryReason } from "@/components/map/geometry";
+import { parseManatToQ } from "../../lib/money";
+import { approxAreaSqM, checkOutline, cleanOutline, sotFromSqM, type BoundaryReason } from "../map/geometry";
 
 export type Category = "land" | "machinery" | "market" | "service";
 export type Lang = "az" | "ru";
@@ -42,9 +43,10 @@ export interface CreateListingPayload {
   description: string;
   typeId?: number;
   otherText?: string;
-  priceMode: PriceMode;
-  amountQ: number;
-  quantity: number;
+  priceMode: PriceMode | "negotiable";
+  /** Left out, like quantity, when the price is negotiable. */
+  amountQ?: number;
+  quantity?: number;
   unit: string;
   districtId?: number;
   village?: string;
@@ -116,6 +118,7 @@ export interface Draft {
   withDriver: boolean;
   // service
   serviceUnit: ServiceUnit;
+  negotiable: boolean;
   ownEquipment: boolean;
   // location
   districtId: number | null;
@@ -159,6 +162,7 @@ export const EMPTY_DRAFT: Draft = {
   rentUnit: "gun",
   withDriver: false,
   serviceUnit: "sot",
+  negotiable: false,
   ownEquipment: false,
   districtId: null,
   village: "",
@@ -192,13 +196,9 @@ function parseInt0(raw: string): number {
 
 const hasMax3Decimals = (q: number) => Math.abs(q * 1000 - Math.round(q * 1000)) < 1e-6;
 
-/** Manat as typed → integer qəpik. */
-export function toQ(raw: string): number {
-  const n = parseNum(raw);
-  if (!Number.isFinite(n)) return NaN;
-  // Shift the decimal point in the string, not with n * 100: 1.005 * 100 is 100.49999… in floating point.
-  const [whole, frac = ""] = raw.replace(/[\s ]/g, "").replace(",", ".").split(".");
-  return Math.round(Number(`${whole}${frac.slice(0, 2).padEnd(2, "0")}.${frac.slice(2) || "0"}`));
+/** "Razılaşma ilə": only services may go without an amount. */
+export function isNegotiable(d: Draft): boolean {
+  return d.category === "service" && d.negotiable;
 }
 
 /** Quantity, unit and price mode as the API expects them for the chosen category. */
@@ -219,10 +219,11 @@ export function priceShape(d: Draft): { quantity: number; unit: string; priceMod
   }
 }
 
-/** Live preview price: total and per-unit in qəpik, or null while the numbers are incomplete. */
+/** Live preview price: total and per-unit in qəpik, or null while the numbers are incomplete or the price is negotiable. */
 export function livePrice(d: Draft) {
+  if (isNegotiable(d)) return null;
   const { quantity, priceMode } = priceShape(d);
-  return derivePrice({ mode: priceMode, amountQ: toQ(d.amount), quantity });
+  return derivePrice({ mode: priceMode, amountQ: parseManatToQ(d.amount), quantity });
 }
 
 export type Errors = Partial<Record<string, string>>;
@@ -288,7 +289,8 @@ export function validateStep(step: number, d: Draft, s: PostStrings, types: List
       if (d.engineHours.trim() && !(parseInt0(d.engineHours) >= 0)) e.engineHours = s.errEngineHours;
     }
 
-    const amountQ = toQ(d.amount);
+    if (isNegotiable(d)) return e;
+    const amountQ = parseManatToQ(d.amount);
     if (!(amountQ > 0) || amountQ > 10_000_000_000) e.amount = s.errAmount;
     else if (!e.area && !e.productQty && !e.headCount) {
       const p = livePrice(d);
@@ -319,6 +321,7 @@ const optInt = (v: string) => (v.trim() ? parseInt0(v) : undefined);
 export function buildPayload(d: Draft, types: ListingType[]): CreateListingPayload {
   const category = d.category!;
   const { quantity, unit, priceMode } = priceShape(d);
+  const negotiable = isNegotiable(d);
   const type = needsType(d) ? typesFor(types, d).find((t) => t.id === d.typeId) : undefined;
   const base: CreateListingPayload = {
     category,
@@ -327,9 +330,9 @@ export function buildPayload(d: Draft, types: ListingType[]): CreateListingPaylo
     description: d.description.trim(),
     typeId: type?.id,
     otherText: type?.isOther ? d.otherText.trim() : undefined,
-    priceMode,
-    amountQ: toQ(d.amount),
-    quantity,
+    priceMode: negotiable ? "negotiable" : priceMode,
+    amountQ: negotiable ? undefined : parseManatToQ(d.amount),
+    quantity: negotiable ? undefined : quantity,
     unit,
     districtId: d.districtId ?? undefined,
     village: opt(d.village),
@@ -371,6 +374,11 @@ export function errorText(code: string, s: PostStrings): string {
 
 export function unitName(unit: string, s: PostStrings): string {
   return (s[`unit_${unit}` as keyof PostStrings] as string | undefined) ?? unit;
+}
+
+/** Short unit name for use after a number: "7 дн.", "20 сот.". */
+export function unitShort(unit: string, s: PostStrings): string {
+  return (s[`unitShort_${unit}` as keyof PostStrings] as string | undefined) ?? unitName(unit, s);
 }
 
 export function unitPriceLabel(unit: string, s: PostStrings): string {

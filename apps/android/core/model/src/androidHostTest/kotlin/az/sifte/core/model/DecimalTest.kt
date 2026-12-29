@@ -18,7 +18,6 @@ class DecimalTest {
                 val expected = if (big.scale() <= n) big else big.setScale(n, RoundingMode.HALF_UP)
                 assertEquals(expected.stripTrailingZeros().toPlainString(), d.rounded(n).stripped().toString())
             }
-            assertEquals(big.movePointRight(2).setScale(0, RoundingMode.HALF_UP).toLong(), d.hundredths())
         }
         all.zipWithNext { a, b ->
             assertEquals(a.compareTo(b), Decimal.parse(a.toPlainString())!!.compareTo(Decimal.parse(b.toPlainString())!!))

@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import az.sifte.core.designsystem.Dialog
 import androidx.compose.ui.window.DialogProperties
 import az.sifte.core.designsystem.SifteColors
 import az.sifte.core.model.DistrictCenters

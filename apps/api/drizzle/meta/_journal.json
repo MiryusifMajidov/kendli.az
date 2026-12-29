@@ -92,6 +92,13 @@
       "when": 1798530921399,
       "tag": "0012_listing_client_id",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798533116056,
+      "tag": "0013_scrub_click_hashes",
+      "breakpoints": true
     }
   ]
 }

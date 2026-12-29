@@ -105,6 +105,14 @@ export async function blockUser(userId: string): Promise<ActionResult<null>> {
   });
 }
 
+export async function unblockUser(userId: string): Promise<ActionResult<null>> {
+  if (!UUID.test(userId)) return invalid;
+  return run(async () => {
+    await serverApi(`/users/${userId}/block`, { method: "DELETE" });
+    return null;
+  });
+}
+
 export async function loadNotifications(cursor?: string): Promise<ActionResult<NotificationsPage>> {
   if (cursor !== undefined && !CURSOR.test(cursor)) return invalid;
   const qs = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";

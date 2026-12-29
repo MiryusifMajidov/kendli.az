@@ -5,7 +5,7 @@
     <string name="ui_retry">Повторить</string>
     <string name="ui_rent">Аренда</string>
     <string name="ui_negotiable">Договорная</string>
-    <string name="ui_views">%1$d просмотров</string>
+    <string name="ui_views">Просмотров: %1$d</string>
     <string name="ui_inbox">Входящие</string>
     <string name="ui_back">Назад</string>
     <string name="ui_signin_title">Войдите</string>

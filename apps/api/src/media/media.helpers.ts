@@ -18,8 +18,18 @@ export const MAX_VOICE_BYTES = 2 * MB;
 export const MAX_VOICE_SECONDS = 60;
 export const AVATAR_SIZE = 400;
 export const VERIFICATION_MAX_SIDE = 2000;
-/** Guards sharp against decompression bombs (a 15 MB file can declare gigapixel dimensions). */
-export const MAX_INPUT_PIXELS = 60_000_000;
+/**
+ * Pixel limits against decompression bombs. The site and the apps shrink photos to at most 2000 px first; the
+ * account pages of the site send the original when the browser cannot shrink it, so camera files up to 60 MP
+ * must work. Those are plain JPEG, which is decoded in strips and at a reduced scale. Every other kind of file
+ * (progressive JPEG, PNG, WebP...) may have to be held in memory whole and gets the lower limit.
+ */
+export const MAX_PLAIN_JPEG_PIXELS = 60_000_000;
+export const MAX_INPUT_PIXELS = 25_000_000;
+
+export function inputPixelLimit(format: string, progressive: boolean): number {
+  return format === 'jpeg' && !progressive ? MAX_PLAIN_JPEG_PIXELS : MAX_INPUT_PIXELS;
+}
 export const MAX_SIGNED_URL_SECONDS = 3600;
 
 export const PRIVATE_PREFIX = 'private/';

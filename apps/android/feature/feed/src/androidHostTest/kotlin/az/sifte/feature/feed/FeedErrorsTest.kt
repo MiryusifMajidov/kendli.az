@@ -15,6 +15,7 @@ class FeedErrorsTest {
         assertEquals(FeedMessage.NotFound, messageOf(ApiException(404, "listing_not_found")))
         assertEquals(FeedMessage.ContactRateLimited, messageOf(ApiException(429, "contact_rate_limited")))
         assertEquals(FeedMessage.RateLimited, messageOf(ApiException(429, "rate_limited")))
+        assertEquals(FeedMessage.ConversationRateLimited, messageOf(ApiException(429, "conversation_rate_limited")))
         assertEquals(FeedMessage.Blocked, messageOf(ApiException(403, "user_blocked")))
         assertEquals(FeedMessage.NotActive, messageOf(ApiException(409, "listing_not_active")))
         assertEquals(FeedMessage.CommentGone, messageOf(ApiException(404, "comment_not_found")))

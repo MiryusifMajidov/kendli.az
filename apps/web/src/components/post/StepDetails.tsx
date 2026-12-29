@@ -4,20 +4,22 @@ import { formatAzn, UNITS } from "@sifte/shared";
 import { Chip, Segmented } from "@/components/ui/Choice";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import type { PostStrings } from "@/i18n/post";
+import { parseManatToQ } from "@/lib/money";
 import {
   DESC_MAX,
   fmt,
+  isNegotiable,
   LAND_FEATURES,
   livePrice,
   needsType,
   OTHER_MAX,
   priceShape,
   TITLE_MAX,
-  toQ,
   typeName,
   typesFor,
   unitName,
   unitPriceLabel,
+  unitShort,
   type Draft,
   type Errors,
   type Lang,
@@ -260,15 +262,18 @@ function PriceBlock({ d, set, s, errors }: Props) {
       ? s.salePrice
       : unitPriceLabel(unit, s);
 
+  const negotiable = isNegotiable(d);
+  const amountQ = parseManatToQ(d.amount);
   let line: string | null = null;
   if (hasMode && price) {
     line = priceMode === "total"
       ? fmt(s.unitIs, { unit: unitName(unit, s), price: formatAzn(price.unitQ) })
-      : fmt(s.totalIs, { quantity: String(quantity).replace(".", ","), unit: unitName(unit, s), price: formatAzn(price.totalQ) });
-  } else if (unitSelectable && EXAMPLE_N[unit]) {
-    const amountQ = toQ(d.amount);
-    if (amountQ > 0) line = fmt(s.exampleIs, { n: EXAMPLE_N[unit], unit: unitName(unit, s), price: formatAzn(amountQ * EXAMPLE_N[unit]) });
+      : fmt(s.totalIs, { quantity: String(quantity).replace(".", ","), unit: unitShort(unit, s), price: formatAzn(price.totalQ) });
+  } else if (unitSelectable && EXAMPLE_N[unit] && amountQ > 0) {
+    line = fmt(s.exampleIs, { n: EXAMPLE_N[unit], unit: unitShort(unit, s), price: formatAzn(amountQ * EXAMPLE_N[unit]) });
   }
+  // The amount as it was understood comes first: "45.000" shows as "45 000 ₼".
+  if (amountQ > 0) line = [formatAzn(amountQ), line].filter(Boolean).join(" · ");
 
   return (
     <section aria-labelledby="price-h" className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-white p-4 sm:p-5">
@@ -286,7 +291,9 @@ function PriceBlock({ d, set, s, errors }: Props) {
         />
       )}
 
-      {unitSelectable && (
+      {category === "service" && <Toggle on={d.negotiable} onChange={(v) => set({ negotiable: v, amount: d.amount })}>{s.negotiableToggle}</Toggle>}
+
+      {unitSelectable && !negotiable && (
         <div className="flex flex-col gap-2">
           <span className="text-[15px] font-semibold">{rent ? s.rentPer : s.priceBasis}</span>
           <Segmented
@@ -298,14 +305,18 @@ function PriceBlock({ d, set, s, errors }: Props) {
         </div>
       )}
 
-      <Field label={`${amountLabel} (₼)`} htmlFor="f-amount" error={errors.amount}>
-        <NumberInput id="f-amount" value={d.amount} suffix="₼" invalid={!!errors.amount} onChange={(e) => set({ amount: e.target.value })} />
-      </Field>
-
-      <p aria-live="polite" className="min-h-6 text-[17px] font-bold text-field">{line ?? ""}</p>
+      {negotiable ? (
+        <p className="text-[15px] text-ink-2">{s.negotiableHint}</p>
+      ) : (
+        <>
+          <Field label={`${amountLabel} (₼)`} htmlFor="f-amount" error={errors.amount}>
+            <NumberInput id="f-amount" value={d.amount} suffix="₼" invalid={!!errors.amount} onChange={(e) => set({ amount: e.target.value })} />
+          </Field>
+          <p aria-live="polite" className="min-h-6 text-[17px] font-bold text-field">{line ?? ""}</p>
+        </>
+      )}
 
       {rent && <Toggle on={d.withDriver} onChange={(v) => set({ withDriver: v })}>{s.withDriver}</Toggle>}
-      {category === "service" && <p className="text-[13px] text-muted">{s.negotiableNote}</p>}
     </section>
   );
 }

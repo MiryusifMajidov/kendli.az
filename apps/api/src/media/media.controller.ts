@@ -5,6 +5,7 @@ import {
   Delete,
   Get,
   Headers,
+  Inject,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -18,9 +19,11 @@ import { JwtService } from '@nestjs/jwt';
 import { FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import type { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer-options.interface.js';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import type { Redis } from 'ioredis';
 import { AuthGuard, CurrentUserId } from '../auth/auth.guard.js';
 import { optionalUserId } from '../common/optional-user.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { REDIS } from '../redis/redis.module.js';
 import { ListingPhotosService } from './listing-photos.service.js';
 import { ReorderPhotos, VoiceUploadBody, type ReorderPhotosInput, type VoiceUploadBodyInput } from './media.dto.js';
 import {
@@ -58,6 +61,7 @@ export class MediaController {
     private readonly userMedia: UserMediaService,
     private readonly quota: UploadQuotaService,
     private readonly jwt: JwtService,
+    @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
   /** Public for active/sold listings; an optional bearer token lets owners and moderators see the rest. */
@@ -66,7 +70,7 @@ export class MediaController {
     @Param('listingId', new ParseUUIDPipe()) listingId: string,
     @Headers('authorization') authorization: string | undefined,
   ) {
-    return this.photos.list(listingId, (await optionalUserId(this.jwt, authorization)) ?? null);
+    return this.photos.list(listingId, (await optionalUserId(this.jwt, authorization, this.redis)) ?? null);
   }
 
   @Post('listings/:listingId/photos')

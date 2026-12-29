@@ -3,10 +3,12 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getClientConfig } from "@/lib/server/config";
 import { getSession } from "@/lib/server/session";
+import { isSessionOver, serverApi } from "@/lib/server/api";
 import { safeNext } from "@/lib/safe-next";
 import { getLang, t } from "@/i18n";
 import { account, accountErrors } from "@/i18n/account";
 import { GoogleLogin, LoginProblem } from "@/components/account/GoogleLogin";
+import { InAppBrowserNote } from "@/components/account/InAppBrowserNote";
 import { LoginForm } from "@/components/account/LoginForm";
 
 export const metadata: Metadata = { title: "Giriş · Вход", robots: { index: false } };
@@ -16,7 +18,8 @@ type Props = { searchParams: Promise<SearchParams> };
 
 async function Login({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const next = safeNext((await searchParams).next);
-  if (await getSession()) redirect(next);
+  // A session the API refuses (ended on another device) must be able to log in again, not be sent back in a loop.
+  if ((await getSession()) && !(await serverApi("/me").then(() => false, isSessionOver))) redirect(next);
   const [s, errors, lang, { login }] = await Promise.all([t(account), t(accountErrors), getLang(), getClientConfig()]);
   const { googleClientId, phone } = login;
   return (
@@ -25,6 +28,7 @@ async function Login({ searchParams }: { searchParams: Promise<SearchParams> }) 
       {googleClientId ? (
         <>
           <p className="mb-6 mt-2 text-[17px] leading-relaxed text-ink-2">{s.loginGoogleLead}</p>
+          <InAppBrowserNote s={s} />
           <GoogleLogin clientId={googleClientId} next={next} lang={lang} s={s} errors={errors} />
           <p className="mt-4 text-center text-sm text-muted">{s.googleDataNote}</p>
         </>

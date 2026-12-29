@@ -96,6 +96,23 @@ class SettingsViewModel(
         }
     }
 
+    /** Unlike [signOut] this fails when the server cannot be reached: the other devices would stay signed in. */
+    fun signOutEverywhere() {
+        if (_state.value.signingOut) return
+        _state.update { it.copy(signingOut = true, error = null) }
+        viewModelScope.launch {
+            try {
+                api.logoutAll()
+                session.signOut()
+                _state.update { it.copy(signingOut = false, leftAccount = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(signingOut = false, error = profileErrorOf(e)) }
+            }
+        }
+    }
+
     fun deleteAccount() {
         if (_state.value.deleting) return
         _state.update { it.copy(deleting = true, error = null) }

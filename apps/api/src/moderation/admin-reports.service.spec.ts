@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import { AuthEvents } from '../auth/auth.events.js';
 import { buildPublicUrl } from '../media/media.helpers.js';
 import { PUBLIC_BASE, fakeDb } from '../testing/fake-db.js';
 import { AdminReportsService } from './admin-reports.service.js';
@@ -53,13 +56,23 @@ describe('AdminReportsService decisions', () => {
   });
 
   it('forgets the cached account status after blocking and unblocking', async () => {
-    const upheld = make([[{ status: 'open', targetType: 'user', targetId: 'u1', reason: 'fraud' }], [{ id: 'r1' }], []]);
+    const upheld = make([[{ status: 'open', targetType: 'user', targetId: 'u1', reason: 'fraud' }], [{ id: 'r1' }], [{ id: 'u1' }]]);
     await upheld.svc.decide('r1', 'm1', true);
     expect(upheld.del).toHaveBeenCalledWith('auth:status:u1');
+    expect(upheld.emit).toHaveBeenCalledWith(AuthEvents.SessionsEnded, { userId: 'u1' });
     for (const blocked of [true, false]) {
-      const { del, svc } = make([[{ role: 'user' }], []]);
+      const { del, emit, svc } = make([[{ role: 'user' }], []]);
       await svc.setBlocked('u1', 'a1', blocked);
       expect(del).toHaveBeenCalledWith('auth:status:u1');
+      expect(emit).toHaveBeenCalledTimes(blocked ? 1 : 0);
     }
+  });
+
+  it('takes a sold listing down too, so marking it sold does not protect it', async () => {
+    const row = { status: 'open', targetType: 'listing', targetId: 'l1', targetUserId: 'u1', reason: 'fraud' };
+    const { fake, svc } = make([[row], [{ id: 'r1' }], [{ lang: 'az' }], [{ userId: 'u1' }]]);
+    await svc.decide('r1', 'm1', true);
+    const { params } = new PgDialect().sqlToQuery(fake.arg(3, 'where') as SQL);
+    expect(params).toEqual(['l1', 'pending', 'active', 'sold']);
   });
 });

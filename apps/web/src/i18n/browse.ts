@@ -3,6 +3,10 @@ import type { Dictionary } from "./index";
 export const browse = {
   az: {
     metaTitle: "Elanlar",
+    metaDescLand: "Torpaq sahəsi, bağ və otlaq elanları: satış və icarə, sot və hektar qiyməti ilə.",
+    metaDescMachinery: "Traktor, kombayn və başqa kənd təsərrüfatı texnikası: satış və icarə elanları.",
+    metaDescMarket: "Meyvə, tərəvəz, taxıl, bal və heyvan elanları. Məhsulu birbaşa satıcıdan alın.",
+    metaDescService: "Şum, biçin, daşıma, baytar və başqa kənd təsərrüfatı xidmətləri.",
     metaMapTitle: "Xəritədə elanlar",
     metaSavedTitle: "Axtarışlarım",
     headingAll: "Bütün elanlar",
@@ -84,6 +88,10 @@ export const browse = {
   },
   ru: {
     metaTitle: "Объявления",
+    metaDescLand: "Объявления о земельных участках, садах и пастбищах: продажа и аренда, цена за сотку и гектар.",
+    metaDescMachinery: "Тракторы, комбайны и другая сельхозтехника: объявления о продаже и аренде.",
+    metaDescMarket: "Фрукты, овощи, зерно, мёд и животные. Покупайте напрямую у продавца.",
+    metaDescService: "Вспашка, уборка урожая, перевозка, ветеринар и другие услуги для села.",
     metaMapTitle: "Объявления на карте",
     metaSavedTitle: "Мои поиски",
     headingAll: "Все объявления",
@@ -112,7 +120,7 @@ export const browse = {
     allDistricts: "Все районы",
     price: "Цена, ₼",
     unitPrice: "Цена за 1 {unit}, ₼",
-    area: "Площадь, сот",
+    area: "Площадь, соток",
     min: "от",
     max: "до",
     minLabel: "{field}: от",

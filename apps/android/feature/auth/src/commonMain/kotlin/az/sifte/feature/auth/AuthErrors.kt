@@ -21,6 +21,8 @@ sealed interface AuthError {
     data object TooManyAttempts : AuthError
     data object Blocked : AuthError
     data object NameInvalid : AuthError
+    /** A reserved name such as the site's own, or invisible characters. */
+    data object NameNotAllowed : AuthError
     /** There is no Google account on this phone. */
     data object GoogleNoAccount : AuthError
     /** No Google Play services, or too old. */
@@ -48,6 +50,7 @@ fun authErrorOf(error: Throwable): AuthError = when (error) {
         "otp_expired" -> AuthError.CodeExpired
         "otp_too_many_attempts" -> AuthError.TooManyAttempts
         "account_blocked" -> AuthError.Blocked
+        "name_not_allowed" -> AuthError.NameNotAllowed
         "google_token_invalid", "google_unavailable" -> AuthError.GoogleFailed
         "apple_token_invalid", "apple_unavailable" -> AuthError.AppleFailed
         "google_login_disabled", "apple_login_disabled", "phone_login_disabled" -> AuthError.LoginDisabled

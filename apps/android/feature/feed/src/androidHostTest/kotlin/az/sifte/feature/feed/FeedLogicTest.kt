@@ -88,12 +88,6 @@ class FeedLogicTest {
         assertTrue(d.isOwner)
     }
 
-    @Test fun verifiedNeedsLevelTwo() {
-        assertFalse(isVerified(0))
-        assertFalse(isVerified(1))
-        assertTrue(isVerified(2))
-    }
-
     @Test fun shareTextHasTitleAndLink() {
         assertEquals("Traktor\nhttps://sifte.az/elan/abc", shareText("Traktor", "abc"))
     }

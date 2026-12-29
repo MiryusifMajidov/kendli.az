@@ -106,6 +106,25 @@ class PostValidationTest {
         assertFalse(PostValidation.insideAzerbaijan(41.7, 44.8 - 1.0))
     }
 
+    @Test fun myLocationIsExactOnlyForLand() {
+        val here = LatLng(40.41372, 47.85681)
+        assertEquals(here, pinFor(PostCategory.Land, here))
+        assertEquals(LatLng(40.41, 47.86), pinFor(PostCategory.Market, here))
+        assertEquals(LatLng(40.41, 47.86), pinFor(PostCategory.Service, here))
+        // Changing land to something else must not publish the exact position either; a pin placed by hand stays.
+        val land = PostDraft().withCategory(PostCategory.Land).copy(point = here, pointFromPhone = true)
+        assertEquals(LatLng(40.41, 47.86), land.withCategory(PostCategory.Market).point)
+        assertEquals(here, land.copy(pointFromPhone = false).withCategory(PostCategory.Market).point)
+    }
+
+    @Test fun unreadablePriceOfAnOlderDraft() {
+        val draft = PostDraft().withCategory(PostCategory.Land)
+        assertTrue(PostValidation.priceUnreadable(draft.copy(priceText = "10,")))
+        assertFalse(PostValidation.priceUnreadable(draft))
+        assertFalse(PostValidation.priceUnreadable(draft.copy(priceText = "45.000")))
+        assertFalse(PostValidation.priceUnreadable(draft.withCategory(PostCategory.Service).copy(priceText = "10,", negotiable = true)))
+    }
+
     // ---- Price preview ----
 
     @Test fun landTotalGivesPricePerSot() {

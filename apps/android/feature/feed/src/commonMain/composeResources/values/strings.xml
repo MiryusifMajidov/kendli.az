@@ -53,6 +53,7 @@
     <string name="feed_err_not_found">Bu elan artıq yoxdur.</string>
     <string name="feed_err_rate_limited">Çox tez-tez cəhd etdiniz. Bir azdan yenidən yoxlayın.</string>
     <string name="feed_err_contact_limit">Çox nömrə açdınız. Bir saat sonra yenidən yoxlayın.</string>
+    <string name="feed_err_conversation_limit">Çox yeni söhbət açdınız. Bir az sonra yenidən yoxlayın. Açıq söhbətlərdə yaza bilərsiniz.</string>
     <string name="feed_err_no_phone">Bu satıcının nömrəsi yoxdur. Ona mesaj yazın.</string>
     <string name="feed_err_demo_listing">Bu nümunə elandır, satıcının nömrəsi yoxdur.</string>
     <string name="feed_err_translation_unavailable">Tərcümə hələ işləmir</string>

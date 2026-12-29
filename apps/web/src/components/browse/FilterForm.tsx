@@ -7,7 +7,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import type { BrowseStrings } from "@/i18n/browse";
 import { fill } from "@/i18n/browse";
-import { browseHref, FEATURES, parseAmount, parseFilters, unitFor, type DealType, type Feature, type Filters } from "./params";
+import { browseHref, FEATURES, parseAmount, parseFilters, parseMoney, unitFor, type DealType, type Feature, type Filters } from "./params";
 import { unitLabel } from "./summary";
 
 interface District { id: number; name: string }
@@ -52,8 +52,9 @@ export function FilterForm({ s, districts, filters, onDone }: { s: BrowseStrings
       const [lo, hi, max] = RANGE_FIELDS[key];
       const a = values[lo].trim();
       const b = values[hi].trim();
-      const na = a ? parseAmount(a, max) : undefined;
-      const nb = b ? parseAmount(b, max) : undefined;
+      const parse = key === "area" ? parseAmount : parseMoney;
+      const na = a ? parse(a, max) : undefined;
+      const nb = b ? parse(b, max) : undefined;
       if ((a && na === undefined) || (b && nb === undefined)) nextErrors[key] = s.numberError;
       else if (na !== undefined && nb !== undefined && na > nb) nextErrors[key] = s.rangeError;
     }

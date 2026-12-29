@@ -57,6 +57,8 @@ After a deploy that touched the Caddyfile, check that private files stay closed.
 `curl -si https://sifte.az/media/sifte-media/private/verification/a/b.webp`. The answer must be 404 with an **empty** body;
 an XML body means that the request reached the storage. A listing photo must still open.
 
+The one-time steps of the current release are in `infra/release-checklist.md`.
+
 ## Storage version
 
 Both Compose files still say `chrislusf/seaweedfs:latest`. The running server keeps the image it has, but a new server or

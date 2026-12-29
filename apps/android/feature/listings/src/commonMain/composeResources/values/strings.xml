@@ -50,6 +50,7 @@
     <string name="listings_filter_all_districts">Bütün rayonlar</string>
     <string name="listings_filter_district_search">Rayonun adını yazın</string>
     <string name="listings_filter_districts_unavailable">Rayonları yükləmək olmadı. Bir azdan yenidən baxın.</string>
+    <string name="listings_filter_no_district">Belə rayon tapılmadı.</string>
     <string name="listings_filter_price">Qiymət</string>
     <string name="listings_filter_area">Sahə</string>
     <string name="listings_filter_unit_price">1 vahidin qiyməti</string>
@@ -61,6 +62,7 @@
     <string name="listings_filter_reset">Təmizlə</string>
     <string name="listings_filter_apply">Göstər</string>
     <string name="listings_filter_bad_number">Rəqəmi düzgün yazın, məsələn 1500.</string>
+    <string name="listings_filter_bad_price">Qiyməti düzgün yazın, məsələn 1500 və ya 12,50.</string>
     <string name="listings_filter_price_range">Ən az qiymət ən çoxdan böyük ola bilməz.</string>
     <string name="listings_filter_unit_price_range">1 vahidin ən az qiyməti ən çoxdan böyük ola bilməz.</string>
     <string name="listings_filter_area_range">Ən az sahə ən çoxdan böyük ola bilməz.</string>
@@ -78,6 +80,7 @@
     <string name="listings_map_title">Xəritə: %1$s</string>
     <string name="listings_map_all">bütün elanlar</string>
     <string name="listings_map_empty">Bu yerdə elan yoxdur. Xəritəni sürüşdürün və ya kiçildin.</string>
+    <string name="listings_map_empty_filtered">Bu yerdə axtarışınıza uyğun elan yoxdur. Xəritəni sürüşdürün və ya filtri dəyişin.</string>
     <string name="listings_open_listing">Ətraflı bax</string>
     <string name="listings_retry">Yenidən yoxla</string>
 

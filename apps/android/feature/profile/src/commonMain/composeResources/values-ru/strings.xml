@@ -12,6 +12,10 @@
     <string name="profile_sign_out">Выйти</string>
     <string name="profile_sign_out_title">Выйти из аккаунта?</string>
     <string name="profile_sign_out_body">Ваши объявления останутся. Вы можете снова войти в любое время.</string>
+    <string name="profile_sign_out_all">Выйти на всех устройствах</string>
+    <string name="profile_sign_out_all_title">Выйти на всех устройствах?</string>
+    <string name="profile_sign_out_all_body">Вы выйдете из аккаунта на этом телефоне и на всех других устройствах. Потом нужно будет войти снова.</string>
+    <string name="profile_sign_out_all_confirm">Выйти везде</string>
     <string name="profile_change_photo">Изменить фото профиля</string>
     <string name="profile_edit_name">Изменить имя</string>
     <string name="profile_no_name">Укажите имя</string>
@@ -19,6 +23,7 @@
     <string name="profile_account_verified">Аккаунт подтверждён</string>
     <string name="profile_name_title">Ваше имя</string>
     <string name="profile_name_hint">Покупатели увидят это имя.</string>
+    <string name="profile_name_verified_warning">Если изменить имя, значок проверенного продавца исчезнет. Чтобы вернуть его, нужно снова отправить удостоверение.</string>
     <string name="profile_name_label">Имя и фамилия</string>
     <string name="profile_verified_title">Проверенный продавец</string>
     <string name="profile_verified_body">Рядом с вашими объявлениями виден синий значок.</string>
@@ -86,9 +91,9 @@
     <string name="profile_stats_messages">Сообщения</string>
     <string name="profile_stats_private_note">Число просмотров видят все. Звонки, WhatsApp и сообщения видите только вы.</string>
     <string name="profile_stats_week">Последние 7 дней</string>
-    <string name="profile_stats_today">Сегодня: %1$d просмотров</string>
+    <string name="profile_stats_today">Сегодня просмотров: %1$d</string>
     <string name="profile_stats_week_none">За последние 7 дней просмотров не было.</string>
-    <string name="profile_stats_week_summary">За 7 дней %1$d просмотров. Больше всего %2$s: %3$d просмотров.</string>
+    <string name="profile_stats_week_summary">Просмотров за 7 дней: %1$d. Больше всего %2$s: %3$d.</string>
 
     <!-- Edit listing -->
     <string name="profile_edit_title">Изменить объявление</string>
@@ -176,8 +181,8 @@
     <string name="profile_verify_not_yet">Когда первые два условия будут выполнены, вы сможете отправить фото удостоверения.</string>
     <string name="profile_verify_front">Удостоверение личности (лицевая сторона)</string>
     <string name="profile_verify_front_hint">Документ должен быть виден целиком, текст читаем.</string>
-    <string name="profile_verify_selfie">Селфи</string>
-    <string name="profile_verify_selfie_hint">Лицо должно быть хорошо видно. Без очков и головного убора.</string>
+    <string name="profile_verify_selfie">Ваше фото с удостоверением в руке</string>
+    <string name="profile_verify_selfie_hint">Лицо и удостоверение должны быть видны вместе. Без очков и головного убора.</string>
     <string name="profile_verify_photo_ready">Фото готово</string>
     <string name="profile_verify_privacy">Фото нужны только для проверки и удаляются в течение 30 дней.</string>
     <string name="profile_verify_submit">Отправить на проверку</string>
@@ -211,6 +216,7 @@
     <string name="profile_err_not_active">Это доступно только для активного объявления.</string>
     <string name="profile_err_price">Укажите цену правильно, например 1500 или 12,50.</string>
     <string name="profile_err_title">Проверьте данные: заголовок должен быть от 3 до 60 букв.</string>
+    <string name="profile_err_name">Такое имя не подходит. Напишите своё имя.</string>
     <string name="profile_err_blocked">Ваш аккаунт заблокирован. Обратитесь в раздел «Помощь».</string>
     <string name="profile_err_rate">Слишком много попыток. Попробуйте чуть позже.</string>
     <string name="profile_err_image_type">Не удалось прочитать фото. Выберите другое.</string>

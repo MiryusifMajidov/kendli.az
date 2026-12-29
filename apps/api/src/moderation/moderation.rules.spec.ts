@@ -56,7 +56,7 @@ describe('banned word matcher', () => {
 });
 
 describe('price anomaly rules', () => {
-  const land = { category: 'land', unit: 'sot', quantity: 10, priceTotalQ: 1_000_000, priceUnitQ: 100_000 };
+  const land = { category: 'land', dealType: 'sale', unit: 'sot', quantity: 10, priceTotalQ: 1_000_000, priceUnitQ: 100_000 };
 
   it('accepts a normal land price', () => {
     expect(priceAnomalyFlags(land)).toEqual([]);
@@ -71,6 +71,12 @@ describe('price anomaly rules', () => {
     const flags = priceAnomalyFlags({ ...land, priceUnitQ: 99, priceTotalQ: 990 });
     expect(flags.map((f) => f.code)).toEqual([FlagCodes.LandPriceTooLow]);
   });
+  it('allows cheap land rentals but still flags absurdly dear ones', () => {
+    const pasture = { ...land, dealType: 'rent', unit: 'ha', quantity: 10, priceTotalQ: 50_000, priceUnitQ: 5_000 };
+    expect(priceAnomalyFlags(pasture)).toEqual([]);
+    expect(priceAnomalyFlags({ ...pasture, dealType: 'sale' }).map((f) => f.code)).toEqual([FlagCodes.LandPriceTooLow]);
+    expect(priceAnomalyFlags({ ...land, dealType: 'rent', priceUnitQ: 10_000_001 }).map((f) => f.code)).toEqual([FlagCodes.LandPriceTooHigh]);
+  });
   it('does not flag exactly 100 qəpik per sot', () => {
     expect(priceAnomalyFlags({ ...land, priceUnitQ: 100, priceTotalQ: 1000 })).toEqual([]);
   });
@@ -81,7 +87,7 @@ describe('price anomaly rules', () => {
     expect(huge.map((f) => f.code)).toEqual([FlagCodes.LandPriceTooHigh, FlagCodes.TotalPriceTooHigh]);
   });
   it('applies the total limit to every category but per-sot limits only to land', () => {
-    const tractor = { category: 'machinery', unit: 'eded', quantity: 1, priceTotalQ: 1_000_000_001, priceUnitQ: 1 };
+    const tractor = { category: 'machinery', dealType: 'sale', unit: 'eded', quantity: 1, priceTotalQ: 1_000_000_001, priceUnitQ: 1 };
     expect(priceAnomalyFlags(tractor).map((f) => f.code)).toEqual([FlagCodes.TotalPriceTooHigh]);
     expect(priceAnomalyFlags({ ...tractor, priceTotalQ: 1_000_000_000 })).toEqual([]);
   });

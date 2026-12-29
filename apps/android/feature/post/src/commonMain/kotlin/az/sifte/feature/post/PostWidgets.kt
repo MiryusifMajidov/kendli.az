@@ -222,7 +222,13 @@ internal fun fieldErrorText(field: PostField, error: FieldError?, currentYear: I
     null, FieldError.Required -> null
     FieldError.TooShort -> stringResource(Res.string.post_err_too_short, minLengthOf(field))
     FieldError.TooLong -> stringResource(Res.string.post_err_too_long, maxLengthOf(field))
-    FieldError.Invalid -> stringResource(if (field == PostField.Quantity) Res.string.post_err_quantity_invalid else Res.string.post_err_number)
+    FieldError.Invalid -> stringResource(
+        when (field) {
+            PostField.Quantity -> Res.string.post_err_quantity_invalid
+            PostField.Price -> Res.string.post_err_price_invalid
+            else -> Res.string.post_err_number
+        },
+    )
     FieldError.TooManyDecimals -> stringResource(Res.string.post_err_decimals)
     FieldError.TooBig -> stringResource(Res.string.post_err_too_big)
     FieldError.OutOfRange -> if (field == PostField.Year) stringResource(Res.string.post_err_year, PostLimits.YEAR_MIN, currentYear + 1)

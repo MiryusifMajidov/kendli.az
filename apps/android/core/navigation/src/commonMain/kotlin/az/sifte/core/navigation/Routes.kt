@@ -16,8 +16,11 @@ import kotlinx.serialization.Serializable
 @Serializable data object ProfileRoute
 
 // Browse (feature:listings)
-/** [category]: land | machinery | market | service, or null for everything. */
-@Serializable data class BrowseMapRoute(val category: String? = null)
+/**
+ * [category]: land | machinery | market | service, or null for everything.
+ * [filters]: the other search parameters of the list it was opened from, as a JSON object; null for none.
+ */
+@Serializable data class BrowseMapRoute(val category: String? = null, val filters: String? = null)
 @Serializable data object SavedSearchesRoute
 
 // Listing detail (feature:detail)

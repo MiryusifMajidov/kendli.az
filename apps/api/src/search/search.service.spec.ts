@@ -84,7 +84,28 @@ describe('price sorts with negotiable (null) prices', () => {
     const db = drizzle.mock();
     for (const sort of ['price_asc', 'price_desc', 'unit_price_asc'] as const) {
       const { sql } = db.select({ id: listings.id }).from(listings).orderBy(...orderForSort(sort)).toSQL();
-      expect(sql).toMatch(/order by "listings"\."price_(total|unit)_q" (asc|desc) nulls last/i);
+      expect(sql).toMatch(/order by "listings"\."price_(total|unit)_q".* (asc|desc) nulls last/i);
     }
+  });
+
+  it('compares unit prices across hectares and sot, tons and kq', async () => {
+    const { PgDialect } = await import('drizzle-orm/pg-core');
+    const { orderForSort } = await import('./search-sql.js');
+    const { sql } = new PgDialect().sqlToQuery(orderForSort('unit_price_asc')[0]!);
+    expect(sql).toContain("when 'ha' then 100 when 'ton' then 1000 else 1 end)");
+  });
+});
+
+describe('unit price filter', () => {
+  it('matches each compatible unit with its own bounds', async () => {
+    const { drizzle } = await import('drizzle-orm/node-postgres');
+    const { and } = await import('drizzle-orm');
+    const { PgDialect } = await import('drizzle-orm/pg-core');
+    const { whereForSpec } = await import('./search-sql.js');
+    const { buildFilterSpec } = await import('./search.rules.js');
+    const spec = buildFilterSpec(SearchQuery.parse({ unit: 'sot', unitPriceMax: '100' }));
+    const { sql, params } = new PgDialect().sqlToQuery(and(...whereForSpec(drizzle.mock(), spec))!);
+    expect(sql).toMatch(/\("listings"\."unit" = \$\d+ and "listings"\."price_unit_q" <= \$\d+\) or \("listings"\."unit" = /);
+    expect(params.slice(-4)).toEqual(['sot', 10_000, 'ha', 1_000_000]);
   });
 });

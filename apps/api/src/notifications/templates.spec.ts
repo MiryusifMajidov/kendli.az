@@ -1,3 +1,4 @@
+import { buildPreview } from '../chat/chat.rules.js';
 import { reportReasonEnum } from '../database/schema/index.js';
 import { NOTIFICATION_TYPES, clip, isMarketing, pushChannel, renderNotification, type TemplateParams } from './templates.js';
 
@@ -59,6 +60,23 @@ describe('renderNotification', () => {
   it('formats the new price in manat', () => {
     const { body } = renderNotification('ru', { type: 'price_dropped', listingTitle: 'Alma', newTotalQ: 8_500_000 });
     expect(body).toContain('85 000 ₼');
+  });
+
+  it('says a rejected listing is hidden, which is true whether or not it was live', () => {
+    const az = renderNotification('az', samples[1]);
+    const ru = renderNotification('ru', samples[1]);
+    expect(az.title).toBe('Elanınız gizlədildi');
+    expect(az.body).toContain('elanı saytda görünmür');
+    expect(ru.title).toBe('Объявление скрыто');
+    expect(ru.body).toContain('не видно на сайте');
+  });
+
+  it('translates the preview of a voice message or photo into Russian', () => {
+    const body = (lang: 'az' | 'ru', type: 'voice' | 'image') =>
+      renderNotification(lang, { type: 'message', preview: buildPreview(type, null) }).body;
+    expect(body('ru', 'voice')).toBe('Голосовое сообщение');
+    expect(body('ru', 'image')).toBe('Фото');
+    expect(body('az', 'voice')).toBe('Səsli mesaj');
   });
 
   it('falls back to a generic message title when the sender has no name', () => {

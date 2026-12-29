@@ -25,3 +25,22 @@ fun formatAzn(q: Long): String {
     val fraction = if (qepik != 0L) "," + qepik.toString().padStart(2, '0') else ""
     return "$sign$grouped$fraction ₼"
 }
+
+/** Whole manats, plain or in groups of three with the same separator, then maybe a separator and 1–2 digits of qəpik. */
+private val MANAT = Regex("""(?:([1-9]\d{0,2}([ .,])\d{3}(?:\2\d{3})*)|(\d*))(?:([.,])(\d{1,2}))?""")
+private const val MAX_MANAT_DIGITS = 12
+
+/**
+ * Money as people type it → qəpik: "45.000", "45 000" and "1.234.500" are whole manats, "45,50" and "0.5" have qəpik.
+ * Null for everything else ("12,3456", "1.2.3", "10,"): a guess here would publish a wrong price. Zero is allowed.
+ */
+fun parseManatText(text: String): Long? {
+    val clean = text.replace('\u00A0', ' ').replace('\u202F', ' ').trim()
+    val (grouped, separator, plain, mark, fraction) = MANAT.matchEntire(clean)?.destructured ?: return null
+    val whole = grouped.ifEmpty { plain }.filter { it.isDigit() }
+    if (whole.isEmpty() && fraction.isEmpty()) return null
+    // "1.234.50": the same mark cannot group thousands and start the qəpik.
+    if (mark.isNotEmpty() && mark == separator) return null
+    if (whole.length > MAX_MANAT_DIGITS) return null
+    return whole.ifEmpty { "0" }.toLong() * 100 + fraction.padEnd(2, '0').toLong()
+}

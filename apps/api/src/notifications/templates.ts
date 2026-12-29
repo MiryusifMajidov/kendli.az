@@ -1,4 +1,5 @@
 import { formatAzn } from '@sifte/shared';
+import { IMAGE_PREVIEW, VOICE_PREVIEW } from '../chat/chat.rules.js';
 import { REPORT_REASON_LABELS } from '../moderation/moderation.constants.js';
 import type { PushChannel } from './push/push-sender.js';
 
@@ -42,6 +43,9 @@ function rejectionReason(lang: Lang, reason: string): string {
   return Object.hasOwn(labels, reason) ? labels[reason][lang] : reason;
 }
 
+/** Chat previews of media are written in Azerbaijani by buildPreview. */
+const MEDIA_PREVIEW_RU = new Map([[VOICE_PREVIEW, 'Голосовое сообщение'], [IMAGE_PREVIEW, 'Фото']]);
+
 const TITLE_MAX = 120;
 const BODY_MAX = 300;
 
@@ -61,8 +65,8 @@ function renderAz(p: TemplateParams): RenderedText {
       return { title: 'Elanınız dərc olundu', body: `${quoted('az', p.listingTitle)} elanı artıq hamıya görünür.` };
     case 'listing_rejected':
       return {
-        title: 'Elanınız qəbul olunmadı',
-        body: `${quoted('az', p.listingTitle)} elanı dərc olunmadı.${p.reason ? ` Səbəb: ${rejectionReason('az', p.reason)}` : ''} Düzəldib yenidən göndərə bilərsiniz.`,
+        title: 'Elanınız gizlədildi',
+        body: `${quoted('az', p.listingTitle)} elanı saytda görünmür.${p.reason ? ` Səbəb: ${rejectionReason('az', p.reason)}` : ''} Düzəldib yenidən göndərə bilərsiniz.`,
       };
     case 'listing_moved':
       return {
@@ -106,8 +110,8 @@ function renderRu(p: TemplateParams): RenderedText {
       return { title: 'Ваше объявление опубликовано', body: `Объявление ${quoted('ru', p.listingTitle)} теперь видно всем.` };
     case 'listing_rejected':
       return {
-        title: 'Объявление не прошло проверку',
-        body: `Объявление ${quoted('ru', p.listingTitle)} не опубликовано.${p.reason ? ` Причина: ${rejectionReason('ru', p.reason)}` : ''} Исправьте его и отправьте снова.`,
+        title: 'Объявление скрыто',
+        body: `Объявление ${quoted('ru', p.listingTitle)} не видно на сайте.${p.reason ? ` Причина: ${rejectionReason('ru', p.reason)}` : ''} Исправьте его и отправьте снова.`,
       };
     case 'listing_moved':
       return {
@@ -117,7 +121,7 @@ function renderRu(p: TemplateParams): RenderedText {
     case 'comment':
       return { title: 'Новый комментарий', body: `К вашему объявлению ${quoted('ru', p.listingTitle)} оставили комментарий.` };
     case 'message':
-      return { title: p.senderName ? `${p.senderName} написал(а) вам` : 'Новое сообщение', body: p.preview || 'У вас новое сообщение.' };
+      return { title: p.senderName ? `${p.senderName} написал(а) вам` : 'Новое сообщение', body: MEDIA_PREVIEW_RU.get(p.preview) ?? (p.preview || 'У вас новое сообщение.') };
     case 'price_dropped':
       return {
         title: 'Цена снижена',

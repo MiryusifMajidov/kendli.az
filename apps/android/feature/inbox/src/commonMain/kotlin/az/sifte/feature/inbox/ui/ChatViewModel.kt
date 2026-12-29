@@ -3,6 +3,7 @@ package az.sifte.feature.inbox.ui
 import kotlinx.coroutines.IO
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import az.sifte.core.model.isVerified
 import az.sifte.core.ui.nowMillis
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -56,6 +57,8 @@ data class ChatHeader(
     val listingTitle: String,
     val listingPriceQ: Long?,
     val listingPhotoUrl: String?,
+    /** I am the seller; null when the server does not say. */
+    val isSeller: Boolean? = null,
     val listingUnitQ: Long? = null,
     val listingUnit: String? = null,
     val listingQuantity: String? = null,
@@ -435,11 +438,12 @@ class ChatViewModel(
         otherId = otherParty.id,
         otherName = otherParty.name,
         otherDeleted = otherParty.deleted,
-        verified = otherParty.verifiedLevel > 0,
+        verified = isVerified(otherParty.verifiedLevel),
         listingId = listing.id,
         listingTitle = listing.title,
         listingPriceQ = listing.priceTotalQ,
         listingPhotoUrl = listing.photoUrl,
+        isSeller = isSeller,
     )
 
     private fun deleteQuietly(path: String) {

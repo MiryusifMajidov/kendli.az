@@ -15,6 +15,7 @@ enum class ProfileError {
     NotActive,
     PriceInvalid,
     TitleInvalid,
+    NameNotAllowed,
     Blocked,
     RateLimited,
     ImageType,
@@ -43,6 +44,7 @@ fun profileErrorOfCode(status: Int, code: String): ProfileError = when (code) {
     "listing_sold" -> ProfileError.SoldTextFrozen
     "listing_not_active" -> ProfileError.NotActive
     "invalid_price", "price_invalid" -> ProfileError.PriceInvalid
+    "name_not_allowed" -> ProfileError.NameNotAllowed
     "user_blocked", "account_blocked" -> ProfileError.Blocked
     "upload_rate_limited" -> ProfileError.RateLimited
     "unsupported_media_type", "no_files", "verification_files_required", "unexpected_file_field", "invalid_verification_key" -> ProfileError.ImageType
@@ -74,6 +76,7 @@ fun ProfileError.messageRes(): StringResource = when (this) {
     ProfileError.NotActive -> Res.string.profile_err_not_active
     ProfileError.PriceInvalid -> Res.string.profile_err_price
     ProfileError.TitleInvalid -> Res.string.profile_err_title
+    ProfileError.NameNotAllowed -> Res.string.profile_err_name
     ProfileError.Blocked -> Res.string.profile_err_blocked
     ProfileError.RateLimited -> Res.string.profile_err_rate
     ProfileError.ImageType -> Res.string.profile_err_image_type

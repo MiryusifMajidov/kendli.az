@@ -104,12 +104,12 @@ export function StepLocation({ d, set, s, errors, districts, lang }: Props) {
     }, 250);
   }
 
-  async function detectDistrict(p: LatLng, force: boolean) {
+  async function detectDistrict(p: LatLng, force: boolean, note = "") {
     try {
       const r = await api<{ district: { id: number; name: string } | null }>(`/geo/reverse?lat=${p.lat.toFixed(5)}&lng=${p.lng.toFixed(5)}&lang=${lang}`);
       if (r.district && (force || !d.districtId)) {
         set({ districtId: r.district.id });
-        setStatus({ text: fmt(s.districtDetected, { name: r.district.name }) });
+        setStatus({ text: [fmt(s.districtDetected, { name: r.district.name }), note].filter(Boolean).join(". ") });
       }
     } catch {
       // The district can still be chosen by hand.
@@ -138,9 +138,19 @@ export function StepLocation({ d, set, s, errors, districts, lang }: Props) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocating(false);
-        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        if (inAz(p)) setMapView((v) => ({ key: v.key + 1, center: p, zoom: 14 }));
-        pick(p, true);
+        const exact = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (isLand || !inAz(exact)) {
+          if (inAz(exact)) setMapView((v) => ({ key: v.key + 1, center: exact, zoom: 14 }));
+          pick(exact, true);
+          return;
+        }
+        // Everyone sees the point, and this button is mostly pressed at home: about 1 km is enough
+        // unless the land itself is for sale. The seller can still move the pin to the exact place.
+        const near = { lat: Math.round(exact.lat * 100) / 100, lng: Math.round(exact.lng * 100) / 100 };
+        setMapView((v) => ({ key: v.key + 1, center: near, zoom: 13 }));
+        set({ location: near });
+        setStatus({ text: s.pinApprox });
+        void detectDistrict(exact, true, s.pinApprox);
       },
       () => {
         setLocating(false);
@@ -183,8 +193,16 @@ export function StepLocation({ d, set, s, errors, districts, lang }: Props) {
             value={d.village}
             maxLength={80}
             autoComplete="off"
+            enterKeyHint="done"
             invalid={!!errors.village}
             onFocus={() => searchVillages(d.districtId, d.village)}
+            // Enter only closes the keyboard: submitting this step publishes the listing at once.
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                e.currentTarget.blur();
+              }
+            }}
             onChange={(e) => {
               set({ village: e.target.value });
               searchVillages(d.districtId, e.target.value);

@@ -12,6 +12,10 @@
     <string name="profile_sign_out">Çıxış</string>
     <string name="profile_sign_out_title">Hesabdan çıxırsınız?</string>
     <string name="profile_sign_out_body">Elanlarınız yerində qalacaq. İstədiyiniz vaxt yenidən daxil ola bilərsiniz.</string>
+    <string name="profile_sign_out_all">Bütün cihazlardan çıxış</string>
+    <string name="profile_sign_out_all_title">Bütün cihazlardan çıxırsınız?</string>
+    <string name="profile_sign_out_all_body">Hesabınız bu telefonda və bütün başqa cihazlarda bağlanacaq. Sonra yenidən daxil olmalısınız.</string>
+    <string name="profile_sign_out_all_confirm">Hamısından çıx</string>
     <string name="profile_change_photo">Profil şəklini dəyiş</string>
     <string name="profile_edit_name">Adı dəyiş</string>
     <string name="profile_no_name">Adınızı yazın</string>
@@ -19,6 +23,7 @@
     <string name="profile_account_verified">Hesab təsdiqlənib</string>
     <string name="profile_name_title">Adınız</string>
     <string name="profile_name_hint">Alıcılar bu adı görəcək.</string>
+    <string name="profile_name_verified_warning">Adı dəyişsəniz, təsdiq nişanı götürüləcək. Onu qaytarmaq üçün vəsiqəni yenidən göndərmək lazımdır.</string>
     <string name="profile_name_label">Ad və soyad</string>
     <string name="profile_verified_title">Təsdiqlənmiş satıcı</string>
     <string name="profile_verified_body">Elanlarınızın yanında mavi nişan görünür.</string>
@@ -176,8 +181,8 @@
     <string name="profile_verify_not_yet">İlk iki şərt tamam olanda vəsiqənin şəkillərini göndərə biləcəksiniz.</string>
     <string name="profile_verify_front">Şəxsiyyət vəsiqəsi (ön üzü)</string>
     <string name="profile_verify_front_hint">Vəsiqə tam görünsün, yazılar oxunsun.</string>
-    <string name="profile_verify_selfie">Selfi</string>
-    <string name="profile_verify_selfie_hint">Üzünüz aydın görünsün. Eynək və papaq olmasın.</string>
+    <string name="profile_verify_selfie">Vəsiqə əlinizdə, öz şəkliniz</string>
+    <string name="profile_verify_selfie_hint">Üzünüz və vəsiqə birlikdə, aydın görünsün. Eynək və papaq olmasın.</string>
     <string name="profile_verify_photo_ready">Şəkil hazırdır</string>
     <string name="profile_verify_privacy">Şəkillər yalnız yoxlama üçündür və 30 gün ərzində silinir.</string>
     <string name="profile_verify_submit">Yoxlamaya göndər</string>
@@ -211,6 +216,7 @@
     <string name="profile_err_not_active">Bu, yalnız aktiv elan üçündür.</string>
     <string name="profile_err_price">Qiyməti düzgün yazın, məsələn 1500 və ya 12,50.</string>
     <string name="profile_err_title">Yazdıqlarınızı yoxlayın: başlıq 3–60 hərf olmalıdır.</string>
+    <string name="profile_err_name">Bu ad qəbul olunmur. Öz adınızı yazın.</string>
     <string name="profile_err_blocked">Hesabınız bloklanıb. Kömək bölməsinə müraciət edin.</string>
     <string name="profile_err_rate">Çox tez-tez cəhd edirsiniz. Bir az sonra yenidən yoxlayın.</string>
     <string name="profile_err_image_type">Bu şəkli oxumaq olmadı. Başqa şəkil seçin.</string>

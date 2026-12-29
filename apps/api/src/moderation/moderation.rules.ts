@@ -67,6 +67,7 @@ export function bannedWordFlags(hits: Partial<Record<BannedWordGroup, string[]>>
 
 export interface PriceCheckInput {
   category: string;
+  dealType: string;
   unit: string | null;
   quantity: number | null;
   priceTotalQ: number | null;
@@ -86,7 +87,8 @@ export function priceAnomalyFlags(p: PriceCheckInput): FlagHit[] {
   const flags: FlagHit[] = [];
   if (p.category === 'land') {
     const perSot = landPricePerSotQ(p);
-    if (perSot !== null && perSot < PRICE_LIMITS.landMinPerSotQ) {
+    // The lower limit is a sale price; renting land for less than that is normal.
+    if (perSot !== null && p.dealType !== 'rent' && perSot < PRICE_LIMITS.landMinPerSotQ) {
       flags.push({ code: FlagCodes.LandPriceTooLow, detail: `${Math.round(perSot)} qəpik/sot` });
     } else if (perSot !== null && perSot > PRICE_LIMITS.landMaxPerSotQ) {
       flags.push({ code: FlagCodes.LandPriceTooHigh, detail: `${Math.round(perSot)} qəpik/sot` });

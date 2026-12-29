@@ -1,11 +1,13 @@
 import type { ConfigService } from '@nestjs/config';
 import type { Redis } from 'ioredis';
 import { createLocalJWKSet, errors, exportJWK, generateKeyPair, SignJWT, type JWTVerifyGetKey } from 'jose';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { getTableName, type Table } from 'drizzle-orm';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../config/env.js';
 import { fakeDb } from '../testing/fake-db.js';
 import type { AppleTokensService } from './apple-tokens.service.js';
 import { AuthController } from './auth.controller.js';
+import { AuthEvents } from './auth.events.js';
 import { verifyIdToken } from './id-token.js';
 import { IdentitiesService } from './identities.service.js';
 import { createOtpSender } from './otp-sender.js';
@@ -97,7 +99,7 @@ describe('AuthController switches', () => {
   const controller = (env: Partial<Env>) =>
     new AuthController(
       {} as OtpService, {} as TokensService, fakeDb([]).db, {} as Redis, {} as IdentitiesService,
-      { get: (k: keyof Env) => env[k] } as unknown as ConfigService<Env, true>, {} as AppleTokensService,
+      { get: (k: keyof Env) => env[k] } as unknown as ConfigService<Env, true>, {} as AppleTokensService, {} as never,
     );
   it('refuses phone login when it is off', async () => {
     const c = controller({ PHONE_LOGIN: 'off' });
@@ -107,6 +109,22 @@ describe('AuthController switches', () => {
   it('refuses Google and Apple login when they are not set up', async () => {
     await expect(controller({}).apple({ idToken: 'x'.repeat(30) })).rejects.toMatchObject({ response: { code: 'apple_login_disabled' } });
     await expect(controller({}).google({ idToken: 'x'.repeat(30) })).rejects.toMatchObject({ response: { code: 'google_login_disabled' } });
+  });
+});
+
+describe('AuthController.logoutAll', () => {
+  it('ends the sessions, forgets the push tokens and closes the sockets', async () => {
+    const fake = fakeDb([[]]);
+    const revokeAll = vi.fn(() => Promise.resolve());
+    const emit = vi.fn();
+    const c = new AuthController(
+      {} as OtpService, { revokeAll } as never, fake.db, {} as Redis, {} as IdentitiesService,
+      {} as ConfigService<Env, true>, {} as AppleTokensService, { emit } as never,
+    );
+    await expect(c.logoutAll('u1')).resolves.toEqual({ ok: true });
+    expect(revokeAll).toHaveBeenCalledWith('u1');
+    expect(getTableName(fake.arg(0, 'delete') as Table)).toBe('push_tokens');
+    expect(emit).toHaveBeenCalledWith(AuthEvents.SessionsEnded, { userId: 'u1' });
   });
 });
 

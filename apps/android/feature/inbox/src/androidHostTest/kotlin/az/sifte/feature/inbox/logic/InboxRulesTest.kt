@@ -1,5 +1,7 @@
 package az.sifte.feature.inbox.logic
 
+import az.sifte.feature.inbox.data.ConversationDto
+import az.sifte.core.network.SifteJson
 import az.sifte.core.network.ApiException
 import java.io.IOException
 import java.net.UnknownHostException
@@ -72,6 +74,22 @@ class InboxRulesTest {
         assertEquals("foo", decodeBase64Url("Zm9v")!!.decodeToString())
         assertEquals("foob", decodeBase64Url("Zm9vYg==")!!.decodeToString())
         assertEquals("ü?", decodeBase64Url("w7w_")!!.decodeToString())
+    }
+
+    @Test fun `ready replies fit the side of the chat`() {
+        assertEquals(listOf(QuickReply.StillSelling, QuickReply.SendAddress), quickReplies(isSeller = true, phoneLogin = false))
+        assertEquals(listOf(QuickReply.StillSelling, QuickReply.SendAddress, QuickReply.CallMe), quickReplies(isSeller = true, phoneLogin = true))
+        assertEquals(listOf(QuickReply.IsItStillSold, QuickReply.WhereToSee), quickReplies(isSeller = false, phoneLogin = true))
+        assertEquals(emptyList<QuickReply>(), quickReplies(isSeller = null, phoneLogin = true))
+    }
+
+    @Test fun `the role is unknown when an older server does not send it`() {
+        fun role(extra: String) = SifteJson.decodeFromString<ConversationDto>(
+            """{"id":"c","listing":{"id":"l"},"otherParty":{"id":"u"}$extra}""",
+        ).isSeller
+        assertNull(role(""))
+        assertEquals(false, role(""","isSeller":false"""))
+        assertEquals(true, role(""","isSeller":true"""))
     }
 
     @Test fun `a seller without a number`() {

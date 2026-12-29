@@ -284,6 +284,11 @@ class ProfileApi(private val http: SifteHttp) {
         apiCall { client.post("auth/logout") { contentType(ContentType.Application.Json); setBody(RefreshBody(refreshToken)) } }
     }
 
+    /** Ends the account's sessions on every phone and computer, this one included. */
+    suspend fun logoutAll() {
+        apiCall { client.post("auth/logout-all") }
+    }
+
     /** Rural 3G: photos can take far longer than the client's default 20 s. */
     private fun HttpRequestBuilder.slowUpload() = timeout { requestTimeoutMillis = 120_000; socketTimeoutMillis = 60_000 }
 

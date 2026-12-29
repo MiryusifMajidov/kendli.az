@@ -1,5 +1,6 @@
 package az.sifte.feature.inbox.ui
 
+import az.sifte.feature.inbox.logic.quickReplies
 import az.sifte.feature.inbox.logic.Zone
 import az.sifte.feature.inbox.logic.systemZone
 import org.jetbrains.compose.resources.getString
@@ -53,9 +54,9 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material3.AlertDialog
+import az.sifte.core.designsystem.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
+import az.sifte.core.designsystem.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -264,6 +265,7 @@ private fun ChatContent(nav: NavController, vm: ChatViewModel) {
                     } else {
                         Composer(
                             draft = state.draft,
+                            isSeller = state.header?.isSeller,
                             recording = recording,
                             elapsedMs = elapsedMs,
                             onDraftChange = vm::onDraftChange,
@@ -719,6 +721,7 @@ private fun VoiceContent(message: ChatMessage, mine: Boolean, player: VoicePlaye
 @Composable
 private fun Composer(
     draft: String,
+    isSeller: Boolean?,
     recording: Boolean,
     elapsedMs: Long,
     onDraftChange: (String) -> Unit,
@@ -733,7 +736,7 @@ private fun Composer(
         if (recording) {
             RecordingBar(elapsedMs, onCancelRecording, onFinishRecording)
         } else {
-            DraftRow(draft, onDraftChange, onSend, onQuickReply, onMic)
+            DraftRow(draft, isSeller, onDraftChange, onSend, onQuickReply, onMic)
         }
     }
 }
@@ -741,19 +744,15 @@ private fun Composer(
 @Composable
 private fun DraftRow(
     draft: String,
+    isSeller: Boolean?,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
     onQuickReply: (String) -> Unit,
     onMic: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
-        if (draft.isBlank()) {
-            val replies = listOfNotNull(
-                stringResource(Res.string.inbox_quick_still_selling),
-                stringResource(Res.string.inbox_quick_send_address),
-                // Accounts opened with Google have no number to call.
-                if (clientConfig().login.phone) stringResource(Res.string.inbox_quick_call_me) else null,
-            )
+        val replies = quickReplies(isSeller, phoneLogin = clientConfig().login.phone).map { stringResource(it.textRes()) }
+        if (draft.isBlank() && replies.isNotEmpty()) {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

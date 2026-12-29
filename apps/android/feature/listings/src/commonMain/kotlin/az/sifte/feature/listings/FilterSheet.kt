@@ -25,12 +25,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
+import az.sifte.core.designsystem.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import az.sifte.core.designsystem.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -75,11 +75,11 @@ internal fun FilterSheet(
 
     var dealType by rememberSaveable { mutableStateOf(start.dealType) }
     var districtId by rememberSaveable { mutableStateOf(start.districtId) }
-    var priceMin by rememberSaveable { mutableStateOf(start.priceMin?.let(::plain).orEmpty()) }
-    var priceMax by rememberSaveable { mutableStateOf(start.priceMax?.let(::plain).orEmpty()) }
+    var priceMin by rememberSaveable { mutableStateOf(start.priceMin?.let(::plainMoney).orEmpty()) }
+    var priceMax by rememberSaveable { mutableStateOf(start.priceMax?.let(::plainMoney).orEmpty()) }
     var unit by rememberSaveable { mutableStateOf(start.unit?.takeIf { it in units } ?: units.first()) }
-    var unitMin by rememberSaveable { mutableStateOf(start.unitPriceMin?.let(::plain).orEmpty()) }
-    var unitMax by rememberSaveable { mutableStateOf(start.unitPriceMax?.let(::plain).orEmpty()) }
+    var unitMin by rememberSaveable { mutableStateOf(start.unitPriceMin?.let(::plainMoney).orEmpty()) }
+    var unitMax by rememberSaveable { mutableStateOf(start.unitPriceMax?.let(::plainMoney).orEmpty()) }
     var areaMin by rememberSaveable { mutableStateOf(start.areaMinSot?.let(::plain).orEmpty()) }
     var areaMax by rememberSaveable { mutableStateOf(start.areaMaxSot?.let(::plain).orEmpty()) }
     var features by rememberSaveable(stateSaver = FeatureSetSaver) { mutableStateOf(start.features) }
@@ -93,18 +93,19 @@ internal fun FilterSheet(
     }
 
     fun applyDraft() {
-        val texts = listOf(priceMin, priceMax, unitMin, unitMax) + if (category == Category.Land) listOf(areaMin, areaMax) else emptyList()
-        val badNumber = texts.any { it.isNotBlank() && parseAmount(it) == null }
+        val badMoney = listOf(priceMin, priceMax, unitMin, unitMax).any { it.isNotBlank() && parseMoney(it) == null }
+        if (badMoney) { problem = Res.string.listings_filter_bad_price; return }
+        val badNumber = category == Category.Land && listOf(areaMin, areaMax).any { it.isNotBlank() && parseAmount(it) == null }
         if (badNumber) { problem = Res.string.listings_filter_bad_number; return }
-        val uMin = parseAmount(unitMin)
-        val uMax = parseAmount(unitMax)
+        val uMin = parseMoney(unitMin)
+        val uMax = parseMoney(unitMax)
         val next = start.copy(
             dealType = dealType,
             districtId = districtId,
-            priceMin = parseAmount(priceMin),
-            priceMax = parseAmount(priceMax),
-            // No unit price typed means no unit filter, so clearing the fields really clears it.
-            unit = if (uMin != null || uMax != null) unit else null,
+            priceMin = parseMoney(priceMin),
+            priceMax = parseMoney(priceMax),
+            // Without a unit price or a sort by it there is no unit filter, so clearing the fields really clears it.
+            unit = if (uMin != null || uMax != null || sort == BrowseSort.UnitPriceAsc) unit else null,
             unitPriceMin = uMin,
             unitPriceMax = uMax,
             areaMinSot = if (category == Category.Land) parseAmount(areaMin, 1_000_000.0) else null,
@@ -254,8 +255,7 @@ private fun NumberField(label: String, value: String, onValue: (String) -> Unit,
 private fun DistrictPicker(districts: List<District>, selected: Int?, onPick: (Int?) -> Unit, onDismiss: () -> Unit) {
     var query by remember { mutableStateOf("") }
     val shown = remember(districts, query) {
-        val q = query.trim()
-        if (q.isEmpty()) districts else districts.filter { it.name.contains(q, ignoreCase = true) }
+        filterDistricts(districts, query)
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -276,6 +276,8 @@ private fun DistrictPicker(districts: List<District>, selected: Int?, onPick: (I
                 Spacer(Modifier.size(8.dp))
                 if (districts.isEmpty()) {
                     Text(stringResource(Res.string.listings_filter_districts_unavailable), style = MaterialTheme.typography.bodyLarge, color = SifteColors.Muted)
+                } else if (shown.isEmpty()) {
+                    Text(stringResource(Res.string.listings_filter_no_district), style = MaterialTheme.typography.bodyLarge, color = SifteColors.Muted)
                 }
                 LazyColumn(Modifier.heightIn(max = 380.dp)) {
                     if (query.isBlank()) item { PickerRow(stringResource(Res.string.listings_filter_all_districts), selected == null) { onPick(null) } }

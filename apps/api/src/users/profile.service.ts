@@ -1,10 +1,12 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Redis } from 'ioredis';
 import { AppleTokensService } from '../auth/apple-tokens.service.js';
 import { forgetAccountStatus } from '../auth/auth.guard.js';
 import { DB, type Database } from '../database/database.module.js';
 import { correlated } from '../common/correlated.js';
+import { AuthEvents, type SessionsEndedEvent } from '../auth/auth.events.js';
 import {
   likes, listings, notificationPrefs, notifications, pushTokens, saves, savedSearches, userIdentities, users, verificationRequests,
 } from '../database/schema/index.js';
@@ -12,6 +14,7 @@ import { ownedAvatarKey } from '../media/media.helpers.js';
 import { MediaService } from '../media/media.service.js';
 import { REDIS } from '../redis/redis.module.js';
 import { loadActiveAccount } from './account-access.js';
+import { nameAllowed } from './name.rules.js';
 import type { UpdateProfileInput } from './users.dto.js';
 import { maskPhone } from './users.rules.js';
 
@@ -22,6 +25,7 @@ export class ProfileService {
     private readonly appleTokens: AppleTokensService,
     @Inject(REDIS) private readonly redis: Redis,
     private readonly media: MediaService,
+    private readonly events: EventEmitter2,
   ) {}
 
   async me(userId: string) {
@@ -56,10 +60,17 @@ export class ProfileService {
     };
   }
 
+  /** The ID check vouches for the name, so a verified user who changes it goes back to level 1 and may verify again. */
   async update(userId: string, input: UpdateProfileInput) {
-    await loadActiveAccount(this.db, userId);
+    const user = await loadActiveAccount(this.db, userId);
+    const { name } = input;
+    // Staff may use official names.
+    if (name !== undefined && user.role === 'user' && !nameAllowed(name)) throw new BadRequestException({ code: 'name_not_allowed' });
     if (Object.keys(input).length > 0) {
-      await this.db.update(users).set(input).where(eq(users.id, userId));
+      const verifiedLevel = name === undefined
+        ? undefined
+        : sql`case when ${users.verifiedLevel} >= 2 and ${users.name} is distinct from ${name} then 1 else ${users.verifiedLevel} end`;
+      await this.db.update(users).set({ ...input, verifiedLevel }).where(eq(users.id, userId));
     }
     return this.me(userId);
   }
@@ -100,6 +111,7 @@ export class ProfileService {
       return { identities: forgotten, avatarUrl: user.avatarUrl };
     });
     await forgetAccountStatus(this.redis, userId);
+    this.events.emit(AuthEvents.SessionsEnded, { userId } satisfies SessionsEndedEvent);
     const avatar = ownedAvatarKey(this.media.publicBaseUrl, avatarUrl, userId);
     if (avatar) await this.media.deleteMany([avatar]);
     for (const { refreshToken } of identities) if (refreshToken) await this.appleTokens.revoke(refreshToken);

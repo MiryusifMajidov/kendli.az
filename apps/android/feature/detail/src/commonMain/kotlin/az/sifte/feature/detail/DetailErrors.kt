@@ -11,6 +11,9 @@ enum class DetailError {
     SignInNeeded,
     RateLimited,
     ContactRateLimited,
+    ReportRateLimited,
+    /** Too many new chats; writing in the existing ones still works. */
+    ConversationRateLimited,
     /** A sample listing: the seller has no phone. */
     DemoListing,
     /** The seller signed up without a phone number: only chat reaches them. */
@@ -39,6 +42,8 @@ fun detailErrorOf(error: Throwable): DetailError = when (error) {
         "auth_required", "token_invalid" -> DetailError.SignInNeeded
         "rate_limited" -> DetailError.RateLimited
         "contact_rate_limited" -> DetailError.ContactRateLimited
+        "report_rate_limited" -> DetailError.ReportRateLimited
+        "conversation_rate_limited" -> DetailError.ConversationRateLimited
         "demo_listing" -> DetailError.DemoListing
         "no_phone" -> DetailError.NoPhone
         "translation_unavailable" -> DetailError.TranslationUnavailable

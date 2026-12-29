@@ -69,7 +69,7 @@ describe('FcmPushSender', () => {
           : json(200, { name: 'projects/sifte-test/messages/1' }),
     );
     const sender = new FcmPushSender(account, fetchFn as unknown as typeof fetch);
-    const msg = { title: 't', body: 'b', data: { type: 'message', conversationId: 'c1' }, channelId: 'messages' as const };
+    const msg = { title: 't', body: 'b', data: { type: 'message', conversationId: 'c1' }, channelId: 'messages' as const, tag: 'c1' };
 
     await expect(sender.send('tok-a', msg)).resolves.toBe('sent');
     await expect(sender.send('tok-b', msg)).resolves.toBe('invalid_token');
@@ -82,7 +82,7 @@ describe('FcmPushSender', () => {
     expect(JSON.parse((sendCall[1] as RequestInit).body as string).message).toMatchObject({
       token: 'tok-a',
       data: { type: 'message', conversationId: 'c1' },
-      android: { notification: { channel_id: 'messages' } },
+      android: { notification: { channel_id: 'messages', tag: 'c1' } },
     });
   });
 });

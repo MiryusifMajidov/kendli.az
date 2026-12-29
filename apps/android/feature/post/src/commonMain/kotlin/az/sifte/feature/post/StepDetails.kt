@@ -416,7 +416,7 @@ private fun PriceSection(state: PostUiState, vm: PostViewModel) {
     }
 }
 
-/** "1 sot = 425 ₼", "Hamısı: 1 650 ₼" or the rent example "7 gün = 1 400 ₼". Null until the numbers are valid. */
+/** "1 sot = 425 ₼", "Hamısı: 1 650 ₼", "Qiymət: 45 000 ₼" or the rent example "7 gün = 1 400 ₼". Null until the numbers are valid. */
 @Composable
 private fun livePriceLine(draft: PostDraft, unitLabel: String): String? {
     val price = PostValidation.priceOf(draft) ?: return null
@@ -425,7 +425,8 @@ private fun livePriceLine(draft: PostDraft, unitLabel: String): String? {
             if (draft.effectivePriceMode == PriceMode.Total) stringResource(Res.string.post_price_line_unit, unitLabel, formatAzn(price.unitQ))
             else stringResource(Res.string.post_price_line_total, formatAzn(price.totalQ))
         PostCategory.Machinery ->
-            if (draft.effectiveDealType == DealType.Rent) exampleLine(draft.effectiveUnit, price.unitQ) else null
+            if (draft.effectiveDealType == DealType.Rent) exampleLine(draft.effectiveUnit, price.unitQ)
+            else stringResource(Res.string.post_price_line_sale, formatAzn(price.totalQ))
         PostCategory.Service -> exampleLine(draft.effectiveUnit, price.unitQ)
         null -> null
     }

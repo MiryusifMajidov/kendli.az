@@ -1,5 +1,6 @@
 package az.sifte.feature.post
 
+import az.sifte.core.model.foldAz
 import az.sifte.feature.post.res.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -25,13 +26,13 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material3.AlertDialog
+import az.sifte.core.designsystem.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import az.sifte.core.designsystem.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -309,8 +310,3 @@ internal fun filterDistricts(all: List<District>, query: String): List<District>
     if (q.isEmpty()) return all
     return all.filter { foldAz(it.name).contains(q) }
 }
-
-internal fun foldAz(s: String): String = s.lowercase()
-    .replace('ə', 'e').replace('ş', 's').replace('ç', 'c').replace('ğ', 'g')
-    // "İ".lowercase() gives "i" + a combining dot above; drop the dot.
-    .replace('ı', 'i').replace('ö', 'o').replace('ü', 'u').replace("̇", "")

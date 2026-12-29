@@ -66,6 +66,8 @@
     <string name="inbox_quick_still_selling">Да, ещё продаётся</string>
     <string name="inbox_quick_send_address">Отправлю адрес</string>
     <string name="inbox_quick_call_me">Позвоните мне</string>
+    <string name="inbox_quick_is_it_sold">Здравствуйте, ещё продаётся?</string>
+    <string name="inbox_quick_where_to_see">Где можно посмотреть?</string>
     <string name="inbox_message_hint">Напишите сообщение…</string>
     <string name="inbox_send">Отправить</string>
     <string name="inbox_record">Записать голос</string>

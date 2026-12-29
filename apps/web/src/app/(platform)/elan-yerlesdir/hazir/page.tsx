@@ -98,7 +98,7 @@ async function Done({ searchParams }: { searchParams: SearchParams }) {
       <aside className="flex flex-col gap-3">
         <Badge tone={live ? "active" : "pending"}>{live ? s.statusActive : s.statusPending}</Badge>
         <div inert>
-          <ListingCard item={card} negotiable="—" lang={lang} />
+          <ListingCard item={card} negotiable={s.negotiable} lang={lang} />
         </div>
       </aside>
     </div>

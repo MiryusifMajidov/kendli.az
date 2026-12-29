@@ -39,3 +39,15 @@ describe('MediaService.listPages', () => {
     expect(send.mock.calls.map((c) => c[0].input)).toMatchObject([{ Prefix: 'p/' }, { Prefix: 'p/', ContinuationToken: 't' }]);
   });
 });
+
+describe('MediaService.put', () => {
+  // Caddy adds no cache header of its own, so the stored value is what browsers get.
+  it.each([
+    ['listings/l1/a.webp', 'public, max-age=31536000, immutable'],
+    ['private/verification/u1/a.webp', 'private, no-store'],
+  ])('stores %s with "%s"', async (key, cacheControl) => {
+    const { send, media } = make(() => Promise.resolve({}));
+    await media.put(key, Buffer.from('x'), 'image/webp');
+    expect(send.mock.calls[0]![0].input).toMatchObject({ Key: key, CacheControl: cacheControl });
+  });
+});

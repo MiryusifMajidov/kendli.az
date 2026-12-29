@@ -16,6 +16,8 @@ fun errorRes(error: DetailError): StringResource = when (error) {
     DetailError.SignInNeeded -> Res.string.detail_err_sign_in
     DetailError.RateLimited -> Res.string.detail_err_rate_limited
     DetailError.ContactRateLimited -> Res.string.detail_err_contact_rate_limited
+    DetailError.ReportRateLimited -> Res.string.detail_err_report_rate_limited
+    DetailError.ConversationRateLimited -> Res.string.detail_err_conversation_rate_limited
     DetailError.DemoListing -> Res.string.detail_err_demo_listing
     DetailError.NoPhone -> Res.string.detail_err_no_phone
     DetailError.TranslationUnavailable -> Res.string.detail_err_translation

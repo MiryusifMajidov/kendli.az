@@ -9,6 +9,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Segmented } from "@/components/ui/Choice";
 import { errorText, fill, type AccountErrorStrings, type AccountStrings } from "@/i18n/account";
+import { parseManatToQ } from "@/lib/money";
 import { networkFail } from "@/lib/network-fail";
 import type { ListingStatus } from "./StatusBadge";
 
@@ -22,12 +23,6 @@ export interface EditableListing {
   priceTotalQ: number | null;
   priceUnitQ: number | null;
   quantity: string | null;
-}
-
-/** "1 200,50" → 120050 qəpik; NaN for anything that is not a positive amount. */
-function toQ(raw: string): number {
-  const n = Number(raw.replace(/\s/g, "").replace(",", "."));
-  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : NaN;
 }
 
 function toNumber(raw: string): number {
@@ -69,7 +64,7 @@ export function EditListingForm({
   const [pending, start] = useTransition();
 
   const qty = unit ? toNumber(quantity) : 1;
-  const derived = useMemo(() => derivePrice({ mode: unit ? mode : "total", amountQ: toQ(amount), quantity: qty }), [unit, mode, amount, qty]);
+  const derived = useMemo(() => derivePrice({ mode: unit ? mode : "total", amountQ: parseManatToQ(amount), quantity: qty }), [unit, mode, amount, qty]);
   const priceChanged =
     derived !== null &&
     (derived.totalQ !== listing.priceTotalQ || (unit !== null && (derived.unitQ !== listing.priceUnitQ || qty !== originalQty)));
@@ -97,7 +92,7 @@ export function EditListingForm({
     if (!textLocked && d !== listing.description) input.description = d;
     if (dealType !== listing.dealType) input.dealType = dealType;
     if (priceChanged && derived) {
-      input.price = unit ? { mode, amountQ: toQ(amount), quantity: qty } : { mode: "total", amountQ: derived.totalQ, quantity: originalQty ?? 1 };
+      input.price = unit ? { mode, amountQ: parseManatToQ(amount), quantity: qty } : { mode: "total", amountQ: derived.totalQ, quantity: originalQty ?? 1 };
     }
     if (Object.keys(input).length === 0) {
       setMsg({ ok: true, text: s.nothingChanged });

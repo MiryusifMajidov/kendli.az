@@ -32,6 +32,7 @@ class AuthErrorsTest {
         assertEquals(AuthError.CodeExpired, map(401, """{"code":"otp_expired"}"""))
         assertEquals(AuthError.TooManyAttempts, map(401, """{"code":"otp_too_many_attempts"}"""))
         assertEquals(AuthError.Blocked, map(403, """{"code":"account_blocked"}"""))
+        assertEquals(AuthError.NameNotAllowed, map(422, """{"code":"name_not_allowed"}"""))
         assertEquals(AuthError.RateLimited, map(429, """{"message":"ThrottlerException"}"""))
         assertEquals(AuthError.Unknown, map(500, """{"code":"internal"}"""))
     }

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getConversations } from "@/components/chat/server";
+import { getConversations, nullOrEndSession } from "@/components/chat/server";
 import { Thread } from "@/components/chat/Thread";
 import type { ConversationSummary, MessagesPage } from "@/components/chat/types";
 import { getLang, t } from "@/i18n";
@@ -21,6 +21,7 @@ async function ThreadLoader({ params }: { params: Promise<{ id: string }> }) {
   } catch (e) {
     if (!(e instanceof ServerApiError)) throw e;
     if (e.status === 404 || e.status === 400) notFound();
+    nullOrEndSession(e);
   }
   if (!data) return <p role="alert" className="px-6 py-14 text-center text-base text-ink-2">{s.errorLoad}</p>;
   const conversation = data[0].find((c) => c.id === id);

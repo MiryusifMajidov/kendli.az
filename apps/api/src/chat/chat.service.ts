@@ -47,12 +47,13 @@ export class ChatService {
     const sellerId = listing!.userId;
     await this.assertCanMessage(buyerId, sellerId);
 
-    await this.db.insert(conversations).values({ listingId, buyerId, sellerId }).onConflictDoNothing();
-    const [conv] = await this.db
-      .select()
-      .from(conversations)
-      .where(and(eq(conversations.listingId, listingId), eq(conversations.buyerId, buyerId)));
-    return this.toConversationDto(conv!);
+    let conv = await this.findConversation(listingId, buyerId);
+    if (!conv) {
+      await this.rateLimiter.consumeNewConversation(buyerId);
+      await this.db.insert(conversations).values({ listingId, buyerId, sellerId }).onConflictDoNothing();
+      conv = await this.findConversation(listingId, buyerId);
+    }
+    return this.toConversationDto(conv!, buyerId);
   }
 
   listConversations(userId: string) {
@@ -71,6 +72,7 @@ export class ChatService {
     const rows = await this.db
       .select({
         id: conversations.id,
+        isSeller: sql<boolean>`${conversations.sellerId} = ${userId}`,
         lastMessageAt: conversations.lastMessageAt,
         listingId: listings.id,
         listingTitle: listings.title,
@@ -100,7 +102,13 @@ export class ChatService {
       .where(
         and(
           or(eq(conversations.buyerId, userId), eq(conversations.sellerId, userId)),
-          conversationId ? eq(conversations.id, conversationId) : undefined,
+          // Opening a chat creates the thread; the seller's list shows it once something is written in it.
+          conversationId
+            ? eq(conversations.id, conversationId)
+            : or(
+                eq(conversations.buyerId, userId),
+                sql`exists (select 1 from messages m where m.conversation_id = ${conversations.id})`,
+              ),
         ),
       )
       .orderBy(desc(conversations.lastMessageAt))
@@ -108,6 +116,8 @@ export class ChatService {
 
     return rows.map((r) => ({
       id: r.id,
+      /** The viewer is the seller here; clients choose their quick replies by it. */
+      isSeller: r.isSeller,
       listing: {
         id: r.listingId,
         title: r.listingTitle,
@@ -266,9 +276,18 @@ export class ChatService {
     return conv;
   }
 
-  private toConversationDto(c: ConversationRow) {
+  private async findConversation(listingId: string, buyerId: string): Promise<ConversationRow | undefined> {
+    const [conv] = await this.db
+      .select()
+      .from(conversations)
+      .where(and(eq(conversations.listingId, listingId), eq(conversations.buyerId, buyerId)));
+    return conv;
+  }
+
+  private toConversationDto(c: ConversationRow, viewerId: string) {
     return {
       id: c.id,
+      isSeller: c.sellerId === viewerId,
       listingId: c.listingId,
       buyerId: c.buyerId,
       sellerId: c.sellerId,

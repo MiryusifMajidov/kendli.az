@@ -45,7 +45,7 @@ export const common = {
     services: "Услуги",
     home: "Главная",
     negotiable: "Договорная",
-    views: "просмотров",
+    views: "просм.",
     loadError: "Не удалось загрузить. Попробуйте чуть позже.",
     retry: "Повторить",
     save: "Сохранить",

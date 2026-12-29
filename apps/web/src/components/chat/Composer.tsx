@@ -19,9 +19,11 @@ interface Recording {
 
 /** Text box with quick replies, Enter-to-send and a voice recorder. Returns an error message through onError. */
 export function Composer({
-  s, disabled, onSendText, onSendVoice,
+  s, isSeller, disabled, onSendText, onSendVoice,
 }: {
   s: InboxStrings;
+  /** Unknown with an older API; no quick replies are offered then. */
+  isSeller: boolean | undefined;
   disabled: boolean;
   onSendText: (text: string) => Promise<string | null>;
   onSendVoice: (audio: Blob, durationS: number) => Promise<string | null>;
@@ -133,11 +135,11 @@ export function Composer({
     if (r.recorder.state !== "inactive") r.recorder.stop();
   }
 
-  const quick = [s.quickYes, s.quickAddress];
+  const quick = isSeller === undefined ? [] : isSeller ? [s.quickYes, s.quickAddress] : [s.quickAskSold, s.quickAskPlace];
 
   return (
     <div className="border-t border-line bg-white px-3 pb-3 pt-2 sm:px-4">
-      {!recording && (
+      {!recording && quick.length > 0 && (
         <div role="group" aria-label={s.quickReplies} className="-mx-1 mb-2 flex gap-2 overflow-x-auto px-1 pb-1">
           {quick.map((q) => (
             <button

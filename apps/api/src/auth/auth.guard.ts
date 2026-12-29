@@ -28,6 +28,23 @@ export async function forgetAccountStatus(redis: Redis, userId: string) {
   await redis.del(`auth:status:${userId}`);
 }
 
+/**
+ * Number of times the user signed out everywhere. Tokens carry the value they were issued with and stop working
+ * once it moves on. The key never expires.
+ */
+export async function sessionEpoch(redis: Redis, userId: string): Promise<number> {
+  return Number((await redis.get(`auth:epoch:${userId}`)) ?? 0);
+}
+
+export async function endSessions(redis: Redis, userId: string) {
+  await redis.incr(`auth:epoch:${userId}`);
+}
+
+/** Whether a verified access token still belongs to a live session. */
+export async function sessionAlive(redis: Redis, claims: AccessClaims): Promise<boolean> {
+  return (claims.epoch ?? 0) === (await sessionEpoch(redis, claims.sub));
+}
+
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
@@ -46,9 +63,10 @@ export class AuthGuard implements CanActivate {
     } catch {
       throw new UnauthorizedException({ code: 'token_invalid' });
     }
-    const status = await accountStatus(this.db, this.redis, claims.sub);
+    const [status, alive] = await Promise.all([accountStatus(this.db, this.redis, claims.sub), sessionAlive(this.redis, claims)]);
     if (status === 'gone') throw new UnauthorizedException({ code: 'account_deleted' });
     if (status === 'blocked') throw new ForbiddenException({ code: 'account_blocked' });
+    if (!alive) throw new UnauthorizedException({ code: 'token_invalid' });
     req.userId = claims.sub;
     return true;
   }

@@ -8,7 +8,7 @@ import { serverApi } from "@/lib/server/api";
 import { requireSession } from "@/lib/server/session";
 
 async function Wizard() {
-  await requireSession("/elan-yerlesdir");
+  const { userId } = await requireSession("/elan-yerlesdir");
   const lang = await getLang();
   const s: PostStrings = post[lang];
   const data = await Promise.all([
@@ -26,7 +26,7 @@ async function Wizard() {
     );
   }
   const [types, districts] = data;
-  return <PostWizard s={s} lang={lang} types={types} districts={districts} />;
+  return <PostWizard key={userId} userId={userId} s={s} lang={lang} types={types} districts={districts} />;
 }
 
 function WizardSkeleton() {

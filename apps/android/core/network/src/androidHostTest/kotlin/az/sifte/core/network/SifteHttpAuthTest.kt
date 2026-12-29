@@ -1,5 +1,6 @@
 package az.sifte.core.network
 
+import io.ktor.client.request.post
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
@@ -130,6 +131,19 @@ class SifteHttpAuthTest {
         assertEquals("new", client.get("listings/1/full").bodyAsText())
         session.signOut()
         assertEquals("guest", client.get("listings/1/full").bodyAsText())
+    }
+
+    @Test fun `only the auth call that ends every session carries the token`() = runTest {
+        val session = SessionManager(MemoryStore(Tokens("old", "r1")))
+        val client = http(session) {
+            when {
+                it.isRefresh -> ok("""{"accessToken":"new","refreshToken":"r2"}""")
+                it.bearer == "old" -> error(HttpStatusCode.Unauthorized, "token_invalid")
+                else -> ok(it.bearer ?: "guest")
+            }
+        }
+        assertEquals("guest", client.post("auth/logout").bodyAsText())
+        assertEquals("new", client.post("auth/logout-all").bodyAsText())
     }
 
     @Test fun `leaving tells the server while the tokens still work, and is not stopped by a failure`() = runTest {

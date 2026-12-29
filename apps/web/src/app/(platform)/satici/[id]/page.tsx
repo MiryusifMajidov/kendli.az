@@ -19,7 +19,12 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<SearchPara
 export async function generateMetadata({ params }: { params: Props["params"] }): Promise<Metadata> {
   const { id } = await params;
   // Later pages (?cursor=) belong to the same address.
-  return { title: "Satıcı · Продавец", alternates: { canonical: `/satici/${encodeURIComponent(id)}` } };
+  const alternates = { canonical: `/satici/${encodeURIComponent(id)}` };
+  // Same call as the page's own, so both share one request.
+  const seller = await serverApi<SellerDto>(`/users/${encodeURIComponent(id)}`, { auth: false }).catch(() => null);
+  if (!seller?.name) return { title: "Satıcı · Продавец", alternates };
+  const s = await t(account);
+  return { title: seller.name, description: `${seller.name} · ${fill(s.sellerActive, { n: seller.activeListings })}`, alternates };
 }
 
 interface SellerDto {

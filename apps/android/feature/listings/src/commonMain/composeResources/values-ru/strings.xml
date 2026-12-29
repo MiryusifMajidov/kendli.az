@@ -50,6 +50,7 @@
     <string name="listings_filter_all_districts">Все районы</string>
     <string name="listings_filter_district_search">Введите название района</string>
     <string name="listings_filter_districts_unavailable">Не удалось загрузить районы. Попробуйте чуть позже.</string>
+    <string name="listings_filter_no_district">Такой район не найден.</string>
     <string name="listings_filter_price">Цена</string>
     <string name="listings_filter_area">Площадь</string>
     <string name="listings_filter_unit_price">Цена за единицу</string>
@@ -61,6 +62,7 @@
     <string name="listings_filter_reset">Сбросить</string>
     <string name="listings_filter_apply">Показать</string>
     <string name="listings_filter_bad_number">Введите число правильно, например 1500.</string>
+    <string name="listings_filter_bad_price">Введите цену правильно, например 1500 или 12,50.</string>
     <string name="listings_filter_price_range">Цена «от» не может быть больше цены «до».</string>
     <string name="listings_filter_unit_price_range">Цена за единицу «от» не может быть больше цены «до».</string>
     <string name="listings_filter_area_range">Площадь «от» не может быть больше площади «до».</string>
@@ -78,6 +80,7 @@
     <string name="listings_map_title">Карта: %1$s</string>
     <string name="listings_map_all">все объявления</string>
     <string name="listings_map_empty">Здесь нет объявлений. Сдвиньте или отдалите карту.</string>
+    <string name="listings_map_empty_filtered">Здесь нет объявлений по вашему поиску. Сдвиньте карту или измените фильтр.</string>
     <string name="listings_open_listing">Подробнее</string>
     <string name="listings_retry">Повторить</string>
 

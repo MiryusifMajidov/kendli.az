@@ -12,6 +12,11 @@ export class ChatRealtime {
     this.ns = ns;
   }
 
+  /** Closes every open socket of the user. */
+  disconnectUser(userId: string) {
+    this.ns?.in(userRoom(userId)).disconnectSockets(true);
+  }
+
   toUsers(userIds: string[], event: string, payload: unknown) {
     if (!this.ns) return;
     this.ns.to(userIds.map(userRoom)).emit(event, payload);

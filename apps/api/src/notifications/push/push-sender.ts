@@ -7,6 +7,8 @@ export interface PushMessage {
   data: Record<string, string>;
   /** Notification channel of the Android app, which users can mute separately. */
   channelId: PushChannel;
+  /** A newer push with the same tag replaces the one on screen; the app removes it by this tag too. */
+  tag?: string;
 }
 
 /** 'invalid_token' means the device is gone for good and the token should be deleted. */

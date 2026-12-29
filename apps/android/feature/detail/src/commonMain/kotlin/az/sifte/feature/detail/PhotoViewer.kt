@@ -42,7 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import az.sifte.core.designsystem.Dialog
 import az.sifte.core.designsystem.SifteColors
 import az.sifte.core.ui.fullScreenDialog
 import coil3.compose.AsyncImage

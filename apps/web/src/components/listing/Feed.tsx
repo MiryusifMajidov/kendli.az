@@ -40,6 +40,8 @@ export function Feed({
   const [extras, setExtras] = useState<Record<string, FeedExtras>>({});
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(initialItems.length < total);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const viewed = useRef(new Set<string>());
   const loadingPage = useRef(false);
   const requested = useRef(new Set<string>());
@@ -71,7 +73,7 @@ export function Feed({
     }
   }, [current]);
 
-  // Fetch the next page a few cards before the end.
+  // Fetch the next page a few cards before the end. After a failure, moving to another card or the retry button tries again.
   useEffect(() => {
     if (!hasMore || loadingPage.current || index < items.length - 3) return;
     loadingPage.current = true;
@@ -79,7 +81,8 @@ export function Feed({
       .catch(() => null)
       .then((r) => {
         loadingPage.current = false;
-        if (!r) return setHasMore(false);
+        setLoadFailed(!r);
+        if (!r) return;
         setItems((list) => {
           const seen = new Set(list.map((x) => x.id));
           return [...list, ...r.items.filter((x) => !seen.has(x.id))];
@@ -87,7 +90,12 @@ export function Feed({
         setHasMore(r.items.length === PAGE_LIMIT && (page + 1) * PAGE_LIMIT < r.total && page + 1 < 50);
         setPage((p) => p + 1);
       });
-  }, [index, items.length, hasMore, category, page]);
+  }, [index, items.length, hasMore, category, page, attempt]);
+
+  function retryPage() {
+    setLoadFailed(false);
+    setAttempt((n) => n + 1);
+  }
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -110,17 +118,26 @@ export function Feed({
   // The feed exactly fills the screen below the sticky header (129px) and the page padding (2 × 24px):
   // 177px in all. Below lg the category chips (48px + 24px gap) sit above the feed as well.
   // A floor keeps tiny screens usable (the page scrolls a little there); a ceiling keeps the card
-  // from turning into a thin strip on very tall monitors.
+  // from turning into a thin strip on very tall monitors. The floor also grows with the site's text size (rem).
   return (
-    <div className="flex h-[max(520px,calc(100dvh_-_249px))] flex-col items-center gap-3 sm:h-[clamp(480px,calc(100dvh_-_249px),920px)] sm:flex-row sm:items-stretch sm:justify-center sm:gap-4 lg:h-[clamp(480px,calc(100dvh_-_177px),920px)]">
+    <div className="flex h-[max(520px,32.5rem,calc(100dvh_-_249px))] flex-col items-center gap-3 sm:h-[clamp(max(480px,30rem),calc(100dvh_-_249px),920px)] sm:flex-row sm:items-stretch sm:justify-center sm:gap-4 lg:h-[clamp(max(480px,30rem),calc(100dvh_-_177px),920px)]">
       <p className="sr-only" aria-live="polite">{fmt(s.feedPosition, { n: index + 1, total: Math.max(total, items.length) })}: {current.title}</p>
+      {/* No key: the card stays mounted, so the arrows inside it keep keyboard and screen reader focus. */}
       <FeedCard
-        key={current.id}
         item={current}
         extras={x}
         s={s}
         lang={lang}
         endNote={atEnd ? s.feedEnd : null}
+        retryNote={
+          index >= items.length - 1 && hasMore && loadFailed ? (
+            <div role="alert" className="absolute bottom-3 left-3 max-w-[60%]">
+              <button type="button" onClick={retryPage} className="min-h-11 rounded-xl bg-white/95 px-3 py-1.5 text-left text-[14px] font-semibold text-ink-2 hover:bg-white">
+                {s.feedLoadFailed} <span className="font-bold text-field underline">{s.retry}</span>
+              </button>
+            </div>
+          ) : null
+        }
         // On phones the prev/next buttons float over the photo so the card, the rail and the arrows all fit.
         phoneNav={
           <div className="absolute bottom-3 right-3 flex flex-col gap-2 sm:hidden">
@@ -190,6 +207,7 @@ function FeedCard({
   s,
   lang,
   endNote,
+  retryNote,
   phoneNav,
 }: {
   item: SearchItem;
@@ -197,12 +215,16 @@ function FeedCard({
   s: ListingStrings;
   lang: "az" | "ru";
   endNote: string | null;
+  retryNote: ReactNode;
   phoneNav: ReactNode;
 }) {
-  const [translated, setTranslated] = useState<string | null>(null);
-  const [showing, setShowing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  // Kept with the listing's id: the card is reused for the next listing, where an old or late translation must not show.
+  const [translation, setTranslation] = useState<{ id: string; title: string | null; showing: boolean; pending: boolean; error: string | null } | null>(null);
+  const own = translation?.id === item.id ? translation : null;
+  const translated = own?.title ?? null;
+  const showing = own?.showing ?? false;
+  const pending = own?.pending ?? false;
+  const error = own?.error ?? null;
   const { main, perUnit } = priceLabels(item, lang);
   const area = item.category === "land" ? quantityText(s, item.quantity, item.unit, lang) : null;
   const categoryLabel = { land: s.land, machinery: s.machinery, market: s.market, service: s.service }[item.category];
@@ -212,17 +234,16 @@ function FeedCard({
   const photo = extras?.photo960 || item.photoUrl || CATEGORY_FALLBACK_PHOTO[item.category];
   const target: "az" | "ru" = extras?.lang && extras.lang !== lang ? lang : lang === "az" ? "ru" : "az";
 
-  function translate() {
-    setError(null);
-    if (showing) return setShowing(false);
-    if (translated) return setShowing(true);
-    startTransition(async () => {
-      const r = await translateListing(item.id, target).catch(networkFail);
-      if (r.ok) {
-        setTranslated(r.title || r.text);
-        setShowing(true);
-      } else setError(errorText(s, r.code));
-    });
+  async function translate() {
+    const id = item.id;
+    if (translated) return setTranslation({ id, title: translated, showing: !showing, pending: false, error: null });
+    setTranslation({ id, title: null, showing: false, pending: true, error: null });
+    const r = await translateListing(id, target).catch(networkFail);
+    const done = r.ok
+      ? { id, title: r.title || r.text, showing: true, pending: false, error: null }
+      : { id, title: null, showing: false, pending: false, error: errorText(s, r.code) };
+    // Ignored when the visitor has moved on to another listing and started a translation there.
+    setTranslation((cur) => (cur?.id === id ? done : cur));
   }
 
   return (
@@ -230,8 +251,8 @@ function FeedCard({
     <article aria-label={item.title} className="flex min-h-0 w-full max-w-[480px] flex-1 flex-col overflow-hidden rounded-[28px] border border-line bg-white shadow-sm">
       <div className="relative isolate min-h-[120px] w-full flex-1 overflow-hidden bg-ink">
         {/* The whole photo, centred over a blurred, darkened, enlarged copy of itself: nothing cropped, no bars. */}
-        <img src={photo} alt="" aria-hidden="true" className="absolute inset-0 -z-10 size-full scale-125 object-cover" style={{ filter: "blur(24px) brightness(.55)", WebkitFilter: "blur(24px) brightness(.55)" }} />
-        <img src={photo} alt="" className="relative size-full object-contain" />
+        <img key={`${item.id}-bg`} src={photo} alt="" aria-hidden="true" className="absolute inset-0 -z-10 size-full scale-125 object-cover" style={{ filter: "blur(24px) brightness(.55)", WebkitFilter: "blur(24px) brightness(.55)" }} />
+        <img key={item.id} src={photo} alt="" className="relative size-full object-contain" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {item.isVip && <span className="inline-flex h-7 items-center rounded-lg bg-wheat px-2.5 text-xs font-extrabold uppercase tracking-wide text-ink">{s.vip}</span>}
           <span className="inline-flex h-7 items-center rounded-lg bg-white/95 px-2.5 text-[13px] font-bold text-ink">{categoryLabel}</span>
@@ -239,6 +260,7 @@ function FeedCard({
           {item.dealType === "rent" && <span className="inline-flex h-7 items-center rounded-lg bg-field px-2.5 text-[13px] font-bold text-white">{s.rent}</span>}
         </div>
         {endNote && <p className="absolute bottom-3 left-3 max-w-[60%] rounded-xl bg-white/95 px-3 py-1.5 text-[14px] font-semibold text-ink-2">{endNote}</p>}
+        {retryNote}
         {phoneNav}
       </div>
       <div className="flex shrink-0 flex-col gap-2 p-4 sm:gap-2.5 sm:p-5">
@@ -281,7 +303,7 @@ function FeedCard({
 }
 
 const RAIL_MAIN = "grid size-[52px] place-items-center rounded-full bg-field text-white shadow-sm hover:bg-field-dark disabled:bg-line-strong disabled:text-muted";
-const RAIL_NOTE = "absolute right-0 top-full z-10 mt-2 w-56 rounded-xl border border-line bg-white p-3 text-sm font-semibold text-danger shadow-lg";
+const RAIL_NOTE = "absolute right-0 z-10 w-56 max-sm:bottom-full max-sm:mb-2 sm:top-full sm:mt-2 rounded-xl border border-line bg-white p-3 text-sm font-semibold text-danger shadow-lg";
 
 /** Opens a chat with the seller: the main action when there is no number to call. */
 function ChatButton({ listingId, note, s }: { listingId: string; note?: string; s: ListingStrings }) {

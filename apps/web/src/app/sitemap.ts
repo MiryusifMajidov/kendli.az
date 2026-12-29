@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { serverApi } from "@/lib/server/api";
 import { absoluteUrl } from "@/components/marketing/site";
 
@@ -32,10 +33,13 @@ function searchPage(page: number): Promise<SearchPage> {
   return serverApi<SearchPage>(`/search/listings?sort=newest&limit=${PAGE_SIZE}&page=${page}`, { auth: false, visitor: false });
 }
 
+/** Cached for an hour so crawlers do not hit the API on every fetch. A failure throws, so it is never cached. */
 async function newestListings(): Promise<SitemapListing[]> {
+  "use cache";
+  cacheLife("hours");
+
   // The first page tells how many active listings exist, so we only ask for the pages that have items.
-  const first = await searchPage(1).catch(() => null);
-  if (!first) return [];
+  const first = await searchPage(1);
   const pageCount = Math.min(Math.ceil(LISTING_LIMIT / PAGE_SIZE), Math.ceil(first.total / PAGE_SIZE));
   const rest = await Promise.all(
     Array.from({ length: Math.max(0, pageCount - 1) }, (_, i) =>
@@ -52,12 +56,11 @@ async function newestListings(): Promise<SitemapListing[]> {
     .slice(0, LISTING_LIMIT);
 }
 
-/** Static pages plus the newest listings. Cached for an hour so crawlers do not hit the API on every fetch. */
+/** Static pages plus the newest listings. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  "use cache";
-  cacheLife("hours");
-
-  const listings = await newestListings();
+  // Built per request: the image build cannot reach the API and would store a sitemap without listings.
+  await connection();
+  const listings = await newestListings().catch(() => [] as SitemapListing[]);
   return [
     ...STATIC_PAGES.map((p) => ({ url: absoluteUrl(p.path), changeFrequency: p.changeFrequency, priority: p.priority })),
     ...listings.map((l) => ({

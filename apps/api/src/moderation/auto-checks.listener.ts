@@ -49,6 +49,7 @@ export class AutoChecksListener {
       .select({
         userId: listings.userId,
         category: listings.category,
+        dealType: listings.dealType,
         title: listings.title,
         description: listings.description,
         otherText: listings.otherText,

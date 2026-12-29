@@ -1,5 +1,7 @@
 package az.sifte.feature.profile
 
+import az.sifte.core.model.parseManatText
+import az.sifte.core.model.isVerified
 import az.sifte.core.model.Decimal
 import kotlin.time.Instant
 import az.sifte.core.model.PriceMode
@@ -36,19 +38,8 @@ fun maskPhone(phone: String): String {
 fun accountContact(me: Me): String? =
     me.phone?.takeIf { it.isNotBlank() }?.let(::maskPhone) ?: me.email?.takeIf { it.isNotBlank() }
 
-/**
- * "1 200" → 120000, "12,5" → 1250, "0.55" → 55. Spaces are grouping; comma or dot is the decimal mark.
- * Returns null for anything that is not a positive amount with at most 2 decimals.
- */
-fun parseManatToQ(input: String): Long? {
-    val clean = input.replace(" ", "").replace(' '.toString(), "").replace(',', '.')
-    if (clean.isEmpty() || clean.count { it == '.' } > 1 || !clean.all { it.isDigit() || it == '.' }) return null
-    val whole = clean.substringBefore('.')
-    val fraction = if (clean.contains('.')) clean.substringAfter('.') else ""
-    if (fraction.length > 2 || whole.length > 10) return null
-    val q = (whole.ifEmpty { "0" }.toLong() * 100) + fraction.padEnd(2, '0').ifEmpty { "00" }.toLong()
-    return q.takeIf { it > 0 }
-}
+/** "1 200" and "1.200" → 120000, "12,5" → 1250, "0.55" → 55. Null for anything that is not a positive amount. */
+fun parseManatToQ(input: String): Long? = parseManatText(input)?.takeIf { it > 0 }
 
 /** 125000 → "1250", 1250 → "12,50": a value the user can edit and [parseManatToQ] reads back. */
 fun formatQForInput(q: Long): String {
@@ -165,7 +156,7 @@ fun accountConditionMet(s: VerificationStatus): Boolean = s.eligibility.phoneVer
 fun trustConditionMet(s: VerificationStatus): Boolean = s.eligibility.accountAgeOk && s.eligibility.noUpheldReports
 
 /** The ID was checked by a moderator. */
-fun idConditionMet(s: VerificationStatus): Boolean = s.verifiedLevel >= 2
+fun idConditionMet(s: VerificationStatus): Boolean = isVerified(s.verifiedLevel)
 
 /** How many of the three steps to the verified badge are done: account, 30 days without upheld reports, ID checked. */
 fun conditionsMet(s: VerificationStatus): Int =
@@ -174,7 +165,7 @@ fun conditionsMet(s: VerificationStatus): Int =
 enum class VerifyPhase { Approved, Pending, Rejected, Form }
 
 fun verifyPhase(s: VerificationStatus): VerifyPhase = when {
-    s.verifiedLevel >= 2 -> VerifyPhase.Approved
+    isVerified(s.verifiedLevel) -> VerifyPhase.Approved
     s.latest?.status == "pending" -> VerifyPhase.Pending
     s.latest?.status == "rejected" && s.latest.reason != "account_deleted" -> VerifyPhase.Rejected
     else -> VerifyPhase.Form

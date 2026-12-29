@@ -125,7 +125,7 @@ internal fun BrowseMapScreen(nav: NavController) {
                         Text(stringResource(Res.string.listings_retry), color = SifteColors.Field, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
-                state.isEmpty -> Banner(stringResource(Res.string.listings_map_empty))
+                state.isEmpty -> Banner(stringResource(if (state.filtered) Res.string.listings_map_empty_filtered else Res.string.listings_map_empty))
             }
             state.selected?.let { point ->
                 SelectedPinCard(

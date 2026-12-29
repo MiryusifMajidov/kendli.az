@@ -31,6 +31,9 @@ export const PRICE_LIMITS = {
 
 export const MAX_LISTINGS_PER_DAY = 20;
 export const AUTO_HIDE_REPORT_COUNT = 3;
+/** Newer accounts do not count towards auto-hide. Short, because soon after launch most accounts are new. */
+export const AUTO_HIDE_MIN_ACCOUNT_AGE_DAYS = 3;
+export const REPORTS_PER_HOUR = 10;
 /** ID photos of a decided request are kept this long to handle appeals. */
 export const VERIFICATION_IMAGE_RETENTION_DAYS = 30;
 /** ID photos that no request uses are deleted at this age; submitting a request refuses uploads close to it. */

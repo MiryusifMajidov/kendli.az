@@ -15,7 +15,7 @@ import kotlinx.serialization.json.JsonElement
     val photoUrl: String? = null,
 )
 
-/** [name] and [avatarUrl] are null for deleted accounts; [verifiedLevel] > 0 means the ID was checked. */
+/** [name] and [avatarUrl] are null for deleted accounts; [verifiedLevel] 2 means the ID was checked (see isVerified). */
 @Serializable data class OtherPartyDto(
     val id: String,
     val name: String? = null,
@@ -36,6 +36,8 @@ import kotlinx.serialization.json.JsonElement
     val updatedAt: String? = null,
     /** I blocked the other person. */
     val blockedByMe: Boolean = false,
+    /** I am the seller here. Older servers do not say. */
+    val isSeller: Boolean? = null,
 )
 
 /** A chat message as the API and the socket `message` event send it. [type]: text | voice | image. */

@@ -64,6 +64,8 @@
     <string name="inbox_quick_still_selling">Bəli, hələ satılır</string>
     <string name="inbox_quick_send_address">Ünvanı göndərim</string>
     <string name="inbox_quick_call_me">Zəng edin</string>
+    <string name="inbox_quick_is_it_sold">Salam, hələ satılır?</string>
+    <string name="inbox_quick_where_to_see">Harada baxmaq olar?</string>
     <string name="inbox_message_hint">Mesaj yazın…</string>
     <string name="inbox_send">Göndər</string>
     <string name="inbox_record">Səs yaz</string>

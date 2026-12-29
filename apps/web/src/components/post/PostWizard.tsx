@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { ListingCard } from "@/components/ListingCard";
 import { Button } from "@/components/ui/Button";
 import type { PostStrings } from "@/i18n/post";
@@ -16,6 +16,7 @@ import {
   EMPTY_DRAFT,
   errorText,
   fmt,
+  isNegotiable,
   livePrice,
   MAX_PHOTOS,
   priceShape,
@@ -27,12 +28,15 @@ import {
   type Lang,
   type ListingType,
 } from "./model";
+import { encodeDraft, nextAttempt, readDraft, storeDraft, type Attempt } from "./savedDraft";
 import { StepCategory } from "./StepCategory";
 import { StepDetails } from "./StepDetails";
 import { StepLocation } from "./StepLocation";
 import { StepPhotos } from "./StepPhotos";
 
 interface Props {
+  /** Owner of the draft kept in the browser. */
+  userId: string;
   s: PostStrings;
   lang: Lang;
   types: ListingType[];
@@ -48,7 +52,28 @@ type Phase =
 
 const AUTH_CODES = new Set(["auth_required", "token_invalid"]);
 
-export function PostWizard({ s, lang, types, districts }: Props) {
+/** What a browser history entry of the wizard shows, and how many entries of the wizard lie under it. */
+interface HistoryEntry {
+  step: number;
+  depth: number;
+}
+
+function historyEntry(): HistoryEntry | null {
+  return (window.history.state as { postWizard?: HistoryEntry } | null)?.postWizard ?? null;
+}
+
+function writeEntry(method: "pushState" | "replaceState", postWizard: HistoryEntry) {
+  // The router keeps its own data in the entry's state, so it is carried over.
+  window.history[method]({ ...window.history.state, postWizard }, "");
+}
+
+function focusOn(field: string) {
+  const el = document.getElementById(`f-${field}`);
+  el?.focus();
+  el?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+export function PostWizard({ userId, s, lang, types, districts }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [d, setD] = useState<Draft>(EMPTY_DRAFT);
@@ -57,16 +82,21 @@ export function PostWizard({ s, lang, types, districts }: Props) {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   /** Set once POST /listings succeeded, so a retry only re-sends the photos. */
   const [createdId, setCreatedId] = useState<string | null>(null);
-  /** Sent with every attempt, so a retry after a lost answer does not create a second listing. */
-  const clientId = useRef<string | null>(null);
+  const attempt = useRef<Attempt | null>(null);
   const [uploadedCount, setUploadedCount] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const shownStep = useRef(1);
-  /** True when a step change comes from a failed check, so focus stays on the wrong field. */
-  const focusField = useRef(false);
+  /** The wrong field to focus after a step change that comes from a failed check. */
+  const focusField = useRef<string | null>(null);
+  /** The step to show once the browser has gone back through the wizard's history entries. */
+  const landing = useRef<number | null>(null);
+  const restored = useRef(false);
+  /** Whether a category is chosen; read when the page is shown again, before the state has settled. */
+  const started = useRef(false);
+  /** The listing is out: the next visit starts with an empty form. */
+  const finished = useRef(false);
   /** Guards against a second submit before React has re-rendered the disabled button. */
   const inFlight = useRef(false);
-  const photoUrls = useRef<string[]>([]);
   /** The drawn plot outline is saved (or the seller chose to go on without it) after the listing exists. */
   const boundaryDone = useRef(false);
   const boundarySkipped = useRef(false);
@@ -89,21 +119,96 @@ export function PostWizard({ s, lang, types, districts }: Props) {
     if (shownStep.current === step) return;
     shownStep.current = step;
     if (focusField.current) {
-      focusField.current = false;
+      focusOn(focusField.current);
+      focusField.current = null;
       return;
     }
     heading.current?.focus();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
-  // Object URLs of photo previews are freed when the wizard goes away.
+  // Reloads, tabs dropped while the camera is open and a new login must not lose the text already typed.
   useEffect(() => {
-    photoUrls.current = d.photos.map((p) => p.url).filter((u): u is string => !!u);
-  }, [d.photos]);
-  useEffect(() => () => photoUrls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+    if (!restored.current) return;
+    storeDraft(d.category && !createdId ? encodeDraft(userId, step, d, attempt.current) : null);
+  }, [d, step, createdId, userId]);
+
+  /** Shows step n, going back through the browser history when it holds the earlier steps. */
+  function goTo(n: number) {
+    const entry = historyEntry();
+    const back = entry ? Math.min(entry.depth, Math.max(0, entry.step - n)) : 0;
+    if (back > 0) {
+      landing.current = n;
+      window.history.go(-back);
+      return;
+    }
+    writeEntry("replaceState", { step: n, depth: entry?.depth ?? 0 });
+    setStep(n);
+  }
+
+  const onShow = useEffectEvent(() => {
+    const saved = restored.current ? null : readDraft(userId);
+    restored.current = true;
+    if (saved) {
+      started.current = true;
+      attempt.current = saved.attempt;
+      setD(saved.draft);
+      if (saved.photosLost) setNotices([s.photosLost]);
+      goTo(saved.step);
+    } else {
+      goTo(createdId ? step : started.current ? (historyEntry()?.step ?? step) : 1);
+    }
+  });
+
+  const onPopState = useEffectEvent(() => {
+    const entry = historyEntry();
+    if (!entry) return;
+    if (phase.kind === "creating") {
+      // The listing is on its way: the last step stays, with its history entry.
+      writeEntry("pushState", { step, depth: entry.depth + 1 });
+      return;
+    }
+    // Once the listing exists the form is closed, so Back keeps the step with the retry button until it leaves the wizard.
+    const n = landing.current ?? (createdId ? step : started.current ? entry.step : 1);
+    if (landing.current === null) setErrors({});
+    landing.current = null;
+    if (n !== entry.step) writeEntry("replaceState", { ...entry, step: n });
+    setStep(n);
+  });
+
+  // Each step has its own history entry, so the phone's Back button goes one step back. Runs again when the kept page is shown again.
+  useEffect(() => {
+    onShow();
+    const listener = () => onPopState();
+    window.addEventListener("popstate", listener);
+    return () => window.removeEventListener("popstate", listener);
+  }, []);
+
+  function reset() {
+    d.photos.forEach((p) => p.url && URL.revokeObjectURL(p.url));
+    started.current = false;
+    attempt.current = null;
+    boundaryDone.current = false;
+    boundarySkipped.current = false;
+    setD(EMPTY_DRAFT);
+    setStep(1);
+    setErrors({});
+    setNotices([]);
+    setPhase({ kind: "idle" });
+    setCreatedId(null);
+    setUploadedCount(0);
+  }
+  const onHide = useEffectEvent(() => {
+    if (!finished.current) return;
+    finished.current = false;
+    reset();
+  });
+  // The router keeps this page in memory; emptied only once it is hidden, so the form does not flash empty.
+  useLayoutEffect(() => () => onHide(), []);
 
   function chooseCategory(c: Category) {
     if (c === d.category) return;
+    started.current = true;
     set({ category: c, typeId: null, otherText: "", priceMode: "total", dealType: c === "service" ? "sale" : d.dealType });
     setErrors({});
   }
@@ -149,28 +254,28 @@ export function PostWizard({ s, lang, types, districts }: Props) {
     setNotices([]);
   }
 
+  /** Validates step n and points at its first wrong field, now or once that step is shown. */
   function check(n: number): boolean {
     const e = validateStep(n, d, s, types);
     setErrors(e);
     const first = Object.keys(e).find((k) => e[k]);
     if (first) {
-      requestAnimationFrame(() => {
-        const el = document.getElementById(`f-${first}`);
-        el?.focus();
-        el?.scrollIntoView({ block: "center", behavior: "smooth" });
-      });
+      if (n === step) requestAnimationFrame(() => focusOn(first));
+      else focusField.current = first;
       return false;
     }
     return true;
   }
 
   function next() {
-    if (check(step)) setStep((n) => Math.min(4, n + 1));
+    if (step >= 4 || !check(step)) return;
+    writeEntry("pushState", { step: step + 1, depth: (historyEntry()?.depth ?? 0) + 1 });
+    setStep(step + 1);
   }
 
   function back() {
     setErrors({});
-    setStep((n) => Math.max(1, n - 1));
+    goTo(Math.max(1, step - 1));
   }
 
   async function submit() {
@@ -178,8 +283,7 @@ export function PostWizard({ s, lang, types, districts }: Props) {
     if (!createdId) {
       for (const n of [1, 2, 3, 4]) {
         if (!check(n)) {
-          focusField.current = n !== step;
-          setStep(n);
+          if (n !== step) goTo(n);
           return;
         }
       }
@@ -190,8 +294,10 @@ export function PostWizard({ s, lang, types, districts }: Props) {
       if (!id) {
         setPhase({ kind: "creating" });
         // A dropped connection rejects the action call; without the catch the button would spin forever.
-        clientId.current ??= crypto.randomUUID();
-        const r = await createListing({ ...buildPayload(d, types), clientId: clientId.current }).catch(() => ({ ok: false as const, code: "network" }));
+        const listing = buildPayload(d, types);
+        attempt.current = nextAttempt(attempt.current, JSON.stringify(listing), () => crypto.randomUUID());
+        storeDraft(encodeDraft(userId, step, d, attempt.current));
+        const r = await createListing({ ...listing, clientId: attempt.current.id }).catch(() => ({ ok: false as const, code: "network" }));
         if (!r.ok) {
           setPhase({ kind: "failed", code: r.code });
           return;
@@ -225,6 +331,7 @@ export function PostWizard({ s, lang, types, districts }: Props) {
       }
       setUploadedCount(photos.length);
       await listingChanged(id).catch(() => undefined);
+      finished.current = true;
       router.push(`/elan-yerlesdir/hazir?id=${id}${boundarySkipped.current ? "&boundary=failed" : ""}`);
     } finally {
       inFlight.current = false;
@@ -289,7 +396,7 @@ export function PostWizard({ s, lang, types, districts }: Props) {
                 {phase.code === "invalid_boundary" ? boundaryText(phase.reason, s) : errorText(phase.code, s)}
               </p>
               {AUTH_CODES.has(phase.code) ? (
-                <Link href={`/giris?next=${encodeURIComponent(createdId ? `/elan-yerlesdir/hazir?id=${createdId}&photos=failed` : "/elan-yerlesdir")}`} className="font-bold underline underline-offset-4">{s.loginAgain}</Link>
+                <Link href={`/giris?next=${encodeURIComponent(createdId ? `/elan-yerlesdir/hazir?id=${createdId}&photos=failed` : "/elan-yerlesdir")}`} onClick={() => (finished.current = createdId !== null)} className="font-bold underline underline-offset-4">{s.loginAgain}</Link>
               ) : phase.stage === "boundary" ? (
                 <button
                   type="button"
@@ -302,7 +409,7 @@ export function PostWizard({ s, lang, types, districts }: Props) {
                   {s.skipBoundary}
                 </button>
               ) : createdId ? (
-                <Link href={`/elan-yerlesdir/hazir?id=${createdId}&photos=failed`} className="font-bold underline underline-offset-4">{s.skipPhotos}</Link>
+                <Link href={`/elan-yerlesdir/hazir?id=${createdId}&photos=failed`} onClick={() => (finished.current = true)} className="font-bold underline underline-offset-4">{s.skipPhotos}</Link>
               ) : null}
             </div>
           )}
@@ -356,7 +463,7 @@ export function PostWizard({ s, lang, types, districts }: Props) {
                   village: [d.village.trim(), districtName].filter(Boolean).join(", ") || null,
                   photoUrl: d.photos[0]?.url ?? null,
                 }}
-                negotiable="— ₼"
+                negotiable={isNegotiable(d) ? s.negotiable : "— ₼"}
                 lang={lang}
               />
             </div>

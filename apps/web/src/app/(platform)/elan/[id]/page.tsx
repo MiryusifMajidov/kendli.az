@@ -24,22 +24,34 @@ import type { CommentPage, District, Engagement, ListingFull, SearchPage } from 
 
 type Params = PageProps<"/elan/[id]">["params"];
 
+/** A listing that could not be loaded: an empty error page must not replace the real one in search results. */
+const NO_LISTING_METADATA: Metadata = { title: { absolute: "siftə.az" }, robots: { index: false } };
+
 /** Public data only (no viewer token), so the metadata is the same for every visitor and crawler. */
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
-  if (!UUID_RE.test(id)) return { title: "siftə.az" };
+  if (!UUID_RE.test(id)) return NO_LISTING_METADATA;
   const data = await serverApi<ListingFull>(`/listings/${id}/full`, { auth: false }).catch(() => null);
-  if (!data) return { title: "siftə.az" };
+  if (!data) return NO_LISTING_METADATA;
   const l = data.listing;
   const price = priceLabels(l).main;
   const description = [price, l.village, l.description.replace(/\s+/g, " ").slice(0, 150)].filter(Boolean).join(" · ");
   const image = data.photos[0]?.urls[960];
+  // The page's openGraph replaces the root one, so the site name and the brand card are repeated here.
   return {
     title: l.title,
     description,
     alternates: { canonical: `/elan/${id}` },
-    openGraph: { title: l.title, description, type: "website", ...(image ? { images: [{ url: image, width: 960 }] } : {}) },
-    twitter: { card: image ? "summary_large_image" : "summary", title: l.title, description, ...(image ? { images: [image] } : {}) },
+    openGraph: {
+      title: l.title,
+      description,
+      type: "website",
+      siteName: "siftə.az",
+      locale: "az_AZ",
+      alternateLocale: ["ru_RU"],
+      images: image ? [{ url: image, width: 960 }] : [{ url: "/opengraph-image", width: 1200, height: 630 }],
+    },
+    twitter: { card: "summary_large_image", title: l.title, description, images: [image ?? "/opengraph-image"] },
   };
 }
 

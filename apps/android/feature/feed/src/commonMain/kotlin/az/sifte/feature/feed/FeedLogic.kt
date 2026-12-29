@@ -1,5 +1,6 @@
 package az.sifte.feature.feed
 
+import az.sifte.core.model.isVerified
 import az.sifte.core.model.ListingCard
 import az.sifte.feature.feed.data.Engagement
 import az.sifte.feature.feed.data.FeedComment
@@ -92,9 +93,6 @@ fun FeedFull.toDetails(): FeedDetails = FeedDetails(
     isOwner = isOwner,
     hasPhone = seller.hasPhone,
 )
-
-/** Level 2 means the seller's identity was checked by a moderator (the blue mark). */
-fun isVerified(level: Int): Boolean = level >= 2
 
 const val SHARE_BASE = "https://sifte.az/elan/"
 

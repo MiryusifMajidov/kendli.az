@@ -29,6 +29,8 @@ export interface ConversationSummary {
   updatedAt: string;
   /** The viewer blocked the other person; a block from the other side is not told. */
   blockedByMe: boolean;
+  /** The viewer sells the listing. Missing from older API versions: the role is then unknown. */
+  isSeller?: boolean;
 }
 
 export interface NotificationItem {

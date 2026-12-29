@@ -2,8 +2,9 @@ import {
   BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { and, desc, eq, inArray, isNull, or, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, type SQL } from 'drizzle-orm';
 import type { Redis } from 'ioredis';
+import { AuthEvents, type SessionsEndedEvent } from '../auth/auth.events.js';
 import { forgetAccountStatus } from '../auth/auth.guard.js';
 import { mediaObjectPath } from '../chat/chat.rules.js';
 import { DB, type Database } from '../database/database.module.js';
@@ -111,6 +112,7 @@ export class AdminReportsService {
       if (closed.length === 0) throw new ConflictException({ code: 'report_already_decided' });
 
       let rejectedListing: { userId: string } | undefined;
+      let blockedUser = false;
       switch (action) {
         case 'reject_listing': {
           const [owner] = await tx.select({ lang: users.lang }).from(users).where(eq(users.id, report.targetUserId));
@@ -121,7 +123,7 @@ export class AdminReportsService {
               rejectionReason: REPORT_REASON_LABELS[report.reason][owner?.lang ?? 'az'],
               updatedAt: now,
             })
-            .where(and(eq(listings.id, report.targetId), or(eq(listings.status, 'pending'), eq(listings.status, 'active'))))
+            .where(and(eq(listings.id, report.targetId), inArray(listings.status, ['pending', 'active', 'sold'])))
             .returning({ userId: listings.userId });
           break;
         }
@@ -130,15 +132,19 @@ export class AdminReportsService {
           break;
         case 'block_user':
           // Staff accounts are only blocked by an admin through the explicit block endpoint.
-          await tx.update(users).set({ blockedAt: now }).where(and(eq(users.id, report.targetId), isNull(users.blockedAt), eq(users.role, 'user')));
+          blockedUser = (await tx
+            .update(users)
+            .set({ blockedAt: now })
+            .where(and(eq(users.id, report.targetId), isNull(users.blockedAt), eq(users.role, 'user')))
+            .returning({ id: users.id })).length > 0;
           break;
         case 'none':
           break;
       }
-      return { closed: closed.length, rejectedListing };
+      return { closed: closed.length, rejectedListing, blockedUser };
     });
 
-    if (action === 'block_user') await forgetAccountStatus(this.redis, report.targetId);
+    if (result.blockedUser) await this.endAccess(report.targetId);
     if (result.rejectedListing) {
       this.events.emit(Events.ListingRejected, {
         listingId: report.targetId, userId: result.rejectedListing.userId, reason: report.reason,
@@ -153,7 +159,14 @@ export class AdminReportsService {
     if (!target) throw new NotFoundException({ code: 'user_not_found' });
     if (target.role === 'admin') throw new ForbiddenException({ code: 'cannot_block_admin' });
     await this.db.update(users).set({ blockedAt: blocked ? new Date() : null }).where(eq(users.id, targetId));
-    await forgetAccountStatus(this.redis, targetId);
+    if (blocked) await this.endAccess(targetId);
+    else await forgetAccountStatus(this.redis, targetId);
     return { id: targetId, blocked };
+  }
+
+  /** A block works at once: the cached "ok" status goes and open chat sockets are closed. */
+  private async endAccess(userId: string) {
+    await forgetAccountStatus(this.redis, userId);
+    this.events.emit(AuthEvents.SessionsEnded, { userId } satisfies SessionsEndedEvent);
   }
 }

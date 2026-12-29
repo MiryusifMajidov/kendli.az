@@ -3,7 +3,7 @@ package az.sifte.core.model
 import kotlin.math.abs
 
 /**
- * A small exact decimal for prices and quantities people type: [unscaled] / 10^[scale]. java.math is not
+ * A small exact decimal for quantities people type (money: parseManatText): [unscaled] / 10^[scale]. java.math is not
  * available on iOS. Numbers beyond 18 digits are not parsed: no real listing needs them.
  */
 class Decimal private constructor(private val unscaled: Long, val scale: Int) : Comparable<Decimal> {
@@ -25,14 +25,6 @@ class Decimal private constructor(private val unscaled: Long, val scale: Int) : 
         val rest = abs(unscaled % divisor)
         val up = if (rest >= divisor - rest) (if (unscaled < 0) -1L else 1L) else 0L
         return Decimal(quotient + up, decimals)
-    }
-
-    /** This number × 100 as a whole number (manat → qəpik, halves up), or null when it does not fit. */
-    fun hundredths(): Long? {
-        val r = rounded(2)
-        val factor = pow10(2 - r.scale)
-        if (abs(r.unscaled) > Long.MAX_VALUE / factor) return null
-        return r.unscaled * factor
     }
 
     fun toDouble(): Double = toString().toDouble()

@@ -12,6 +12,13 @@ export interface ConversationParties {
 export const PREVIEW_MAX = 80;
 export const PAGE_SIZE = 30;
 export const RATE_LIMIT_PER_MIN = 30;
+/** New threads one buyer may open; writing in existing ones is not affected. */
+export const NEW_CONVERSATIONS_PER_HOUR = 20;
+export const NEW_CONVERSATIONS_PER_DAY = 60;
+
+/** Fixed previews of media messages; the clients and the Russian notification translate these exact texts. */
+export const VOICE_PREVIEW = 'Səsli mesaj';
+export const IMAGE_PREVIEW = 'Şəkil';
 
 export function participantRole(conv: ConversationParties | undefined, userId: string): ParticipantRole | null {
   if (!conv) return null;
@@ -79,8 +86,8 @@ export function messagingRestriction(
 
 /** Short single-line text shown in inbox rows and push notifications. */
 export function buildPreview(type: MessageType, body: string | null, max = PREVIEW_MAX): string {
-  if (type === 'voice') return 'Səsli mesaj';
-  if (type === 'image') return 'Şəkil';
+  if (type === 'voice') return VOICE_PREVIEW;
+  if (type === 'image') return IMAGE_PREVIEW;
   const line = (body ?? '').replace(/\s+/g, ' ').trim();
   const chars = Array.from(line);
   return chars.length <= max ? line : `${chars.slice(0, max - 1).join('')}…`;

@@ -41,6 +41,29 @@ export function areaRangesFromSot(minSot: number | undefined, maxSot: number | u
   ];
 }
 
+export interface UnitPriceFilter { unit: string; minQ?: number; maxQ?: number }
+
+/** Units that measure the same thing: how many of the smaller unit (sot, kq) one of the larger holds. */
+export const LARGE_UNITS = {
+  ha: { base: 'sot', size: SOT_PER_HECTARE },
+  ton: { base: 'kq', size: 1000 },
+} as const;
+
+/** The unit price range in every compatible unit, so 100 ₼ per sot also finds land priced per hectare. */
+export function unitPriceRanges(f: UnitPriceFilter): UnitPriceFilter[] {
+  const range = (unit: string, factor: number) => ({
+    unit,
+    // Prices are whole qəpik: rounding inwards keeps the bound exact.
+    minQ: f.minQ === undefined ? undefined : Math.ceil(f.minQ * factor),
+    maxQ: f.maxQ === undefined ? undefined : Math.floor(f.maxQ * factor),
+  });
+  for (const [large, { base, size }] of Object.entries(LARGE_UNITS)) {
+    if (f.unit === base) return [f, range(large, size)];
+    if (f.unit === large) return [f, range(base, 1 / size)];
+  }
+  return [f];
+}
+
 export interface SearchFilterSpec {
   category?: 'land' | 'machinery' | 'market' | 'service';
   dealType?: 'sale' | 'rent';
@@ -48,7 +71,7 @@ export interface SearchFilterSpec {
   districtId?: number;
   priceTotalMinQ?: number;
   priceTotalMaxQ?: number;
-  unitPrice?: { unit: string; minQ?: number; maxQ?: number };
+  unitPrice?: UnitPriceFilter;
   /** Empty when there is no area filter; otherwise a listing matches if it falls in any range. */
   areaRanges: AreaRange[];
   features: LandFeature[];

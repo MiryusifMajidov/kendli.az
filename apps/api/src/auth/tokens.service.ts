@@ -4,7 +4,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { Redis } from 'ioredis';
 import { REDIS } from '../redis/redis.module.js';
 import { DB, type Database } from '../database/database.module.js';
-import { accountStatus } from './auth.guard.js';
+import { accountStatus, endSessions, sessionEpoch } from './auth.guard.js';
 
 const REFRESH_TTL_S = 90 * 24 * 3600;
 /**
@@ -15,6 +15,8 @@ export const REFRESH_GRACE_S = 5 * 60;
 
 export interface AccessClaims {
   sub: string;
+  /** Session epoch the token belongs to (see sessionEpoch); missing means 0. */
+  epoch?: number;
 }
 
 /** Short-lived JWT access tokens plus rotating opaque refresh tokens kept (hashed) in Redis. */
@@ -27,16 +29,24 @@ export class TokensService {
   ) {}
 
   async issue(userId: string) {
+    return this.issueFor(userId, await sessionEpoch(this.redis, userId));
+  }
+
+  /** Epoch 0 is left out, so tokens made before epochs existed and these look the same. */
+  private async issueFor(userId: string, epoch: number) {
     const refreshToken = randomBytes(32).toString('base64url');
-    await this.redis.set(`refresh:${this.sha(refreshToken)}`, userId, 'EX', REFRESH_TTL_S);
-    return { accessToken: await this.jwt.signAsync({ sub: userId } satisfies AccessClaims), refreshToken, expiresIn: 3600 };
+    await this.redis.set(`refresh:${this.sha(refreshToken)}`, epoch ? `${userId}:${epoch}` : userId, 'EX', REFRESH_TTL_S);
+    const claims: AccessClaims = epoch ? { sub: userId, epoch } : { sub: userId };
+    return { accessToken: await this.jwt.signAsync(claims), refreshToken, expiresIn: 3600 };
   }
 
   async rotate(refreshToken: string) {
     const key = `refresh:${this.sha(refreshToken)}`;
-    const userId = await this.redis.get(key);
-    if (!userId) throw new UnauthorizedException({ code: 'refresh_invalid' });
-    if ((await accountStatus(this.db, this.redis, userId)) !== 'ok') {
+    const stored = await this.redis.get(key);
+    if (!stored) throw new UnauthorizedException({ code: 'refresh_invalid' });
+    const [userId, storedEpoch] = stored.split(':') as [string, string | undefined];
+    const epoch = Number(storedEpoch ?? 0);
+    if (epoch !== (await sessionEpoch(this.redis, userId)) || (await accountStatus(this.db, this.redis, userId)) !== 'ok') {
       await this.redis.del(key);
       throw new UnauthorizedException({ code: 'refresh_invalid' });
     }
@@ -44,11 +54,17 @@ export class TokensService {
     // 0 means the key is gone (signed out meanwhile) or already in its grace period; only the first is an error.
     const shortened = await this.redis.expire(key, REFRESH_GRACE_S, 'LT');
     if (!shortened && !(await this.redis.exists(key))) throw new UnauthorizedException({ code: 'refresh_invalid' });
-    return this.issue(userId);
+    // The token's own epoch: if everything is signed out at this moment, the new pair is dead too.
+    return this.issueFor(userId, epoch);
   }
 
   async revoke(refreshToken: string) {
     await this.redis.del(`refresh:${this.sha(refreshToken)}`);
+  }
+
+  /** Ends every session of the user, access tokens included. */
+  async revokeAll(userId: string) {
+    await endSessions(this.redis, userId);
   }
 
   private sha(v: string) {

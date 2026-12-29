@@ -51,9 +51,9 @@ import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.AlertDialog
+import az.sifte.core.designsystem.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
+import az.sifte.core.designsystem.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -332,6 +332,7 @@ private fun SignedInProfile(nav: NavController, state: ProfileUiState, vm: Profi
     if (editingName) {
         NameDialog(
             initial = me.name.orEmpty(),
+            verified = state.isVerified,
             saving = state.savingName,
             onSave = { vm.saveName(it); editingName = false },
             onDismiss = { editingName = false },
@@ -641,7 +642,7 @@ private fun RowAction(icon: ImageVector, label: String, onClick: () -> Unit, mod
 }
 
 @Composable
-private fun NameDialog(initial: String, saving: Boolean, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+private fun NameDialog(initial: String, verified: Boolean, saving: Boolean, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf(initial) }
     val valid = name.trim().length in 1..ProfileViewModel.NAME_MAX
     AlertDialog(
@@ -661,6 +662,11 @@ private fun NameDialog(initial: String, saving: Boolean, onSave: (String) -> Uni
                     label = { Text(stringResource(Res.string.profile_name_label)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                // The ID was checked against the old name.
+                if (verified) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(stringResource(Res.string.profile_name_verified_warning), style = MaterialTheme.typography.bodyLarge, color = SifteColors.Danger)
+                }
             }
         },
         confirmButton = {

@@ -1,5 +1,6 @@
 package az.sifte.feature.profile
 
+import androidx.compose.material.icons.outlined.Devices
 import az.sifte.core.ui.appLanguage
 import az.sifte.feature.profile.res.*
 import androidx.compose.foundation.background
@@ -65,6 +66,7 @@ fun SettingsScreen(nav: NavController) {
     val promotions = clientConfig().promotions
     var deleteStep by rememberSaveable { mutableStateOf(0) }
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    var confirmSignOutAll by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state.leftAccount) { if (state.leftAccount) nav.popBackStack() }
     val errorText = state.error?.let { stringResource(it.messageRes()) }
@@ -144,6 +146,8 @@ fun SettingsScreen(nav: NavController) {
                     if (state.signedIn) {
                         MenuRow(Icons.AutoMirrored.Outlined.Logout, stringResource(Res.string.profile_sign_out), { confirmSignOut = true })
                         HorizontalDivider(color = SifteColors.Line)
+                        MenuRow(Icons.Outlined.Devices, stringResource(Res.string.profile_sign_out_all), { confirmSignOutAll = true })
+                        HorizontalDivider(color = SifteColors.Line)
                         MenuRow(Icons.Outlined.DeleteForever, stringResource(Res.string.profile_delete_account), { deleteStep = 1 }, tint = SifteColors.Danger)
                     } else {
                         MenuRow(Icons.AutoMirrored.Outlined.Login, stringResource(Res.string.profile_sign_in), { nav.navigate(LoginRoute) })
@@ -170,6 +174,15 @@ fun SettingsScreen(nav: NavController) {
             confirmText = stringResource(Res.string.profile_sign_out),
             onConfirm = { confirmSignOut = false; vm.signOut() },
             onDismiss = { confirmSignOut = false },
+        )
+    }
+    if (confirmSignOutAll) {
+        ConfirmDialog(
+            title = stringResource(Res.string.profile_sign_out_all_title),
+            body = stringResource(Res.string.profile_sign_out_all_body),
+            confirmText = stringResource(Res.string.profile_sign_out_all_confirm),
+            onConfirm = { confirmSignOutAll = false; vm.signOutEverywhere() },
+            onDismiss = { confirmSignOutAll = false },
         )
     }
     when (deleteStep) {

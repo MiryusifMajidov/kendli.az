@@ -1,10 +1,17 @@
-import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { and, countDistinct, eq, inArray, isNull, or } from 'drizzle-orm';
+import {
+  BadRequestException, ConflictException, HttpException, HttpStatus, Inject, Injectable, NotFoundException,
+} from '@nestjs/common';
+import { and, countDistinct, eq, inArray, isNull, lte, or } from 'drizzle-orm';
+import type { Redis } from 'ioredis';
 import { DB, type Database } from '../database/database.module.js';
 import {
   comments, conversations, listingFlags, listings, messages, reports, users,
 } from '../database/schema/index.js';
-import { AUTO_HIDE_REPORT_COUNT, FlagCodes } from './moderation.constants.js';
+import { takeRateLimitSlot } from '../engagement/rate-limit.js';
+import { REDIS } from '../redis/redis.module.js';
+import {
+  AUTO_HIDE_MIN_ACCOUNT_AGE_DAYS, AUTO_HIDE_REPORT_COUNT, FlagCodes, REPORTS_PER_HOUR,
+} from './moderation.constants.js';
 import type { CreateReportInput } from './moderation.dto.js';
 import type { ReportTargetType } from './moderation.rules.js';
 
@@ -12,11 +19,14 @@ type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 @Injectable()
 export class ReportsService {
-  constructor(@Inject(DB) private readonly db: Database) {}
+  constructor(@Inject(DB) private readonly db: Database, @Inject(REDIS) private readonly redis: Redis) {}
 
   async create(reporterId: string, input: CreateReportInput) {
     const targetUserId = await this.resolveTargetOwner(reporterId, input.targetType, input.targetId);
     if (targetUserId === reporterId) throw new BadRequestException({ code: 'cannot_report_self' });
+    if (!(await takeRateLimitSlot(this.redis, `rl:report:${reporterId}`, REPORTS_PER_HOUR, 3600))) {
+      throw new HttpException({ code: 'report_rate_limited' }, HttpStatus.TOO_MANY_REQUESTS);
+    }
 
     return this.db.transaction(async (tx) => {
       // Serialise concurrent reports on one listing so the auto-hide threshold is counted exactly once.
@@ -86,11 +96,26 @@ export class ReportsService {
     return ownerId;
   }
 
+  /**
+   * Only established, usable accounts count, so a few accounts made for the purpose cannot take a listing down.
+   * Reports from the others still reach the moderators.
+   */
   private async autoHideIfNeeded(tx: Tx, listingId: string): Promise<boolean> {
+    const createdBefore = new Date(Date.now() - AUTO_HIDE_MIN_ACCOUNT_AGE_DAYS * 24 * 3600 * 1000);
     const [{ reporters }] = await tx
       .select({ reporters: countDistinct(reports.reporterId) })
       .from(reports)
-      .where(and(eq(reports.targetType, 'listing'), eq(reports.targetId, listingId), eq(reports.status, 'open')));
+      .innerJoin(users, eq(users.id, reports.reporterId))
+      .where(
+        and(
+          eq(reports.targetType, 'listing'),
+          eq(reports.targetId, listingId),
+          eq(reports.status, 'open'),
+          lte(users.createdAt, createdBefore),
+          isNull(users.blockedAt),
+          isNull(users.deletedAt),
+        ),
+      );
     if (reporters < AUTO_HIDE_REPORT_COUNT) return false;
 
     const hidden = await tx

@@ -55,6 +55,8 @@ export class NotificationsService {
       ...text,
       data: { ...data, type: params.type, notificationId: row.id },
       channelId: pushChannel(params.type),
+      // One entry per conversation in the notification shade.
+      tag: params.type === 'message' ? data.conversationId : undefined,
     });
   }
 

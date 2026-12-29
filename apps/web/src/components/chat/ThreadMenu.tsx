@@ -8,8 +8,14 @@ import { networkFail } from "@/lib/network-fail";
 
 type Reason = "fraud" | "offensive" | "fake" | "other";
 
-/** "⋯" menu in the thread header: report or block the other person. */
-export function ThreadMenu({ s, otherUserId, onBlocked }: { s: InboxStrings; otherUserId: string; onBlocked: () => void }) {
+/** "⋯" menu in the thread header: report, block or unblock the other person. */
+export function ThreadMenu({ s, otherUserId, blocked, onBlocked, onUnblock }: {
+  s: InboxStrings;
+  otherUserId: string;
+  blocked: boolean;
+  onBlocked: () => void;
+  onUnblock: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useState<"report" | "block" | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -49,9 +55,9 @@ export function ThreadMenu({ s, otherUserId, onBlocked }: { s: InboxStrings; oth
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7" /></svg>
             {s.report}
           </button>
-          <button type="button" className={`${item} text-danger`} onClick={() => { setOpen(false); setDialog("block"); }}>
+          <button type="button" className={`${item} ${blocked ? "" : "text-danger"}`} onClick={() => { setOpen(false); if (blocked) onUnblock(); else setDialog("block"); }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m4.9 4.9 14.2 14.2" /></svg>
-            {s.block}
+            {blocked ? s.unblock : s.block}
           </button>
         </div>
       )}

@@ -1,5 +1,6 @@
 package az.sifte.feature.detail
 
+import az.sifte.core.model.isVerified
 import az.sifte.core.ui.rememberPlatformActions
 import az.sifte.core.ui.appLanguage
 import org.jetbrains.compose.resources.StringResource
@@ -63,9 +64,9 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.AlertDialog
+import az.sifte.core.designsystem.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
+import az.sifte.core.designsystem.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -622,7 +623,7 @@ private fun SellerCard(full: FullListing, onOpen: () -> Unit) {
                     fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = SifteColors.Ink,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                if (seller.verifiedLevel > 0) VerifiedMark()
+                if (isVerified(seller.verifiedLevel)) VerifiedMark()
                 yearOf(seller.memberSince)?.let {
                     Text(stringResource(Res.string.detail_member_since, it), color = SifteColors.Muted, fontSize = 16.sp)
                 }
@@ -730,7 +731,7 @@ private fun CommentRow(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(name, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = SifteColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     if (author.isSeller) Badge(stringResource(Res.string.detail_seller_tag), SifteColors.Field)
-                    if (author.verifiedLevel > 0) Icon(Icons.Outlined.Verified, contentDescription = stringResource(Res.string.detail_verified), tint = SifteColors.Verify, modifier = Modifier.size(18.dp))
+                    if (isVerified(author.verifiedLevel)) Icon(Icons.Outlined.Verified, contentDescription = stringResource(Res.string.detail_verified), tint = SifteColors.Verify, modifier = Modifier.size(18.dp))
                 }
                 parseIsoMillis(comment.createdAt)?.let {
                     Text(ageText(ageOf(it, nowMillis())), color = SifteColors.Muted, fontSize = 14.sp)

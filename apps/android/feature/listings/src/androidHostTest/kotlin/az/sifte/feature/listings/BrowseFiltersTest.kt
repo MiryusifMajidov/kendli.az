@@ -1,5 +1,6 @@
 package az.sifte.feature.listings
 
+import az.sifte.core.navigation.BrowseMapRoute
 import az.sifte.core.model.Category
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -67,6 +68,55 @@ class BrowseFiltersTest {
 
         val withoutUnit = BrowseFilters(Category.Land, unitPriceMax = 400.0).searchParams()
         assertFalse("unitPriceMax" in withoutUnit)
+    }
+
+    @Test
+    fun `sorting by unit price always names a unit`() {
+        val sorted = BrowseSort.UnitPriceAsc
+        assertEquals("sot", BrowseFilters(Category.Land, sort = sorted).searchParams()["unit"])
+        assertEquals("kq", BrowseFilters(Category.Market, sort = sorted).searchParams()["unit"])
+        assertEquals("ha", BrowseFilters(Category.Land, unit = "ha", sort = sorted).searchParams()["unit"])
+        val animals = BrowseFilters(Category.Market, tile = MarketTile.Animal, tileTarget = TileTarget(unit = "bas"), sort = sorted)
+        assertEquals("bas", animals.searchParams()["unit"])
+        assertFalse("unit" in BrowseFilters(Category.Land).searchParams())
+        // A saved search has no order, so the unit stays only where it filters.
+        assertFalse("unit" in BrowseFilters(Category.Land, unit = "ha", sort = sorted).toSavedQuery())
+        assertTrue("unit" in BrowseFilters(Category.Land, unit = "ha", unitPriceMax = 5.0, sort = sorted).toSavedQuery())
+        assertTrue("unit" in animals.toSavedQuery())
+    }
+
+    @Test
+    fun `the map gets the filters of the list`() {
+        val f = BrowseFilters(Category.Land, q = "Quba & bağ", districtId = 12, priceMax = 5000.5, features = setOf(LandFeature.HasWater), sort = BrowseSort.PriceAsc)
+        val route = mapRouteOf(f)
+        assertEquals("land", route.category)
+        assertEquals(
+            mapOf("q" to "Quba & bağ", "districtId" to "12", "priceMax" to "5000.5", "features" to "hasWater"),
+            mapFiltersOf(route),
+        )
+        assertNull(mapRouteOf(BrowseFilters(Category.Service)).filters)
+        assertTrue(mapFiltersOf(BrowseMapRoute("land", "broken")).isEmpty())
+    }
+
+    @Test
+    fun `prices follow the money rule and areas do not`() {
+        assertEquals(45_000.0, parseMoney("45.000")!!, 0.0)
+        assertEquals(12.5, parseMoney("12,50")!!, 0.0)
+        assertEquals(0.0, parseMoney("0")!!, 0.0)
+        assertNull(parseMoney("12,345,6"))
+        assertNull(parseMoney("20 000 000"))
+        assertEquals(1.125, parseAmount("1,125")!!, 0.0)
+        // What a price field is filled with reads back as the same amount.
+        assertEquals(listOf(1.13, 0.55, 12.5, 45_000.0), listOf(1.125, 0.55, 12.5, 45_000.0).map { parseMoney(plainMoney(it)) })
+    }
+
+    @Test
+    fun `districts are found without Azerbaijani letters`() {
+        val all = listOf(District(1, "Şəki"), District(2, "Gəncə"), District(3, "Quba"))
+        assertEquals(listOf(1), filterDistricts(all, " seki ").map { it.id })
+        assertEquals(listOf(2), filterDistricts(all, "GƏN").map { it.id })
+        assertEquals(all, filterDistricts(all, ""))
+        assertTrue(filterDistricts(all, "xyz").isEmpty())
     }
 
     @Test

@@ -2,6 +2,7 @@ package az.sifte.feature.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import az.sifte.core.model.isVerified
 import az.sifte.core.network.SessionManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -51,7 +52,7 @@ data class ProfileUiState(
     /** Pull to refresh is running. */
     val refreshing: Boolean = false,
 ) {
-    val isVerified: Boolean get() = (me?.verifiedLevel ?: 0) >= 2
+    val isVerified: Boolean get() = isVerified(me?.verifiedLevel ?: 0)
 }
 
 class ProfileViewModel(
@@ -247,8 +248,11 @@ class ProfileViewModel(
         _state.update { it.copy(savingName = true) }
         viewModelScope.launch {
             try {
+                val wasVerified = _state.value.isVerified
                 val me = api.updateMe(UpdateMeBody(name = clean))
                 _state.update { it.copy(me = me, savingName = false, notice = ProfileNotice.NameSaved) }
+                // A new name ends the ID check, so the steps to the mark show again.
+                if (wasVerified) runCatching { api.verification() }.onSuccess { v -> _state.update { it.copy(verification = v) } }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

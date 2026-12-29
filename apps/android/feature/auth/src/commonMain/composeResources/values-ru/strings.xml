@@ -58,6 +58,7 @@
     <string name="auth_error_too_many_attempts">Слишком много неверных попыток. Запросите новый код.</string>
     <string name="auth_error_blocked">Ваш аккаунт заблокирован. Напишите нам, и мы поможем.</string>
     <string name="auth_error_name_invalid">Введите имя (не больше 80 букв).</string>
+    <string name="auth_error_name_not_allowed">Такое имя не подходит. Напишите своё имя.</string>
     <string name="auth_error_options">Не удалось открыть вход. Проверьте интернет и попробуйте снова.</string>
     <string name="auth_error_login_disabled">Вход пока не работает. Попробуйте чуть позже.</string>
     <string name="auth_error_google_no_account">На телефоне нет аккаунта Google. Добавьте его в настройках телефона и попробуйте снова.</string>

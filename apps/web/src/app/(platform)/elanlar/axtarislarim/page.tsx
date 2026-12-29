@@ -45,7 +45,7 @@ async function SavedList() {
     }),
     getDistricts(lang),
   ]);
-  const dateFmt = new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "az-AZ", { day: "numeric", month: "long", year: "numeric" });
+  const dateFmt = new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "az-AZ", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Baku" });
 
   return (
     <>

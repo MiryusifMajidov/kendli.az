@@ -24,16 +24,19 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import az.sifte.core.model.isVerified
+import az.sifte.core.designsystem.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
+import az.sifte.core.designsystem.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import az.sifte.core.designsystem.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -67,6 +70,8 @@ import az.sifte.feature.feed.res.*
 @Composable
 internal fun CommentsSheet(
     ui: CommentsUi,
+    /** Failed comments and deletes are reported inside the sheet: it covers the feed's own messages. */
+    snackbar: SnackbarHostState,
     count: Int?,
     signedIn: Boolean,
     onDismiss: () -> Unit,
@@ -132,6 +137,7 @@ internal fun CommentsSheet(
                         }
                     }
                 }
+                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
             }
 
             HorizontalDivider(color = SifteColors.Line)

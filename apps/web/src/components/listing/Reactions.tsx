@@ -119,7 +119,7 @@ export function ReactionButtons({
           {save}
           <span className="max-w-16 text-center text-[13px] font-bold leading-tight text-ink-2" aria-hidden="true">{state.saved ? s.saved : s.save}</span>
         </div>
-        {note && <div className="absolute left-1/2 top-full z-10 mt-2 w-64 -translate-x-1/2 rounded-xl border border-line bg-white p-3 shadow-lg">{note}</div>}
+        {note && <div className="absolute left-1/2 z-10 w-64 max-sm:bottom-full max-sm:mb-2 sm:top-full sm:mt-2 -translate-x-1/2 rounded-xl border border-line bg-white p-3 shadow-lg">{note}</div>}
       </>
     );
   }
@@ -163,7 +163,7 @@ export function ShareButton({ listingId, title, s, look = "card" }: { listingId:
         {look === "card" && <span className="sr-only sm:not-sr-only">{s.share}</span>}
       </button>
       {look === "rail" && <span className="max-w-16 text-center text-[13px] font-bold leading-tight text-ink-2" aria-hidden="true">{s.share}</span>}
-      <span role="status" className={status ? "absolute right-0 top-full z-10 mt-2 whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white" : "sr-only"}>
+      <span role="status" className={status ? `absolute right-0 z-10 ${look === "rail" ? "max-sm:bottom-full max-sm:mb-2 sm:top-full sm:mt-2" : "top-full mt-2"} whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white` : "sr-only"}>
         {status}
       </span>
     </div>

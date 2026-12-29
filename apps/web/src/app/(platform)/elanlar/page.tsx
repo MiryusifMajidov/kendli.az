@@ -17,7 +17,19 @@ import { getLang, t, type Lang } from "@/i18n";
 import { browse, fill, type BrowseStrings } from "@/i18n/browse";
 import { common } from "@/i18n/common";
 
-export const metadata: Metadata = { title: browse.az.metaTitle };
+/** One address per category for search engines: filters, sorting and "load more" pages point to it. */
+export async function generateMetadata({ searchParams }: PageProps<"/elanlar">): Promise<Metadata> {
+  const [sp, s] = await Promise.all([searchParams, t(browse)]);
+  const { q, category } = parseFilters(sp);
+  const title = category ? categoryHeading(s, category) : s.metaTitle;
+  const description = category && { land: s.metaDescLand, machinery: s.metaDescMachinery, market: s.metaDescMarket, service: s.metaDescService }[category];
+  return {
+    title,
+    ...(description ? { description } : {}),
+    // The heading repeats the typed text, so text searches stay out of search engines.
+    ...(q ? { robots: { index: false, follow: true } } : { alternates: { canonical: category ? `/elanlar?category=${category}` : "/elanlar" } }),
+  };
+}
 
 export default function ListingsPage({ searchParams }: PageProps<"/elanlar">) {
   return (

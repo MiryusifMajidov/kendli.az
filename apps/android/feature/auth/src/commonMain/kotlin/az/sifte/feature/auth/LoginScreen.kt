@@ -715,6 +715,7 @@ private fun authErrorMessage(error: AuthError, resendSeconds: Int): String = whe
     AuthError.TooManyAttempts -> stringResource(Res.string.auth_error_too_many_attempts)
     AuthError.Blocked -> stringResource(Res.string.auth_error_blocked)
     AuthError.NameInvalid -> stringResource(Res.string.auth_error_name_invalid)
+    AuthError.NameNotAllowed -> stringResource(Res.string.auth_error_name_not_allowed)
     AuthError.GoogleNoAccount -> stringResource(Res.string.auth_error_google_no_account)
     AuthError.GoogleUnavailable -> stringResource(Res.string.auth_error_google_unavailable)
     AuthError.GoogleFailed -> stringResource(Res.string.auth_error_google_failed)

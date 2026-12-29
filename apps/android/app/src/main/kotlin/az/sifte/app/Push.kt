@@ -222,7 +222,8 @@ class Push(
         const val KEY_CONFIG = "config"
         const val KEY_TOKEN = "token"
         const val KEY_ASKED = "asked"
-        const val NOTIFICATION_ID = 1
+        /** Firebase shows background pushes under 0 and the server's tag (the chat), so both kinds replace each other. */
+        const val NOTIFICATION_ID = 0
         const val UNREGISTER_TIMEOUT_MS = 5_000L
     }
 }

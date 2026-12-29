@@ -10,6 +10,8 @@ enum class FeedMessage {
     NotFound,
     RateLimited,
     ContactRateLimited,
+    /** Too many new chats; writing in the existing ones still works. */
+    ConversationRateLimited,
     /** A sample listing: the seller has no phone. */
     DemoListing,
     /** The seller signed up without a phone number: only chat reaches them. */
@@ -31,6 +33,7 @@ fun messageOf(error: Throwable): FeedMessage = when (error) {
     is ApiException -> when (error.code) {
         "listing_not_found", "listing_unavailable" -> FeedMessage.NotFound
         "contact_rate_limited" -> FeedMessage.ContactRateLimited
+        "conversation_rate_limited" -> FeedMessage.ConversationRateLimited
         "demo_listing" -> FeedMessage.DemoListing
         "no_phone" -> FeedMessage.NoPhone
         "rate_limited" -> FeedMessage.RateLimited

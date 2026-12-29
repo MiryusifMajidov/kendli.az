@@ -37,7 +37,10 @@ function sanitize(input: unknown): CreateListingPayload | null {
   const amountQ = num(i.amountQ);
   const quantity = num(i.quantity);
   const title = str(i.title, 60);
-  if (!unit || !CATEGORY_UNITS[category].includes(unit) || !amountQ || !Number.isInteger(amountQ) || amountQ <= 0 || !quantity || quantity <= 0 || !title) return null;
+  // Only services may be posted without a price.
+  const negotiable = category === "service" && i.priceMode === "negotiable";
+  const priced = !!amountQ && Number.isInteger(amountQ) && amountQ > 0 && !!quantity && quantity > 0;
+  if (!unit || !CATEGORY_UNITS[category].includes(unit) || !(negotiable || priced) || !title) return null;
   const loc = obj(i.location);
   const lat = num(loc.lat);
   const lng = num(loc.lng);
@@ -50,9 +53,9 @@ function sanitize(input: unknown): CreateListingPayload | null {
     description: str(i.description, 1000) ?? "",
     typeId: num(i.typeId),
     otherText: str(i.otherText, 40),
-    priceMode: i.priceMode === "unit" ? "unit" : "total",
-    amountQ,
-    quantity,
+    priceMode: negotiable ? "negotiable" : i.priceMode === "unit" ? "unit" : "total",
+    amountQ: negotiable ? undefined : amountQ,
+    quantity: negotiable ? undefined : quantity,
     unit,
     districtId: num(i.districtId),
     village: str(i.village, 80),

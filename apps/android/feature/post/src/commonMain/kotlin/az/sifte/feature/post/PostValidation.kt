@@ -1,5 +1,6 @@
 package az.sifte.feature.post
 
+import az.sifte.core.model.parseManatText
 import az.sifte.core.model.Decimal
 import az.sifte.core.model.PriceMode
 import az.sifte.core.model.PriceResult
@@ -46,18 +47,11 @@ enum class FieldError { Required, TooShort, TooLong, Invalid, TooManyDecimals, T
 
 /** Money: integer qəpik everywhere (1 ₼ = 100 q). */
 object Qepik {
-    /**
-     * "425" → 42 500, "425,5" → 42 550, "85 000" → 8 500 000. Manat × 100, rounded half-up to a whole qəpik.
-     * Returns null for anything that is not a positive amount.
-     */
-    fun fromManatText(text: String): Long? {
-        val n = parseDecimal(text) ?: return null
-        if (n.signum() <= 0) return null
-        return n.hundredths()?.takeIf { it in 1..Long.MAX_VALUE / 2 }
-    }
+    /** "425" → 42 500, "425,5" → 42 550, "85 000" and "85.000" → 8 500 000. Null for anything that is not a positive amount. */
+    fun fromManatText(text: String): Long? = parseManatText(text)?.takeIf { it > 0 }
 }
 
-/** Accepts digits with a comma or dot as the decimal mark and spaces as thousands separators. */
+/** Quantities, not money: digits with a comma or dot as the decimal mark and spaces as thousands separators. */
 internal fun parseDecimal(text: String): Decimal? {
     val clean = text.trim().replace(" ", "").replace(" ", "").replace(',', '.')
     if (clean.isEmpty() || !clean.matches(Regex("""\d+(\.\d*)?|\.\d+"""))) return null
@@ -103,6 +97,10 @@ object PostValidation {
         val quantity = quantityOf(draft) ?: return null
         return derivePrice(draft.effectivePriceMode, amountQ, quantity)
     }
+
+    /** A price is typed but is not an amount of money. */
+    fun priceUnreadable(draft: PostDraft): Boolean =
+        !draft.isNegotiable && draft.priceText.isNotBlank() && Qepik.fromManatText(draft.priceText) == null
 
     fun priceError(draft: PostDraft): FieldError? {
         if (draft.priceText.isBlank()) return FieldError.Required

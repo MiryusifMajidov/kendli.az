@@ -110,6 +110,8 @@ data class PostDraft(
     val district: District? = null,
     val village: String = "",
     @Serializable(with = LatLngSerializer::class) val point: LatLng? = null,
+    /** [point] is the phone's own position ("Mənim yerim"), not a pin placed by hand. */
+    val pointFromPhone: Boolean = false,
     /** Land only: the plot outline the seller drew, corner by corner (open ring, at most 200 corners). */
     val boundary: List<@Serializable(with = LatLngSerializer::class) LatLng> = emptyList(),
 ) {
@@ -166,7 +168,9 @@ data class PostDraft(
             priceMode = if (newCategory == PostCategory.Service) PriceMode.Unit else PriceMode.Total,
             district = district,
             village = village,
-            point = point,
+            // The exact position of the phone is for land only.
+            point = if (pointFromPhone) point?.let { pinFor(newCategory, it) } else point,
+            pointFromPhone = pointFromPhone,
             boundary = boundary,
         )
 

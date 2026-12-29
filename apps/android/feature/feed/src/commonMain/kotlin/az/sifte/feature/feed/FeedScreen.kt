@@ -155,12 +155,14 @@ fun FeedScreen(nav: NavController, vm: FeedViewModel = koinViewModel()) {
             nav = nav,
         )
 
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).imePadding().padding(bottom = 8.dp))
+        // The comments sheet shows the messages itself while it is open.
+        if (state.comments == null) SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).imePadding().padding(bottom = 8.dp))
     }
 
     state.comments?.let { comments ->
         CommentsSheet(
             ui = comments,
+            snackbar = snackbar,
             count = state.reactions[comments.listingId]?.comments,
             signedIn = state.signedIn,
             onDismiss = vm::closeComments,

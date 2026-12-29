@@ -72,7 +72,8 @@ class SifteHttp internal constructor(val baseUrl: String, private val session: S
                         session.refreshed(current, result)?.toBearer()
                     }
                 }
-                sendWithoutRequest { request -> !request.url.toString().contains("/auth/") }
+                // Of the auth endpoints only the one that ends every session needs to know who is asking.
+                sendWithoutRequest { request -> request.url.toString().let { "/auth/" !in it || it.endsWith("/auth/logout-all") } }
             }
         }
         defaultRequest { url(baseUrl.trimEnd('/') + "/") }

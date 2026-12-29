@@ -1,6 +1,7 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import type { Redis } from 'ioredis';
 import { asc, eq, getTableColumns, sql } from 'drizzle-orm';
 import { DB, type Database } from '../database/database.module.js';
 import {
@@ -9,6 +10,7 @@ import {
 import { optionalUserId } from '../common/optional-user.js';
 import type { Env } from '../config/env.js';
 import { boundaryFromGeoJson, sotFromSquareMeters } from '../listings/boundary.js';
+import { REDIS } from '../redis/redis.module.js';
 import { canViewListing, photoUrls } from './search.rules.js';
 
 const detailTables = {
@@ -38,13 +40,14 @@ export class ListingDetailService {
     @Inject(DB) private readonly db: Database,
     private readonly jwt: JwtService,
     config: ConfigService<Env, true>,
+    @Inject(REDIS) private readonly redis: Redis,
   ) {
     this.publicBase = config.get('S3_PUBLIC_BASE', { infer: true });
   }
 
   /** The endpoint is public; a token only matters for owners previewing their own non-active listing. */
   viewerIdFrom(authorization: string | undefined): Promise<string | undefined> {
-    return optionalUserId(this.jwt, authorization);
+    return optionalUserId(this.jwt, authorization, this.redis);
   }
 
   async getFull(id: string, viewerId: string | undefined) {

@@ -38,8 +38,8 @@
   handle /media/* {
     uri strip_prefix /media
     @public path_regexp ^/[a-z0-9.-]+/(listings/[0-9a-f-]+/[0-9a-f-]+/(1600|960|400)[.]webp|avatars/[0-9a-f-]+/[0-9a-f-]+[.]webp|voice/[0-9a-f-]+/[0-9a-f-]+[.](m4a|aac|ogg|webm|mp3))$
+    # No Cache-Control here: it would also land on errors. MediaService.put stores the one-year header on every public object.
     handle @public {
-      header Cache-Control "public, max-age=31536000, immutable"
       reverse_proxy storage:8333
     }
     handle {

@@ -1,6 +1,7 @@
 package az.sifte.feature.detail
 
 import org.jetbrains.compose.resources.StringResource
+import az.sifte.core.model.isVerified
 import az.sifte.feature.detail.res.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -160,7 +161,7 @@ private fun ProfileHeader(profile: PublicProfile) {
                     profile.name?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.detail_user),
                     style = MaterialTheme.typography.titleLarge, fontSize = 21.sp, color = SifteColors.Ink,
                 )
-                if (profile.verifiedLevel > 0) VerifiedMark()
+                if (isVerified(profile.verifiedLevel)) VerifiedMark()
                 yearOf(profile.memberSince)?.let {
                     Text(stringResource(Res.string.detail_member_since, it), color = SifteColors.Muted, fontSize = 16.sp)
                 }

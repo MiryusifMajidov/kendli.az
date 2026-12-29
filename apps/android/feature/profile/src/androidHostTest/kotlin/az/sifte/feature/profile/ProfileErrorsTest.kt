@@ -12,6 +12,8 @@ class ProfileErrorsTest {
         assertEquals(ProfileError.SoldTextFrozen, profileErrorOf(ApiException(409, "listing_sold")))
         assertEquals(ProfileError.NotActive, profileErrorOf(ApiException(422, "listing_not_active")))
         assertEquals(ProfileError.PriceInvalid, profileErrorOf(ApiException(422, "invalid_price")))
+        assertEquals(ProfileError.NameNotAllowed, profileErrorOf(ApiException(422, "name_not_allowed")))
+        assertEquals(ProfileError.NameNotAllowed, profileErrorOf(ApiException(400, "name_not_allowed")))
         assertEquals(ProfileError.Blocked, profileErrorOf(ApiException(403, "user_blocked")))
         assertEquals(ProfileError.ImageTooLarge, profileErrorOf(ApiException(413, "file_too_large")))
         assertEquals(ProfileError.ImageType, profileErrorOf(ApiException(400, "unsupported_media_type")))

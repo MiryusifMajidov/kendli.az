@@ -1,5 +1,7 @@
 package az.sifte.feature.listings
 
+import az.sifte.core.model.parseManatText
+import az.sifte.core.model.foldAz
 import az.sifte.core.model.Decimal
 import az.sifte.core.model.Category
 import az.sifte.core.model.ListingCard
@@ -119,6 +121,8 @@ data class BrowseFilters(
     val effectiveTypeId: Int? get() = tileTarget?.typeId ?: typeId
     /** The unit price filter needs a unit; the tile's unit applies when the user chose none. */
     val effectiveUnit: String? get() = unit?.takeIf { hasUnitPrice } ?: tileTarget?.unit ?: unit
+    /** Unit prices compare only within one kind of unit (the API converts sot ↔ ha and kq ↔ ton), so that sort needs one. */
+    private val searchUnit: String? get() = effectiveUnit ?: if (sort == BrowseSort.UnitPriceAsc) unitsFor(category).first() else null
 
     /** Filters set inside the "Filtr" sheet, for the badge on its button. */
     val activeCount: Int
@@ -144,7 +148,7 @@ data class BrowseFilters(
         districtId?.let { put("districtId", it.toString()) }
         priceMin?.let { put("priceMin", plain(it)) }
         priceMax?.let { put("priceMax", plain(it)) }
-        val unit = effectiveUnit
+        val unit = searchUnit
         if (unit != null) {
             put("unit", unit)
             unitPriceMin?.let { put("unitPriceMin", plain(it)) }
@@ -159,6 +163,9 @@ data class BrowseFilters(
         wholesale.api?.let { put("wholesale", it) }
     }
 
+    /** The same filters for GET /listings/map, which has no order; without the category, which goes separately. */
+    fun mapParams(): Map<String, String> = searchParams() - "sort" - "wholesale"
+
     /** Body `query` of POST /me/saved-searches (the API's SearchFilters schema). */
     fun toSavedQuery(): JsonObject = buildJsonObject {
         put("category", category.api)
@@ -168,7 +175,8 @@ data class BrowseFilters(
         districtId?.let { put("districtId", it) }
         priceMin?.let { put("priceMin", it) }
         priceMax?.let { put("priceMax", it) }
-        val unit = effectiveUnit
+        // The order is not saved, so a unit that is there only for the order would hide listings for no reason.
+        val unit = if (sort == BrowseSort.UnitPriceAsc && !hasUnitPrice) tileTarget?.unit else effectiveUnit
         if (unit != null) {
             put("unit", unit)
             unitPriceMin?.let { put("unitPriceMin", it) }
@@ -245,9 +253,22 @@ private fun inverted(min: Double?, max: Double?) = min != null && max != null &&
 /** 1000.0 → "1000", 12.5 → "12.5": numbers as a person would type them. */
 fun plain(value: Double): String = Decimal.of(value)?.stripped()?.toString() ?: value.toString()
 
+/** The same for a price field: at most 2 decimals, because [parseMoney] reads "1.125" from an older saved search as 1125. */
+fun plainMoney(value: Double): String = Decimal.of(value)?.rounded(2)?.stripped()?.toString() ?: value.toString()
+
 /** Parses what the user typed ("1 500,50") into a non-negative number, or null when empty or invalid. */
 fun parseAmount(text: String, max: Double = 10_000_000.0): Double? =
     text.replace(" ", "").replace(' '.toString(), "").replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 && it <= max }
+
+/** A price typed in manat, by the shared money rule ("45.000" is 45 thousand); null when empty or invalid. */
+fun parseMoney(text: String, max: Double = 10_000_000.0): Double? =
+    parseManatText(text)?.let { it / 100.0 }?.takeIf { it <= max }
+
+/** Case- and accent-insensitive "contains" search, so "seki" finds "Şəki". */
+internal fun filterDistricts(all: List<District>, query: String): List<District> {
+    val q = foldAz(query.trim())
+    return if (q.isEmpty()) all else all.filter { foldAz(it.name).contains(q) }
+}
 
 /** "100–500", "100+", "0–500" — a short range for labels; null when both ends are empty. */
 fun rangeText(min: Double?, max: Double?): String? = when {

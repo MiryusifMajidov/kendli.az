@@ -122,6 +122,7 @@
     <string name="post_price_amount_per">1 %1$s üçün qiymət</string>
     <string name="post_price_line_unit">1 %1$s = %2$s</string>
     <string name="post_price_line_total">Hamısı: %1$s</string>
+    <string name="post_price_line_sale">Qiymət: %1$s</string>
     <string name="post_rent_basis">Qiyməti nəyə görə yazırsınız?</string>
     <string name="post_service_basis">Qiyməti nəyə görə yazırsınız?</string>
     <string name="post_service_negotiable">Qiymət razılaşma ilə</string>
@@ -168,6 +169,7 @@
     <string name="post_err_too_short">Ən azı %1$d hərf yazın</string>
     <string name="post_err_too_long">Ən çox %1$d hərf olar</string>
     <string name="post_err_number">Rəqəmi düzgün yazın</string>
+    <string name="post_err_price_invalid">Qiyməti düzgün yazın, məsələn 45 000 və ya 45,50</string>
     <string name="post_err_quantity_invalid">Sıfırdan böyük rəqəm yazın, məsələn 20</string>
     <string name="post_err_decimals">Vergüldən sonra ən çox 3 rəqəm olar</string>
     <string name="post_err_too_big">Rəqəm çox böyükdür</string>
@@ -191,7 +193,7 @@
     <string name="post_place_village_first">Əvvəl rayonu seçin</string>
     <string name="post_place_village_hint">Kəndin adını yazın</string>
     <string name="post_place_map">Xəritədə yer (istəyə bağlı)</string>
-    <string name="post_place_map_hint">Xəritəyə toxunun, nişan ora qoyulacaq.</string>
+    <string name="post_place_map_hint">Xəritəyə toxunun, nişan ora qoyulacaq. Bu nöqtəni hamı görəcək. “Mənim yerim” düyməsi təxmini yeri qoyur.</string>
     <string name="post_place_pin_set">Yer xəritədə qeyd olundu.</string>
     <string name="post_location_why_title">Yerinizi tapaq?</string>
     <string name="post_location_why_body">Telefon yerinizi bilsə, rayonu və xəritədə nişanı özümüz qoyarıq. Yeriniz yalnız bu elan üçün istifadə olunur.</string>
@@ -231,7 +233,7 @@
     <string name="post_error_boundary_self_intersecting">Sahənin xətləri bir-birini kəsir. Künclərə sıra ilə, kənar boyunca toxunun.</string>
 
     <!-- Map and land plot -->
-    <string name="post_place_map_hint_land">Xəritəyə toxunun, nişan ora qoyulacaq. Torpağın sərhədini də çəkə bilərsiniz.</string>
+    <string name="post_place_map_hint_land">Xəritəyə toxunun, nişan ora qoyulacaq. Bu nöqtəni hamı görəcək. Torpağın sərhədini də çəkə bilərsiniz.</string>
     <string name="post_map_enlarge">Xəritəni böyüt</string>
     <string name="post_map_title">Xəritə</string>
     <string name="post_map_close">Bağla</string>

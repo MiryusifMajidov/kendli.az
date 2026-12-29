@@ -1,7 +1,9 @@
 import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { Roles, RolesGuard } from '../common/roles.guard.js';
+import { PUBLIC_READ_THROTTLE } from '../common/throttle.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import {
   CreateVillageBody,
@@ -18,6 +20,7 @@ export class GeoController {
   constructor(private readonly geo: GeoService) {}
 
   @Get('districts')
+  @Throttle(PUBLIC_READ_THROTTLE)
   districts(@Query(new ZodValidationPipe(DistrictsQuery)) query: DistrictsQuery) {
     return this.geo.listDistricts(query.lang);
   }

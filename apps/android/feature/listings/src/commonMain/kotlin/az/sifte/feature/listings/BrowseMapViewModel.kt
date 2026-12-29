@@ -1,5 +1,6 @@
 package az.sifte.feature.listings
 
+import az.sifte.core.network.SifteJson
 import az.sifte.core.ui.nowMillis
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -20,6 +21,8 @@ import kotlinx.coroutines.launch
 
 data class MapUiState(
     val category: Category? = null,
+    /** The list's filters narrow the pins too. */
+    val filtered: Boolean = false,
     val points: List<MapPoint> = emptyList(),
     val loading: Boolean = true,
     val error: ListingsError? = null,
@@ -31,12 +34,21 @@ data class MapUiState(
     val isEmpty: Boolean get() = !loading && error == null && points.isEmpty()
 }
 
+/** The map with the pins of the same listings as the list shown with [filters]. */
+internal fun mapRouteOf(filters: BrowseFilters): BrowseMapRoute =
+    BrowseMapRoute(filters.category.api, filters.mapParams().takeIf { it.isNotEmpty() }?.let { SifteJson.encodeToString(it) })
+
+internal fun mapFiltersOf(route: BrowseMapRoute): Map<String, String> =
+    route.filters?.let { json -> runCatching { SifteJson.decodeFromString<Map<String, String>>(json) }.getOrNull() }.orEmpty()
+
 /** Price pins for the visible part of the map, reloaded 400 ms after the user stops moving it. */
 @OptIn(FlowPreview::class)
 class BrowseMapViewModel(handle: SavedStateHandle, private val api: ListingsApi) : ViewModel() {
 
-    private val category: Category? = categoryOf(handle.toRoute<BrowseMapRoute>().category)
-    private val _state = MutableStateFlow(MapUiState(category = category))
+    private val route = handle.toRoute<BrowseMapRoute>()
+    private val category: Category? = categoryOf(route.category)
+    private val filters: Map<String, String> = mapFiltersOf(route)
+    private val _state = MutableStateFlow(MapUiState(category = category, filtered = filters.isNotEmpty()))
     val state: StateFlow<MapUiState> = _state.asStateFlow()
 
     private val bbox = MutableStateFlow(AzBounds.whole)
@@ -78,7 +90,7 @@ class BrowseMapViewModel(handle: SavedStateHandle, private val api: ListingsApi)
 
     private suspend fun load(box: String) {
         _state.update { it.copy(loading = true, error = null) }
-        attempt { api.mapPoints(box, category?.api) }
+        attempt { api.mapPoints(box, category?.api, filters) }
             .onSuccess { points ->
                 _state.update { s ->
                     // Keep the open card if its pin is still on the map.

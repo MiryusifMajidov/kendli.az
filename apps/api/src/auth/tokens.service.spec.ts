@@ -1,7 +1,8 @@
-import type { JwtService } from '@nestjs/jwt';
+import { JwtService } from '@nestjs/jwt';
 import type { Redis } from 'ioredis';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeDb } from '../testing/fake-db.js';
+import { AuthGuard } from './auth.guard.js';
 import { REFRESH_GRACE_S, TokensService } from './tokens.service.js';
 
 /** The few Redis commands used here, with a clock the test can move. */
@@ -15,6 +16,12 @@ class FakeRedis {
   async get(key: string) { return this.live(key)?.value ?? null; }
   async set(key: string, value: string, _ex: 'EX', ttl: number) { this.data.set(key, { value, expiresAt: this.now + ttl }); }
   async del(key: string) { return this.data.delete(key) ? 1 : 0; }
+  async incr(key: string) {
+    const value = Number(this.live(key)?.value ?? 0) + 1;
+    this.data.set(key, { value: String(value), expiresAt: Infinity });
+    return value;
+  }
+  values() { return [...this.data.values()].map((e) => e.value); }
   async exists(key: string) { return this.live(key) ? 1 : 0; }
   async expire(key: string, ttl: number, mode: 'LT') {
     expect(mode).toBe('LT');
@@ -28,6 +35,44 @@ class FakeRedis {
 const jwt = { signAsync: async (c: { sub: string }) => `jwt-${c.sub}` } as unknown as JwtService;
 const active = [{ blockedAt: null, deletedAt: null }];
 const rejected = { status: 401, response: { code: 'refresh_invalid' } };
+
+describe('TokensService.revokeAll', () => {
+  const realJwt = new JwtService({ secret: 'test' });
+  const setup = () => {
+    const redis = new FakeRedis();
+    const { db } = fakeDb(Array(20).fill(active));
+    const tokens = new TokensService(realJwt, redis as unknown as Redis, db);
+    const guard = new AuthGuard(realJwt, db, redis as unknown as Redis);
+    const enter = (token: string) => {
+      const req = { headers: { authorization: `Bearer ${token}` } };
+      return guard.canActivate({ switchToHttp: () => ({ getRequest: () => req }) } as never);
+    };
+    return { redis, tokens, enter };
+  };
+
+  it('ends every session at once, and signing in again works', async () => {
+    const { tokens, enter } = setup();
+    const [phone, laptop] = [await tokens.issue('u1'), await tokens.issue('u1')];
+    const other = await tokens.issue('u2');
+    await expect(enter(phone.accessToken)).resolves.toBe(true);
+    await tokens.revokeAll('u1');
+    for (const s of [phone, laptop]) {
+      await expect(enter(s.accessToken)).rejects.toMatchObject({ status: 401, response: { code: 'token_invalid' } });
+      await expect(tokens.rotate(s.refreshToken)).rejects.toMatchObject(rejected);
+    }
+    await expect(enter(other.accessToken)).resolves.toBe(true);
+    const again = await tokens.rotate((await tokens.issue('u1')).refreshToken);
+    await expect(enter(again.accessToken)).resolves.toBe(true);
+  });
+
+  it('keeps the old token format until it is used, so sessions from before stay valid', async () => {
+    const { redis, tokens, enter } = setup();
+    const { accessToken } = await tokens.issue('u1');
+    expect(redis.values()).toEqual(['u1']);
+    expect(realJwt.decode(accessToken)).not.toHaveProperty('epoch');
+    await expect(enter(realJwt.sign({ sub: 'u1' }))).resolves.toBe(true);
+  });
+});
 
 describe('TokensService refresh tokens', () => {
   let redis: FakeRedis;

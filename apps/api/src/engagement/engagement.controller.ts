@@ -2,7 +2,9 @@ import {
   Body, Controller, Delete, Get, Headers, HttpCode, Ip, Param, ParseUUIDPipe, Post, Put, Query, UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AuthGuard, CurrentUserId } from '../auth/auth.guard.js';
+import { PUBLIC_READ_THROTTLE } from '../common/throttle.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { PageQuery, RecordEvent, type PageQueryInput, type RecordEventInput } from './engagement.dto.js';
 import { ListingEventsService } from './listing-events.service.js';
@@ -65,6 +67,7 @@ export class EngagementController {
   }
 
   @Get('listings/:id/engagement')
+  @Throttle(PUBLIC_READ_THROTTLE)
   @ApiBearerAuth()
   async engagement(@Param('id', ParseUUIDPipe) id: string, @Headers('authorization') authorization?: string) {
     return this.reactions.summary(id, await this.optionalUser.userIdFrom(authorization));

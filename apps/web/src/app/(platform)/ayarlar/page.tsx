@@ -9,7 +9,7 @@ import { getLang, t } from "@/i18n";
 import { common } from "@/i18n/common";
 import { account, accountErrors } from "@/i18n/account";
 import { Button } from "@/components/ui/Button";
-import { DeleteAccount, FontSetting, LanguageSetting, NameSetting, NotificationPrefs } from "@/components/account/Settings";
+import { DeleteAccount, FontSetting, LanguageSetting, LogoutAll, NameSetting, NotificationPrefs } from "@/components/account/Settings";
 import { endSessionOn } from "@/components/account/data";
 import type { MeDto } from "@/components/account/types";
 
@@ -53,7 +53,7 @@ async function SettingsInner() {
       <h1 className="text-[28px] font-extrabold tracking-tight">{s.settingsTitle}</h1>
 
       <Section id="set-name" title={s.nameSection}>
-        <NameSetting name={me.name} s={s} errors={errors} />
+        <NameSetting name={me.name} verified={me.verifiedLevel >= 2} s={s} cancel={c.cancel} errors={errors} />
       </Section>
       <Section id="set-lang" title={s.languageSection}>
         <LanguageSetting lang={lang} s={s} errors={errors} />
@@ -83,9 +83,12 @@ async function SettingsInner() {
           </dl>
         )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <form action={logout}>
-            <Button type="submit" variant="secondary">{s.menuLogout}</Button>
-          </form>
+          <div className="flex flex-wrap gap-3">
+            <form action={logout}>
+              <Button type="submit" variant="secondary">{s.menuLogout}</Button>
+            </form>
+            <LogoutAll s={s} cancel={c.cancel} errors={errors} />
+          </div>
           <DeleteAccount s={s} cancel={c.cancel} errors={errors} />
         </div>
       </Section>

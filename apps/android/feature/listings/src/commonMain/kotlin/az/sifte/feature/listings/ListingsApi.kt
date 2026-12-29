@@ -87,11 +87,12 @@ class ListingsApi(private val http: SifteHttp) {
         http.client.get("listing-types") { parameter("category", category) }.body()
     }
 
-    /** [bbox] is "minLng,minLat,maxLng,maxLat" inside Azerbaijan (see [clampBbox]). */
-    suspend fun mapPoints(bbox: String, category: String?): List<MapPoint> = apiCall {
+    /** [bbox] is "minLng,minLat,maxLng,maxLat" inside Azerbaijan (see [clampBbox]); [filters] as in the search. */
+    suspend fun mapPoints(bbox: String, category: String?, filters: Map<String, String> = emptyMap()): List<MapPoint> = apiCall {
         http.client.get("listings/map") {
             parameter("bbox", bbox)
             category?.let { parameter("category", it) }
+            filters.forEach { (k, v) -> parameter(k, v) }
         }.body()
     }
 

@@ -3,6 +3,8 @@
  * object and back, so every page state is shareable and back/forward works. Shared by server and client.
  */
 
+import { parseManatToQ } from "../../lib/money";
+
 export const CATEGORIES = ["land", "machinery", "market", "service"] as const;
 export type Category = (typeof CATEGORIES)[number];
 export const DEAL_TYPES = ["sale", "rent"] as const;
@@ -53,7 +55,13 @@ function oneOf<T extends string>(list: readonly T[], v: string | undefined): T |
   return v && (list as readonly string[]).includes(v) ? (v as T) : undefined;
 }
 
-/** Parses a typed amount ("1 200,50") into a number within [0, max]; anything else is ignored. */
+/** Parses typed money ("45.000", "1 200,50") into manat within [0, max]; anything else is ignored. */
+export function parseMoney(v: string | undefined, max: number): number | undefined {
+  const n = parseManatToQ(v ?? "") / 100;
+  return n <= max ? n : undefined;
+}
+
+/** Parses a typed quantity ("1 200,50") into a number within [0, max]; anything else is ignored. */
 export function parseAmount(v: string | undefined, max: number): number | undefined {
   if (v == null) return undefined;
   const cleaned = v.replace(/\s/g, "").replace(",", ".");
@@ -84,10 +92,10 @@ export function parseFilters(input: RawParams | URLSearchParams): Filters {
   const districtRaw = first(sp.districtId);
   const districtId = districtRaw && /^\d{1,9}$/.test(districtRaw) && Number(districtRaw) > 0 ? Number(districtRaw) : undefined;
 
-  const [priceMin, priceMax] = range(parseAmount(first(sp.priceMin), MAX_MANAT), parseAmount(first(sp.priceMax), MAX_MANAT));
+  const [priceMin, priceMax] = range(parseMoney(first(sp.priceMin), MAX_MANAT), parseMoney(first(sp.priceMax), MAX_MANAT));
   const unit = unitFor(category, dealType);
   const [unitPriceMin, unitPriceMax] = unit
-    ? range(parseAmount(first(sp.unitPriceMin), MAX_MANAT), parseAmount(first(sp.unitPriceMax), MAX_MANAT))
+    ? range(parseMoney(first(sp.unitPriceMin), MAX_MANAT), parseMoney(first(sp.unitPriceMax), MAX_MANAT))
     : [undefined, undefined];
   const isLand = category === "land";
   const [areaMinSot, areaMaxSot] = isLand

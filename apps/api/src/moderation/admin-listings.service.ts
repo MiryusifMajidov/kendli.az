@@ -148,12 +148,12 @@ export class AdminListingsService {
     return { id: listingId, status: 'active' as const };
   }
 
-  /** "Sil / Gizlət": hides a pending or live listing with the reason and tells the owner. */
+  /** "Sil / Gizlət": hides a pending, live or sold (still public) listing with the reason and tells the owner. */
   async reject(listingId: string, input: RejectListingInput) {
     const [row] = await this.db
       .update(listings)
       .set({ status: 'rejected', rejectionReason: input.reason, updatedAt: new Date() })
-      .where(and(eq(listings.id, listingId), inArray(listings.status, ['pending', 'active'])))
+      .where(and(eq(listings.id, listingId), inArray(listings.status, ['pending', 'active', 'sold'])))
       .returning({ userId: listings.userId });
     if (!row) throw await this.notPending(listingId);
     this.events.emit(Events.ListingRejected, {

@@ -7,6 +7,8 @@
     <string name="detail_err_sign_in">Для этого нужно войти.</string>
     <string name="detail_err_rate_limited">Слишком много попыток. Попробуйте через минуту.</string>
     <string name="detail_err_contact_rate_limited">Вы открыли слишком много номеров. Попробуйте через час.</string>
+    <string name="detail_err_report_rate_limited">Вы отправили слишком много жалоб. Попробуйте чуть позже.</string>
+    <string name="detail_err_conversation_rate_limited">Вы начали слишком много новых чатов. Попробуйте чуть позже. В открытых чатах можно писать дальше.</string>
     <string name="detail_err_no_phone">У этого продавца нет номера. Напишите ему сообщение.</string>
     <string name="detail_err_demo_listing">Это пример объявления, у продавца нет номера.</string>
     <string name="detail_err_translation">Перевод сейчас недоступен. Попробуйте чуть позже.</string>
