@@ -6,14 +6,15 @@ import { AuthGuard, CurrentUserId } from '../auth/auth.guard.js';
 import { Roles, RolesGuard } from '../common/roles.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import {
-  CreateListingType, CursorQuery, DecideReport, DecideVerification, MoveOtherGroup, OtherGroupsQuery,
-  RejectListing, ReportsQuery, VerificationImageSide, VerificationsQuery,
-  type CreateListingTypeInput, type CursorQueryInput, type DecideReportInput, type DecideVerificationInput,
+  AdminUsersQuery, CreateListingType, CursorQuery, DecideReport, DecideVerification, MoveOtherGroup, OtherGroupsQuery,
+  RejectListing, ReportsQuery, SetUserRole, VerificationImageSide, VerificationsQuery,
+  type AdminUsersQueryInput, type CreateListingTypeInput, type CursorQueryInput, type DecideReportInput, type DecideVerificationInput,
   type MoveOtherGroupInput, type OtherGroupsQueryInput, type RejectListingInput, type ReportsQueryInput,
-  type VerificationImageSideInput, type VerificationsQueryInput,
+  type SetUserRoleInput, type VerificationImageSideInput, type VerificationsQueryInput,
 } from './moderation.dto.js';
 import { AdminListingsService } from './admin-listings.service.js';
 import { AdminReportsService } from './admin-reports.service.js';
+import { AdminUsersService } from './admin-users.service.js';
 import { VerificationsService } from './verifications.service.js';
 import { VerificationImagesService } from './verification-images.service.js';
 
@@ -29,9 +30,15 @@ export class AdminController {
   constructor(
     private readonly listings: AdminListingsService,
     private readonly reports: AdminReportsService,
+    private readonly users: AdminUsersService,
     private readonly verifications: VerificationsService,
     private readonly verificationImages: VerificationImagesService,
   ) {}
+
+  @Get('stats')
+  stats() {
+    return this.users.stats();
+  }
 
   /** Listings that need a look: report-hidden ('pending') and, in post-moderation, flagged live ones. */
   @Get('listings/pending')
@@ -70,6 +77,23 @@ export class AdminController {
     @Body(new ZodValidationPipe(DecideReport)) body: DecideReportInput,
   ) {
     return this.reports.decide(id, moderatorId, body.upheld);
+  }
+
+  @Get('users')
+  @Roles('admin')
+  listUsers(@Query(new ZodValidationPipe(AdminUsersQuery)) q: AdminUsersQueryInput) {
+    return this.users.list(q);
+  }
+
+  @Post('users/:id/role')
+  @HttpCode(200)
+  @Roles('admin')
+  setUserRole(
+    @CurrentUserId() adminId: string,
+    @Param('id', uuid) id: string,
+    @Body(new ZodValidationPipe(SetUserRole)) body: SetUserRoleInput,
+  ) {
+    return this.users.setRole(id, adminId, body.role);
   }
 
   @Post('users/:id/block')

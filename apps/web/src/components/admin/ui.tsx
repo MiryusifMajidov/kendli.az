@@ -23,6 +23,20 @@ export function ErrorState({ children }: { children: ReactNode }) {
   );
 }
 
+/** The 403 screen, for the whole panel or for one administrator-only page inside it. */
+export function Forbidden({ title, text, backLabel }: { title: string; text: string; backLabel: string }) {
+  return (
+    <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-16 text-center">
+      <p className="text-6xl font-extrabold text-line-strong" aria-hidden="true">403</p>
+      <h1 className="text-2xl font-extrabold text-ink">{title}</h1>
+      <p className="text-lg text-ink-2">{text}</p>
+      <Link href="/" className="inline-flex h-12 items-center rounded-2xl bg-field px-5 text-base font-bold text-white hover:bg-field-dark">
+        {backLabel}
+      </Link>
+    </div>
+  );
+}
+
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`rounded-[var(--radius-card)] border border-line bg-white p-4 sm:p-6 ${className}`}>{children}</section>;
 }

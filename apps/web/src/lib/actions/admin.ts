@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { serverApi, ServerApiError } from "@/lib/server/api";
 import { getSession } from "@/lib/server/session";
+import { ROLES, type Role } from "@/components/admin/users";
 
 export type AdminResult<T = undefined> = { ok: true; data?: T } | { ok: false; code: string };
 
@@ -59,6 +60,17 @@ export async function decideReport(id: string, upheld: boolean): Promise<AdminRe
 export async function blockAccount(userId: string): Promise<AdminResult> {
   if (!UUID.test(userId)) return invalid;
   return run(() => serverApi(`/admin/users/${userId}/block`, { method: "POST" }).then(() => undefined));
+}
+
+export async function unblockAccount(userId: string): Promise<AdminResult> {
+  if (!UUID.test(userId)) return invalid;
+  return run(() => serverApi(`/admin/users/${userId}/unblock`, { method: "POST" }).then(() => undefined));
+}
+
+/** Changes what an account may do in the panel (administrators only; the API checks the role). */
+export async function setUserRole(userId: string, role: Role): Promise<AdminResult> {
+  if (!UUID.test(userId) || !ROLES.includes(role)) return invalid;
+  return run(() => serverApi(`/admin/users/${userId}/role`, { method: "POST", body: JSON.stringify({ role }) }).then(() => undefined));
 }
 
 export async function decideVerification(id: string, approved: boolean, reason?: string): Promise<AdminResult> {

@@ -61,11 +61,18 @@ describe('AdminReportsService decisions', () => {
     expect(upheld.del).toHaveBeenCalledWith('auth:status:u1');
     expect(upheld.emit).toHaveBeenCalledWith(AuthEvents.SessionsEnded, { userId: 'u1' });
     for (const blocked of [true, false]) {
-      const { del, emit, svc } = make([[{ role: 'user' }], []]);
+      const { del, emit, svc } = make([[{ id: 'a1', role: 'admin', blockedAt: null }, { id: 'u1', role: 'user', blockedAt: null }], []]);
       await svc.setBlocked('u1', 'a1', blocked);
       expect(del).toHaveBeenCalledWith('auth:status:u1');
       expect(emit).toHaveBeenCalledTimes(blocked ? 1 : 0);
     }
+  });
+
+  it('refuses to block yourself or another admin', async () => {
+    const { fake, svc } = make([[{ id: 'a1', role: 'admin', blockedAt: null }, { id: 'a2', role: 'admin', blockedAt: null }]]);
+    await expect(svc.setBlocked('a1', 'a1', true)).rejects.toMatchObject({ status: 409, response: { code: 'cannot_block_self' } });
+    await expect(svc.setBlocked('a2', 'a1', true)).rejects.toMatchObject({ status: 409, response: { code: 'cannot_block_admin' } });
+    expect(fake.calls.some((c) => c.method === 'update')).toBe(false);
   });
 
   it('takes a sold listing down too, so marking it sold does not protect it', async () => {

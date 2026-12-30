@@ -23,6 +23,20 @@ export type ReportsQueryInput = z.infer<typeof ReportsQuery>;
 export const DecideReport = z.object({ upheld: z.boolean() });
 export type DecideReportInput = z.infer<typeof DecideReport>;
 
+const role = z.enum(['user', 'moderator', 'admin']);
+
+export const AdminUsersQuery = z.object({
+  q: z.string().trim().max(320).optional(),
+  role: role.optional(),
+  status: z.enum(['active', 'blocked']).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+  cursor,
+});
+export type AdminUsersQueryInput = z.infer<typeof AdminUsersQuery>;
+
+export const SetUserRole = z.object({ role });
+export type SetUserRoleInput = z.infer<typeof SetUserRole>;
+
 export const OtherGroupsQuery = z.object({ category: category.optional() });
 export type OtherGroupsQueryInput = z.infer<typeof OtherGroupsQuery>;
 

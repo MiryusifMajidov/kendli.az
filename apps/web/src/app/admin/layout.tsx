@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { ErrorState, Skeleton } from "@/components/admin/ui";
+import { ErrorState, Forbidden, Skeleton } from "@/components/admin/ui";
 import { getAdminMe, isStaff } from "@/components/admin/data";
 import { admin } from "@/i18n/admin";
 import { t } from "@/i18n";
@@ -60,13 +60,8 @@ async function AdminGate({ children }: { children: ReactNode }) {
     return (
       <>
         {header}
-        <main className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-16 text-center">
-          <p className="text-6xl font-extrabold text-line-strong" aria-hidden="true">403</p>
-          <h1 className="text-2xl font-extrabold text-ink">{s.forbiddenTitle}</h1>
-          <p className="text-lg text-ink-2">{s.forbiddenText}</p>
-          <Link href="/" className="inline-flex h-12 items-center rounded-2xl bg-field px-5 text-base font-bold text-white hover:bg-field-dark">
-            {s.backToSite}
-          </Link>
+        <main>
+          <Forbidden title={s.forbiddenTitle} text={s.forbiddenText} backLabel={s.backToSite} />
         </main>
       </>
     );
@@ -79,12 +74,14 @@ async function AdminGate({ children }: { children: ReactNode }) {
     { href: "/admin/diger", label: s.navOther },
     { href: "/admin/tesdiq", label: s.navVerifications },
     { href: "/admin/novler", label: s.navTypes },
+    { href: "/admin/statistika", label: s.statsTitle },
+    ...(me.role === "admin" ? [{ href: "/admin/istifadeciler", label: s.usersTitle }] : []),
   ];
 
   return (
     <>
       {header}
-      <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside>
           <AdminNav items={nav} label={s.navLabel} />
         </aside>

@@ -9,6 +9,7 @@ export interface MeDto {
   name: string | null;
   avatarUrl: string | null;
   lang: "az" | "ru";
+  role: "user" | "moderator" | "admin";
   fontScale: number;
   verifiedLevel: number;
   createdAt: string;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Role } from '../common/roles.guard.js';
 import { BANNED_WORDS, FlagCodes, PRICE_LIMITS, type BannedWordGroup } from './moderation.constants.js';
 
 export interface FlagHit {
@@ -125,6 +126,12 @@ export function groupOtherTexts(rows: { id: string; otherText: string }[], sampl
   }
   return [...groups.values()].sort((a, b) => b.count - a.count || a.normalizedText.localeCompare(b.normalizedText));
 }
+
+const ROLE_RANK: Record<Role, number> = { user: 0, moderator: 1, admin: 2 };
+
+export const isPromotion = (from: Role, to: Role) => ROLE_RANK[to] > ROLE_RANK[from];
+
+export const isUuid = (text: string) => z.uuid().safeParse(text).success;
 
 export type ReportTargetType = 'listing' | 'comment' | 'user' | 'message';
 export type UpheldAction = 'reject_listing' | 'delete_comment' | 'block_user' | 'none';

@@ -3,26 +3,36 @@
 import { useState, useTransition } from "react";
 import { ConfirmDialog } from "@/components/account/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
-import { blockAccount } from "@/lib/actions/admin";
+import { blockAccount, unblockAccount } from "@/lib/actions/admin";
 import { networkFail } from "@/lib/network-fail";
 import { adminErrorText, type AdminStrings } from "@/i18n/admin";
 
-/** Blocks the reported person's account after a confirmation. The report itself stays open. */
-export function BlockUser({ userId, name, s }: { userId: string; name: string; s: AdminStrings }) {
+/** Blocks an account, or unblocks a blocked one, after a confirmation. Reports about the person stay as they are. */
+export function BlockUser({ userId, name, blocked = false, text = "", onResult, s }: {
+  userId: string;
+  name: string;
+  blocked?: boolean;
+  /** What blocking means on this page; the reports page has its own default. */
+  text?: string;
+  /** Called with the error code, or with null when it worked. */
+  onResult?: (code: string | null) => void;
+  s: AdminStrings;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const label = blocked ? s.unblockUser : s.blockUser;
 
   return (
     <div>
-      <Button type="button" variant="ghost" className="text-danger hover:bg-[#fde7e4]" onClick={() => setOpen(true)}>{s.blockUser}</Button>
+      <Button type="button" variant={blocked ? "secondary" : "ghost"} className={blocked ? "" : "text-danger hover:bg-[#fde7e4]"} onClick={() => { setError(null); setOpen(true); }}>{label}</Button>
       <ConfirmDialog
         open={open}
-        title={s.blockUserTitle.replace("{name}", () => name)}
-        text={s.blockUserText}
-        confirmLabel={s.blockUser}
+        title={(blocked ? s.unblockUserTitle : s.blockUserTitle).replace("{name}", () => name)}
+        text={blocked ? s.unblockUserText : text || s.blockUserText}
+        confirmLabel={label}
         cancelLabel={s.cancelAction}
-        danger
+        danger={!blocked}
         pending={pending}
         error={error}
         onClose={() => {
@@ -32,9 +42,10 @@ export function BlockUser({ userId, name, s }: { userId: string; name: string; s
         onConfirm={() =>
           start(async () => {
             setError(null);
-            const r = await blockAccount(userId).catch(networkFail);
+            const r = await (blocked ? unblockAccount : blockAccount)(userId).catch(networkFail);
             if (r.ok) setOpen(false);
             else setError(adminErrorText(s, r.code));
+            onResult?.(r.ok ? null : r.code);
           })
         }
       />

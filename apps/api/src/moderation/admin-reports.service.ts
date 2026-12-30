@@ -1,5 +1,5 @@
 import {
-  BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException,
+  BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { and, desc, eq, inArray, isNull, type SQL } from 'drizzle-orm';
@@ -13,6 +13,7 @@ import { Events, type ListingDecisionEvent } from '../common/events.js';
 import { isPrivateKey } from '../media/media.helpers.js';
 import { MediaService } from '../media/media.service.js';
 import { REDIS } from '../redis/redis.module.js';
+import { lockAdminAndTarget } from './admin-users.service.js';
 import { PAGE_SIZE, REPORT_REASON_LABELS } from './moderation.constants.js';
 import type { ReportsQueryInput } from './moderation.dto.js';
 import { isoMicros, pastCursor } from './keyset.js';
@@ -25,6 +26,8 @@ export type ReportContent =
 
 @Injectable()
 export class AdminReportsService {
+  private readonly logger = new Logger(AdminReportsService.name);
+
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly events: EventEmitter2,
@@ -144,7 +147,10 @@ export class AdminReportsService {
       return { closed: closed.length, rejectedListing, blockedUser };
     });
 
-    if (result.blockedUser) await this.endAccess(report.targetId);
+    if (result.blockedUser) {
+      this.logger.log(`action=block actor=${moderatorId} target=${report.targetId} report=${reportId}`);
+      await this.endAccess(report.targetId);
+    }
     if (result.rejectedListing) {
       this.events.emit(Events.ListingRejected, {
         listingId: report.targetId, userId: result.rejectedListing.userId, reason: report.reason,
@@ -154,11 +160,13 @@ export class AdminReportsService {
   }
 
   async setBlocked(targetId: string, adminId: string, blocked: boolean) {
-    if (targetId === adminId) throw new BadRequestException({ code: 'cannot_block_self' });
-    const [target] = await this.db.select({ role: users.role }).from(users).where(eq(users.id, targetId));
-    if (!target) throw new NotFoundException({ code: 'user_not_found' });
-    if (target.role === 'admin') throw new ForbiddenException({ code: 'cannot_block_admin' });
-    await this.db.update(users).set({ blockedAt: blocked ? new Date() : null }).where(eq(users.id, targetId));
+    if (targetId === adminId) throw new ConflictException({ code: 'cannot_block_self' });
+    await this.db.transaction(async (tx) => {
+      const target = await lockAdminAndTarget(tx, adminId, targetId);
+      if (blocked && target.role === 'admin') throw new ConflictException({ code: 'cannot_block_admin' });
+      await tx.update(users).set({ blockedAt: blocked ? new Date() : null }).where(eq(users.id, targetId));
+    });
+    this.logger.log(`action=${blocked ? 'block' : 'unblock'} actor=${adminId} target=${targetId}`);
     if (blocked) await this.endAccess(targetId);
     else await forgetAccountStatus(this.redis, targetId);
     return { id: targetId, blocked };

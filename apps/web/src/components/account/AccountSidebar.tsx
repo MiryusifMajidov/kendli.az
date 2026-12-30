@@ -21,6 +21,7 @@ const ICONS = {
   liked: "M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z",
   inbox: "M22 17a2 2 0 0 1-2 2H6.8a2 2 0 0 0-1.4.6L3.2 21.8A.7.7 0 0 1 2 21.3V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z",
   settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+  admin: "M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6l8-3 8 3zM9 12l2 2 4-4",
   logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
 };
 
@@ -62,6 +63,7 @@ export function AccountSidebar({
     { key: "liked", href: "/kabinet/beyendiklerim", label: s.menuLiked, icon: ICONS.liked },
     { key: "inbox", href: "/gelenler", label: s.menuInbox, icon: ICONS.inbox },
     { key: "settings", href: "/ayarlar", label: s.menuSettings, icon: ICONS.settings },
+    ...(me.role === "moderator" || me.role === "admin" ? [{ key: "admin", href: "/admin", label: s.menuAdmin, icon: ICONS.admin }] : []),
   ];
 
   return (
