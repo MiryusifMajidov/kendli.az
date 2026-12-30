@@ -54,7 +54,7 @@ async function Nav() {
     { href: "/elanlar?category=service", label: s.services },
   ];
   return (
-    <nav aria-label={s.sections} className="mx-auto flex h-14 max-w-[1280px] items-center gap-1 overflow-x-auto px-3">
+    <nav aria-label={s.sections} className="mx-auto flex h-14 max-w-[1280px] items-center gap-1 overflow-x-auto overflow-y-hidden px-3 [scrollbar-width:none]">
       {items.map((n) => (
         <Link key={n.href} href={n.href} className={navLink}>{n.label}</Link>
       ))}
