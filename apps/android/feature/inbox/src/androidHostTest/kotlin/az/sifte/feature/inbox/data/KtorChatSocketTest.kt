@@ -46,7 +46,7 @@ class KtorChatSocketTest {
         val origin = System.getenv("SIFTE_SOCKET_TEST")
         assumeTrue(origin != null)
         withTimeout(40_000) {
-            val socket = KtorChatSocket(origin!!, OkHttp.create())
+            val socket = KtorChatSocket(origin!!, emptyMap(), OkHttp.create())
             try {
                 val events = async { socket.events.take(2).toList() }
                 socket.connect("bad")

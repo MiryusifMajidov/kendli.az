@@ -36,6 +36,7 @@ import az.sifte.core.navigation.LandMachineryRoute
 import az.sifte.core.navigation.MarketRoute
 import az.sifte.core.navigation.ProfileRoute
 import az.sifte.core.navigation.ServicesRoute
+import az.sifte.core.ui.UpdateNote
 import az.sifte.feature.auth.authGraph
 import az.sifte.feature.detail.detailGraph
 import az.sifte.feature.feed.feedGraph
@@ -84,6 +85,8 @@ internal fun SifteApp(requested: Any?, onOpened: () -> Unit, onDarkScreen: (Bool
     PushEffects(entry)
     Scaffold(
         containerColor = if (onFeed) Color.Black else MaterialTheme.colorScheme.background,
+        // Only on the tabs, so never over signing in, posting or a chat.
+        snackbarHost = { if (destination.isTab()) UpdateNote() },
         bottomBar = {
             if (destination.isTab()) {
                 NavigationBar(containerColor = if (onFeed) Color.Black else Color.White) {

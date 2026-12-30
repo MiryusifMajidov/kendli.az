@@ -24,7 +24,7 @@ class AppConfigTest {
     private var body = """{"login":{"googleClientId":"test-client","phone":false},"promotions":false}"""
 
     private val appConfig = AppConfig(
-        SifteHttp("http://test/api", SessionManager(NoTokens), MockEngine {
+        SifteHttp("http://test/api", SessionManager(NoTokens), ClientApp("android", 2), MockEngine {
             requests++
             respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
         }),

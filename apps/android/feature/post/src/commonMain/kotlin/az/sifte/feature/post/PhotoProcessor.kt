@@ -45,6 +45,9 @@ class PhotoProcessor(private val files: PhotoFiles) {
         }.getOrNull()
     }
 
+    /** The same photo after an update of the app, which on iPhone can move the app's folders. */
+    fun relocated(photo: DraftPhoto): DraftPhoto = photo.copy(path = "$dir/${photo.path.substringAfterLast('/')}")
+
     fun delete(photo: DraftPhoto) {
         background.launch { runCatching { SystemFileSystem.delete(Path(photo.path), mustExist = false) } }
     }

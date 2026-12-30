@@ -15,7 +15,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import az.sifte.core.designsystem.SifteTheme
 import az.sifte.core.network.AppPrefs
+import az.sifte.core.network.AppUpdates
 import az.sifte.core.network.SessionManager
+import az.sifte.core.ui.UpdateGate
 import az.sifte.feature.auth.forgetGoogleAccount
 import az.sifte.feature.auth.onEachSignOut
 import java.util.Locale
@@ -28,6 +30,7 @@ class MainActivity : AppCompatActivity() {
     private val session: SessionManager by inject()
     private val prefs: AppPrefs by inject()
     private val push: Push by inject()
+    private val updates: AppUpdates by inject()
     /** The screen a link or a notification asks for, until the app has opened it. */
     private val requested = MutableStateFlow<Any?>(null)
 
@@ -38,7 +41,7 @@ class MainActivity : AppCompatActivity() {
         styleSystemBars(dark = true)
         // Shared screens read the process language. Before Android 13 the in-app choice only reaches this activity.
         Locale.setDefault(resources.configuration.locales[0])
-        splash.setKeepOnScreenCondition { session.signedIn.value == null }
+        splash.setKeepOnScreenCondition { session.signedIn.value == null || updates.state.value == null }
         lifecycleScope.launch { session.restore() }
         lifecycleScope.launch { session.onEachSignOut { forgetGoogleAccount(applicationContext) } }
         // Named in the app's language, which may have just changed.
@@ -51,7 +54,10 @@ class MainActivity : AppCompatActivity() {
             val fontScale by prefs.fontScale.collectAsStateWithLifecycle(initialValue = 1f)
             val route by requested.collectAsStateWithLifecycle()
             SifteTheme(fontScale = fontScale) {
-                SifteApp(requested = route, onOpened = { requested.value = null }, onDarkScreen = ::styleSystemBars)
+                // Back leaves the app without closing it: an unfinished listing waits behind the update screen.
+                UpdateGate(onBack = { moveTaskToBack(true) }, onDarkScreen = ::styleSystemBars) {
+                    SifteApp(requested = route, onOpened = { requested.value = null }, onDarkScreen = ::styleSystemBars)
+                }
             }
         }
     }

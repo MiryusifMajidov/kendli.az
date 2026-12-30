@@ -9,10 +9,12 @@ internal expect val platformModule: Module
 
 internal expect fun platformEngine(): HttpClientEngine
 
-fun networkModule(baseUrl: String): Module = module {
+fun networkModule(baseUrl: String, app: ClientApp): Module = module {
     includes(platformModule)
     single { SessionManager(get()) }
-    single { SifteHttp(baseUrl, get()) }
+    single { app }
+    single { SifteHttp(baseUrl, get(), get<ClientApp>()) }
     single { AppConfig(get()) }
+    single { AppUpdates(get(), get(), get()) }
     single { SifteApi(get()) }
 }

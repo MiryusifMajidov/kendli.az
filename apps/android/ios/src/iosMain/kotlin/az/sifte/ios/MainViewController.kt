@@ -7,6 +7,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import az.sifte.core.designsystem.SifteTheme
 import az.sifte.core.network.AppPrefs
 import az.sifte.core.network.SessionManager
+import az.sifte.core.ui.UpdateGate
 import org.koin.compose.koinInject
 import platform.UIKit.UIViewController
 
@@ -20,5 +21,7 @@ fun MainViewController(openScreen: String?, onDarkScreen: (Boolean) -> Unit): UI
     val prefs: AppPrefs = koinInject()
     LaunchedEffect(session) { session.restore() }
     val fontScale by prefs.fontScale.collectAsStateWithLifecycle(initialValue = 1f)
-    SifteTheme(fontScale = fontScale) { IosApp(openScreen, onDarkScreen) }
+    SifteTheme(fontScale = fontScale) {
+        UpdateGate(onBack = {}, onDarkScreen = onDarkScreen) { IosApp(openScreen, onDarkScreen) }
+    }
 }

@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
 
 /** [ChatSocket] with the Java Socket.IO client. */
-class AndroidChatSocket(private val origin: String) : ChatSocket {
+class AndroidChatSocket(private val origin: String, private val clientHeaders: Map<String, String>) : ChatSocket {
     private val _connected = MutableStateFlow(false)
     override val connected: StateFlow<Boolean> = _connected.asStateFlow()
 
@@ -51,6 +51,7 @@ class AndroidChatSocket(private val origin: String) : ChatSocket {
         val options = IO.Options.builder()
             .setPath("/socket.io")
             .setAuth(auth)
+            .setExtraHeaders(clientHeaders.mapValues { listOf(it.value) })
             .setReconnection(true)
             .setReconnectionDelay(2_000)
             .setReconnectionDelayMax(15_000)

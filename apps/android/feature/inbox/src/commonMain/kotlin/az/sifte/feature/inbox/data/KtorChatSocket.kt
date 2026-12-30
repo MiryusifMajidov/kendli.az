@@ -91,7 +91,7 @@ internal fun chatEventOf(packet: SocketPacket.Event): ChatEvent? {
 }
 
 /** [ChatSocket] over a plain WebSocket, for iPhone, where the Java Socket.IO client does not run. */
-class KtorChatSocket(origin: String, engine: HttpClientEngine) : ChatSocket {
+class KtorChatSocket(origin: String, private val clientHeaders: Map<String, String>, engine: HttpClientEngine) : ChatSocket {
     private val url = origin.trimEnd('/').replaceFirst("http", "ws") + "/socket.io/?EIO=4&transport=websocket"
     private val client = HttpClient(engine) { install(WebSockets) }
 
@@ -148,7 +148,7 @@ class KtorChatSocket(origin: String, engine: HttpClientEngine) : ChatSocket {
     /** Runs one connection to its end; true when the server refused the token. */
     private suspend fun session(onJoined: () -> Unit): Boolean {
         var refused = false
-        client.webSocket(url) {
+        client.webSocket(url, request = { clientHeaders.forEach { (name, value) -> headers.append(name, value) } }) {
             var silence = CONNECT_TIMEOUT_MS
             val sender = launch { for (text in toSend) send(Frame.Text(text)) }
             while (!refused) {

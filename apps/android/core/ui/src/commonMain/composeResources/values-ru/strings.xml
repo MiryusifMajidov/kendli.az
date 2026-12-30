@@ -21,4 +21,9 @@
     <string name="ui_unit_saat">час</string>
     <string name="ui_unit_gun">день</string>
     <string name="ui_unit_ay">месяц</string>
+    <string name="ui_update_title">Обновите приложение</string>
+    <string name="ui_update_body">Эта версия больше не работает. Чтобы продолжить, установите новую. Ваш аккаунт и объявления сохранятся.</string>
+    <string name="ui_update_action">Обновить</string>
+    <string name="ui_update_note">Есть новая версия</string>
+    <string name="ui_update_later">Позже</string>
 </resources>

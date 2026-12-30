@@ -1,5 +1,6 @@
 package az.sifte.ios
 
+import az.sifte.core.network.ClientApp
 import az.sifte.core.network.SifteHttp
 import az.sifte.core.network.networkModule
 import az.sifte.core.network.origin
@@ -18,13 +19,23 @@ import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.Options
 import coil3.request.crossfade
 import coil3.toUri
+import kotlin.experimental.ExperimentalNativeApi
 import org.koin.core.context.startKoin
+import platform.Foundation.NSBundle
+import platform.Foundation.NSUserDefaults
+
+/** CFBundleVersion. Debug builds can pretend to be another build: `simctl launch … az.sifte.app -fakeBuild 1`. */
+@OptIn(ExperimentalNativeApi::class)
+private fun installedBuild(): Long? {
+    val fake = if (Platform.isDebugBinary) NSUserDefaults.standardUserDefaults.stringForKey("fakeBuild") else null
+    return (fake ?: NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleVersion") as? String)?.toLongOrNull()?.takeIf { it > 0 }
+}
 
 /** Called once from Swift before the first screen: the Koin graph and the image loader. */
 fun startSifte(apiUrl: String) {
     val koin = startKoin { 
         modules(
-            networkModule(apiUrl), uiModule,
+            networkModule(apiUrl, ClientApp(ClientApp.IOS, installedBuild())), uiModule,
             feedModule, listingsModule, detailModule, authModule, postModule, inboxModule, profileModule,
         )
     }.koin

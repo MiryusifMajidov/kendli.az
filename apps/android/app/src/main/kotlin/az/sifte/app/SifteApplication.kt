@@ -1,6 +1,7 @@
 package az.sifte.app
 
 import android.app.Application
+import az.sifte.core.network.ClientApp
 import az.sifte.core.network.SifteHttp
 import az.sifte.core.network.networkModule
 import az.sifte.core.network.origin
@@ -31,7 +32,7 @@ class SifteApplication : Application(), SingletonImageLoader.Factory {
         startKoin {
             androidContext(this@SifteApplication)
             modules(
-                networkModule(BuildConfig.API_URL), uiModule,
+                networkModule(BuildConfig.API_URL, ClientApp(ClientApp.ANDROID, BuildConfig.CLIENT_BUILD)), uiModule,
                 feedModule, listingsModule, detailModule, authModule, postModule, inboxModule, profileModule, pushModule,
             )
         }

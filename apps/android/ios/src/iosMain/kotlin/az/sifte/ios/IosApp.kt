@@ -40,6 +40,7 @@ import az.sifte.core.navigation.LandMachineryRoute
 import az.sifte.core.navigation.MarketRoute
 import az.sifte.core.navigation.ProfileRoute
 import az.sifte.core.navigation.ServicesRoute
+import az.sifte.core.ui.UpdateNote
 import az.sifte.feature.auth.authGraph
 import az.sifte.feature.detail.detailGraph
 import az.sifte.feature.feed.feedGraph
@@ -74,6 +75,7 @@ internal fun IosApp(openScreen: String?, onDarkScreen: (Boolean) -> Unit) {
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val onFeed = destination?.hasRoute(FeedRoute::class) == true
+    val onTab = destination != null && TABS.any { destination.hasRoute(it.type) }
     LaunchedEffect(openScreen, destination == null) {
         if (destination != null) openScreen?.let(::routeFor)?.let { nav.navigate(it) }
     }
@@ -81,8 +83,10 @@ internal fun IosApp(openScreen: String?, onDarkScreen: (Boolean) -> Unit) {
     LaunchedEffect(onFeed, destination == null) { onDarkScreen(onFeed || destination == null) }
     Scaffold(
         containerColor = if (onFeed) Color.Black else MaterialTheme.colorScheme.background,
+        // Only on the tabs, so never over signing in, posting or a chat.
+        snackbarHost = { if (onTab) UpdateNote() },
         bottomBar = {
-            if (destination != null && TABS.any { destination.hasRoute(it.type) }) {
+            if (onTab) {
                 NavigationBar(containerColor = if (onFeed) Color.Black else Color.White) {
                     val active = if (onFeed) Color.White else SifteColors.Field
                     val idle = if (onFeed) Color(0xB3FFFFFF) else SifteColors.Muted

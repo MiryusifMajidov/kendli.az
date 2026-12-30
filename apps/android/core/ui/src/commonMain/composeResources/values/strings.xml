@@ -21,4 +21,9 @@
     <string name="ui_unit_saat">saat</string>
     <string name="ui_unit_gun">gün</string>
     <string name="ui_unit_ay">ay</string>
+    <string name="ui_update_title">Tətbiqi yeniləyin</string>
+    <string name="ui_update_body">Bu versiya artıq işləmir. Davam etmək üçün yenisini yükləyin. Hesabınız və elanlarınız yerində qalır.</string>
+    <string name="ui_update_action">Yenilə</string>
+    <string name="ui_update_note">Yeni versiya var</string>
+    <string name="ui_update_later">Sonra</string>
 </resources>

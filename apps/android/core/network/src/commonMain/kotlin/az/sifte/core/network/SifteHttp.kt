@@ -35,8 +35,8 @@ val SifteJson = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDe
  * Bearer tokens are attached automatically and refreshed on 401. Only the server rejecting the refresh token signs
  * the user out; a network error or a server fault during the refresh fails the request and keeps the session.
  */
-class SifteHttp internal constructor(val baseUrl: String, private val session: SessionManager, engine: HttpClientEngine) {
-    constructor(baseUrl: String, session: SessionManager) : this(baseUrl, session, platformEngine())
+class SifteHttp internal constructor(val baseUrl: String, private val session: SessionManager, app: ClientApp, engine: HttpClientEngine) {
+    constructor(baseUrl: String, session: SessionManager, app: ClientApp) : this(baseUrl, session, app, platformEngine())
 
     private val refreshLock = Mutex()
 
@@ -76,6 +76,7 @@ class SifteHttp internal constructor(val baseUrl: String, private val session: S
                 sendWithoutRequest { request -> request.url.toString().let { "/auth/" !in it || it.endsWith("/auth/logout-all") } }
             }
         }
+        install(clientHeaders(app, baseUrl))
         defaultRequest { url(baseUrl.trimEnd('/') + "/") }
     }
 }

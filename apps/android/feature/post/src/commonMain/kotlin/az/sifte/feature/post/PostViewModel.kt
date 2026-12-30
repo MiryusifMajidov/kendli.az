@@ -7,6 +7,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import az.sifte.core.model.PriceMode
+import az.sifte.core.network.AppPrefs
+import az.sifte.core.network.AppUpdate
+import az.sifte.core.network.AppUpdates
 import az.sifte.core.network.SifteJson
 import az.sifte.core.ui.LatLng
 import kotlinx.coroutines.CancellationException
@@ -15,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -109,6 +113,10 @@ data class PostUiState(
 internal fun CreateListingBody.withClientId(sent: CreateListingBody?): CreateListingBody =
     if (sent?.clientId != null && copy(clientId = sent.clientId) == sent) sent else copy(clientId = Uuid.random().toString())
 
+/** While an update is demanded the draft must also outlive the installation of it. */
+internal fun mustOutliveUpdate(update: AppUpdate?, state: PostUiState): Boolean =
+    update is AppUpdate.Required && !state.draft.isEmpty && state.submit !is SubmitState.Done
+
 /**
  * One draft across the four steps of "Elan yerləşdir". The draft lives here, so rotation and going
  * back and forth between steps never lose what the seller typed.
@@ -118,11 +126,11 @@ class PostViewModel(
     private val photos: PhotoProcessor,
     private val location: DeviceLocation,
     private val savedState: SavedStateHandle,
+    private val updates: AppUpdates,
+    private val prefs: AppPrefs,
 ) : ViewModel() {
 
-    private val restored: SavedPost? = savedState.get<String>(SAVED_KEY)?.let { json ->
-        runCatching { SifteJson.decodeFromString(SavedPost.serializer(), json) }.getOrNull()
-    }
+    private val restored: SavedPost? = savedState.get<String>(SAVED_KEY)?.let(::savedPost)
 
     private val _state = MutableStateFlow(restored?.let(::restoredState) ?: PostUiState())
     val state: StateFlow<PostUiState> = _state.asStateFlow()
@@ -141,33 +149,67 @@ class PostViewModel(
      * Leftovers of an earlier, abandoned draft are removed before new photos are written. A draft restored
      * after process death keeps its photos (and the camera file the camera app may be writing right now).
      */
-    private val cleanup: Job = viewModelScope.launch { if (restored == null) photos.clearAll() }
+    private val cleanup: Job = viewModelScope.launch { if (restored == null && !continueAfterUpdate()) photos.clearAll() }
 
     init {
-        if (restored != null) {
-            if (_state.value.draft.category != null) loadTypes()
-            if (_state.value.step == 4) loadDistricts()
-        }
+        if (restored != null) loadLists()
         viewModelScope.launch {
             _state
-                .map { s ->
-                    val activeId = when (val submit = s.submit) {
-                        is SubmitState.Uploading -> listingId
-                        is SubmitState.Failed -> submit.listingId
-                        else -> null
-                    }
-                    SavedPost(s.step, s.draft, activeId, if (activeId != null) uploaded else 0, sent)
-                }
+                .map(::toSave)
                 .distinctUntilChanged()
                 .collect { savedState[SAVED_KEY] = SifteJson.encodeToString(SavedPost.serializer(), it) }
         }
+        viewModelScope.launch {
+            cleanup.join()
+            combine(updates.state, _state) { update, s -> if (mustOutliveUpdate(update, s)) toSave(s) else null }
+                .distinctUntilChanged()
+                .collect { kept -> onDisk { setPostDraft(kept?.let { SifteJson.encodeToString(SavedPost.serializer(), it) }) } }
+        }
+    }
+
+    private fun savedPost(json: String): SavedPost? = runCatching { SifteJson.decodeFromString(SavedPost.serializer(), json) }.getOrNull()
+
+    private fun toSave(s: PostUiState): SavedPost {
+        val activeId = when (val submit = s.submit) {
+            is SubmitState.Uploading -> listingId
+            is SubmitState.Failed -> submit.listingId
+            else -> null
+        }
+        return SavedPost(s.step, s.draft, activeId, if (activeId != null) uploaded else 0, sent)
+    }
+
+    private fun loadLists() {
+        if (_state.value.draft.category != null) loadTypes()
+        if (_state.value.step == 4) loadDistricts()
+    }
+
+    /** Goes on with the draft the update screen interrupted; false when there is none. */
+    private suspend fun continueAfterUpdate(): Boolean {
+        val kept = onDisk { postDraft() }?.let(::savedPost) ?: return false
+        if (!_state.value.draft.isEmpty) return false
+        listingId = kept.listingId
+        uploaded = if (kept.listingId != null) kept.uploaded else 0
+        sent = kept.sent
+        _state.update { restoredState(kept).copy(lang = it.lang) }
+        loadLists()
+        return true
+    }
+
+    /** A full disk must not close the wizard. */
+    private suspend fun <T> onDisk(block: suspend AppPrefs.() -> T): T? = try {
+        prefs.block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 
     private fun restoredState(saved: SavedPost): PostUiState {
         val id = saved.listingId
         // Without a listing, drop photos whose cache file the system already removed; with one, the
         // upload loop skips missing files so the "already uploaded" index stays right.
-        val draft = if (id == null) saved.draft.copy(photos = saved.draft.photos.filter { isFile(it.path) }) else saved.draft
+        val here = saved.draft.copy(photos = saved.draft.photos.map(photos::relocated))
+        val draft = if (id == null) here.copy(photos = here.photos.filter { isFile(it.path) }) else here
         return PostUiState(
             // A price an older version accepted ("10,") is corrected where its message shows, not behind a dead button.
             step = saved.step.coerceIn(1, if (id == null && PostValidation.priceUnreadable(draft)) 3 else PostUiState.STEPS),

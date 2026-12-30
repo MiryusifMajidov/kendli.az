@@ -37,7 +37,7 @@ class SifteHttpAuthTest {
     private val HttpRequestData.isRefresh get() = url.encodedPath.endsWith("/auth/refresh")
 
     private fun http(session: SessionManager, handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
-        SifteHttp("http://test/api", session, MockEngine { handler(it) }).client
+        SifteHttp("http://test/api", session, ClientApp("android", 2), MockEngine { handler(it) }).client
 
     @Test fun `the next account never sends the previous account's token`() = runTest {
         val session = SessionManager(MemoryStore(null))

@@ -16,6 +16,8 @@ Windows-da iOS kodunun kompilyasiyasını yoxlamaq olur: `./gradlew :ios:compile
 
 - Debug və Release eyni canlı xidmətə (`https://sifte.az/api`) qoşulur: Debug-da yerləşdirilən elanı hamı görür. Lokal API üçün
   `SIFTE_API_URL` dəyərini dəyişin, məsələn `xcodebuild … SIFTE_API_URL=http://localhost:3000/api` (Debug-da HTTP-yə icazə var).
+- Yeniləmə ekranına baxmaq üçün Debug-da başqa yığım nömrəsi göstərmək olar: `simctl launch … az.sifte.app -fakeBuild 1`
+  (Android-də `-Psifte.build=1`).
 - Google girişi: serverdə `GOOGLE_IOS_CLIENT_ID`. Apple girişi: serverdə `APPLE_BUNDLE_ID=az.sifte.app` və Apple Developer
   hesabında "Sign in with Apple" icazəsi.
 - Bütün ekranlar Android ilə ortaqdır. Fərqli olanlar: xəritə (Apple Maps), səslə axtarış (klaviaturanın mikrofonu), dil (iPhone ayarlarında).
