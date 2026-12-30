@@ -66,6 +66,6 @@ olmayıb; `purge failed` varsa, əvvəlcə `List` icazəsinə baxın.
 
 Tətbiqin yeni yığımını yalnız API deploy olunandan sonra buraxın: vahid qiymətinə görə sıralama və "Bütün cihazlardan çıxış" yeni API tələb edir.
 
-- [ ] Android: `apps/android/app/build.gradle.kts` faylında `versionCode` artırın (indi 1), `./gradlew bundleRelease`, Play Console-a yükləyin.
+- [ ] Android: `apps/android/app/build.gradle.kts` faylında `versionCode` artırın (indi 2), `./gradlew bundleRelease`, Play Console-a yükləyin.
 - [ ] iPhone: Codemagic → `ios-release`. Yığım nömrəsi özü artır. App Store Connect-də yeni yığımı seçin və özünüz göndərin.
 - [ ] Hər iki tətbiqdə giriş, şəkil və mesajı yoxlayın. Android-də push və elan linkini də; iPhone-da push hələ yoxdur.
